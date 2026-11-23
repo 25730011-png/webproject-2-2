@@ -764,3 +764,7 @@ html.snap{scroll-snap-type:none}
 .fcard-act .more+.fcard-pts,.fcard-pts+.more{margin-left:6px}
 #feed-sort .flabel{font-size:var(--fs-xs);color:var(--mu)}
 @media(max-width:360px){#feed .card .img{width:88px;height:88px}}
+/* v0.9.35: 식사 계획 = 섹션 제목과 같은 한 줄 레이블 / 내 레시피 카드 오른쪽(자랑 건수·삭제) */
+.home-group .sec-link{margin-top:18px;margin-bottom:0;cursor:pointer}
+.mine-side{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
+.mine-note{margin:0 2px 8px;font-size:var(--fs-xs)}

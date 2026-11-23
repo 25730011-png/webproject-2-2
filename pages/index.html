@@ -87,7 +87,7 @@
     <div class="sec-head"><h3>내 재료로 만들 수 있는 레시피</h3><button class="more-link arrow-only" data-go="list" aria-label="더보기"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-chevron-right"></use></svg></button></div>
     <div class="hscroll" id="home-reco-wrap" aria-label="내 재료로 만들 수 있는 레시피 (옆으로 넘겨 보기)"><div class="hscroll-track" id="home-reco"></div></div>
 
-    <button class="quick quick-row" type="button" data-go="plan"><span class="quick-txt"><b>식사 계획</b><span>남은 재료로 여러 끼 이어 먹기</span></span><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-chevron-right"></use></svg></button>
+    <div class="sec-head sec-link" data-go="plan"><h3>식사 계획</h3><button class="more-link arrow-only" type="button" data-go="plan" aria-label="식사 계획 열기"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-chevron-right"></use></svg></button></div>
     </section>
 
     <!-- 섹션 3: 요리 기록 -->
@@ -236,7 +236,7 @@
 
   <!-- 6 게시물 상세 (게시물 1건을 id로 찾아 렌더링) -->
   <section class="screen" id="post">
-    <div class="back-bar"><button class="back-btn" type="button" data-back><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#ui-chevron-left"></use></svg>돌아가기</button></div>
+    <div class="back-bar"><button class="back-btn icon-only" type="button" data-back aria-label="돌아가기"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#ui-chevron-left"></use></svg></button></div>
     <div class="img sq-img" id="p-img">요리 사진 (1:1)</div>
     <!-- 위계: 작성자(14) → 요리 이름(20) → 후기(16) → 반응 → 털이 인증(카드 제목 16 / 항목 14) → 다음 행동 -->
     <div class="post-author"><span class="avatar" aria-hidden="true"></span><div><b id="p-author"></b><p class="mu" id="p-sub"></p></div></div>

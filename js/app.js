@@ -103,7 +103,7 @@ const isExpired = it => { const d = dday(it.exp); return d !== null && d < 0; };
 const dTag = it => { const d = dday(it.exp); if (d === null) return ''; return `<span class="dd${d < 0 ? ' over' : d <= URGENT_D ? ' urgent' : ''}">${d < 0 ? `${-d}일 지남` : d === 0 ? '오늘까지' : `${d}일 남음`}</span>`; };
 function renderMine() {
   const f = [...fridge()].sort((a, b) => (dday(a.exp) ?? 999) - (dday(b.exp) ?? 999));
-  $('#mine').innerHTML = f.map(it => `<button type="button" class="chip ing${isUrgent(it) ? ' urgent' : isExpired(it) ? ' over' : ''}" data-ing="${esc(it.name)}" aria-label="${esc(it.name)} 삭제">${esc(it.name)}${dTag(it)} ${uiIcon('close')}</button>`).join('')
+  $('#mine').innerHTML = f.map(it => `<button type="button" class="chip ing" data-ing="${esc(it.name)}" aria-label="${esc(it.name)} 삭제">${esc(it.name)} ${uiIcon('close')}</button>`).join('')
     + `<button type="button" class="chip add-ing" data-open-fridge>${uiIcon('plus')}${f.length ? '재료 등록' : '냉장고에 재료 등록'}</button>`;
 }
 function fridgeChanged() { window.inventoryUI?.refresh(); renderMine(); syncFind(); renderHomeReco(); renderSuggest(); if ($('#my').classList.contains('on')) renderMy(); }
@@ -748,10 +748,15 @@ function renderMy() {
   $('#posts-list').innerHTML = myPosts.length ? myPosts.map(p => `<div class="card" data-go="post" data-post="${p.id}">${postImg(p, '', '요리 사진')}<div><b>${esc(p.recipeName)}</b><p class="mu">${p.text ? esc(p.text) : '<span class="na">후기 없음</span>'} · 좋아요 ${postLikes(p.id)}개</p></div>${p.demo ? demoTag(p) : `<button class="chip" type="button" data-pdel="${p.id}">삭제</button>`}</div>`).join('')
     : emptyState({ title: u ? '아직 자랑한 요리가 없어요' : '로그인하면 내 자랑이 여기 모여요', hint: u ? '레시피 상세의 "요리 자랑하기"로 올릴 수 있어요.' : '', actions: u ? [{ label: '레시피 보기', go: 'list', dark: true }] : [] });
   renderFridge(); renderReport();
-  const mine = recipes.filter(isMyRecipe);
-  $('#mine-list').innerHTML = mine.length ? withThumbs(mine.map(p => ({ p }))).map(({ p, t }) => miniCard(p, `<button class="chip" type="button" data-del="${p.id}">삭제</button>`, t)).join('')
-    : emptyState({ title: '등록한 레시피가 없어요', hint: '내가 아는 레시피를 추가해 보세요.', actions: [{ label: '레시피 등록', go: 'new', dark: true }] });
-  if (mine.length) $('#mine-list').insertAdjacentHTML('afterbegin', '<button class="btn dk" data-go="new">' + uiIcon('plus') + '레시피 등록</button>');
+  // 내 레시피 = ① 내가 자랑한 레시피(내 자랑 탭과 같은 음식, 최근 자랑 순) + ② 내가 직접 등록한 레시피. 같은 레시피는 한 번만
+  const posted = new Map(); myPosts.forEach(x => { const r = recipeOf(x); if (r) posted.set(r.id, (posted.get(r.id) || 0) + 1); });
+  const registered = recipes.filter(isMyRecipe);
+  const mine = [...[...posted.keys()].map(id => recipes.find(r => r.id === id)), ...registered.filter(r => !posted.has(r.id))];
+  const mineRight = p => `<span class="mine-side">${posted.has(p.id) ? `<span class="bg">자랑 ${posted.get(p.id)}건</span>` : ''}${isMyRecipe(p) ? `<button class="chip" type="button" data-del="${p.id}">삭제</button>` : ''}</span>`;
+  $('#mine-list').innerHTML = mine.length
+    ? `<p class="mu mine-note">자랑한 레시피 ${posted.size}건 · 직접 등록 ${registered.length}건</p><button class="btn dk" data-go="new">${uiIcon('plus')}레시피 등록</button>`
+      + withThumbs(mine.map(p => ({ p }))).map(({ p, t }) => miniCard(p, mineRight(p), t)).join('')
+    : emptyState({ title: '내 레시피가 없어요', hint: '요리를 자랑하거나 레시피를 등록하면 여기에 모여요.', actions: [{ label: '레시피 등록', go: 'new', dark: true }] });
 }
 document.addEventListener('click', e => {
   const d = e.target.closest('[data-del]');
