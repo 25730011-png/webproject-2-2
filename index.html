@@ -83,7 +83,7 @@
 
     <!-- 섹션 1: 보유 재료로 만들 수 있는 레시피 -->
     <div class="sec-head"><h3>내 재료로 만들 수 있는 레시피</h3><button class="more-link arrow-only" data-go="list" aria-label="더보기"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-chevron-right"></use></svg></button></div>
-    <div class="big-list" id="home-reco"></div>
+    <div class="hscroll" id="home-reco-wrap" aria-label="내 재료로 만들 수 있는 레시피 (옆으로 넘겨 보기)"><div class="hscroll-track" id="home-reco"></div></div>
 
     <!-- 섹션 2: 남은 재료 활용 (설명 없이 바로가기 2개) -->
     <div class="sec-head"><h3>남은 재료 활용</h3></div>
@@ -124,6 +124,8 @@
     <div class="d-photo"><div class="img sq-img" id="d-img">요리 사진 (1:1)</div>
       <button type="button" class="d-arrow prev" id="d-prev" aria-label="이전 레시피"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-chevron-left"></use></svg></button><button type="button" class="d-arrow next" id="d-next" aria-label="다음 레시피"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-chevron-right"></use></svg></button>
       <span class="d-pos" id="d-pos"></span></div>
+    <!-- 레이아웃 v0.9.32: 사진 위로 올라오는 본문 시트 -->
+    <div class="d-sheet">
     <h2 class="d-title" id="d-title">레시피</h2>
     <p class="mu" id="d-sub"></p>
     <p class="mu d-author" id="d-author"></p>
@@ -166,6 +168,7 @@
       <button class="btn dk" id="d-share" type="button">요리 자랑하기</button>
       <button class="btn danger" id="d-del" type="button" hidden>내 레시피 삭제</button>
     </div>
+    </div><!-- /.d-sheet -->
   </section>
 
   

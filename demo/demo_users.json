@@ -1,7 +1,7 @@
 {
  "flag": "D",
  "title": "시연용 가상 사용자·요리 자랑",
- "note": "로그인 전에도 피드·홈·랭킹 화면이 비어 보이지 않도록 만든 가상 데이터(D). data/ 의 실제 JSON 18개와 분리해 demo/ 에 둠. 작성 시각은 열 때마다 '이번 주(월요일~지금)' 안으로 계산됨(weekFraction), 사진은 없어서 그림으로 표시",
+ "note": "로그인 전·후 모두 피드·홈·랭킹이 비어 보이지 않도록 만든 가상 데이터(D). data/ 의 실제 JSON 18개와 분리해 demo/ 에 둠. 작성 시각은 열 때마다 '이번 주(월요일~지금)' 안으로 계산됨(weekFraction), 사진은 없어서 그림으로 표시. loginUser는 체험 로그인 사용자(냉털자취생)의 냉장고·기록. 생성: tools/make_demo_users.py",
  "personas": [
   {
    "id": "demo-minji",
@@ -42,6 +42,95 @@
    "age": 23,
    "profile": "취업 준비생, 식비 아끼며 건강하게",
    "style": "두부·채소 위주 가벼운 식단"
+  },
+  {
+   "id": "demo-me",
+   "nick": "냉털자취생",
+   "name": "한지우",
+   "age": 21,
+   "profile": "자취 1년 차 대학생. 체험 로그인 계정 — 로그인 버튼만 누르면 이 사용자로 로그인",
+   "style": "임박 재료부터 털기",
+   "loginUser": true
+  },
+  {
+   "id": "demo-taeyang",
+   "nick": "태양이혼밥",
+   "name": "오태양",
+   "age": 25,
+   "profile": "야간 편의점 알바 후 새벽에 한 끼",
+   "style": "15분 안에 끝나는 요리"
+  },
+  {
+   "id": "demo-yerin",
+   "nick": "예린의냉장고",
+   "name": "윤예린",
+   "age": 22,
+   "profile": "간호학과 실습생, 주말에 몰아서 장보기",
+   "style": "주말 장보기 → 평일 털기"
+  },
+  {
+   "id": "demo-minsu",
+   "nick": "민수자취일기",
+   "name": "강민수",
+   "age": 23,
+   "profile": "복학생, 요리 영상 보고 따라 하는 중",
+   "style": "레시피 그대로 따라 하기"
+  },
+  {
+   "id": "demo-jiwon",
+   "nick": "지원냠냠",
+   "name": "서지원",
+   "age": 21,
+   "profile": "디자인과 2학년, 예쁘게 담는 걸 좋아함",
+   "style": "플레이팅 신경 쓰기"
+  },
+  {
+   "id": "demo-hyunwoo",
+   "nick": "현우요리중",
+   "name": "조현우",
+   "age": 27,
+   "profile": "재택근무 개발자, 점심을 직접 해 먹음",
+   "style": "한 번에 2끼 분량"
+  },
+  {
+   "id": "demo-chaeyoung",
+   "nick": "채영집밥",
+   "name": "문채영",
+   "age": 24,
+   "profile": "대학원생, 연구실 늦게 끝나는 날이 많음",
+   "style": "국물 요리로 든든하게"
+  },
+  {
+   "id": "demo-gunwoo",
+   "nick": "건우헬스식",
+   "name": "배건우",
+   "age": 26,
+   "profile": "운동하는 직장인, 단백질 챙기기",
+   "style": "닭고기·계란·두부"
+  },
+  {
+   "id": "demo-nari",
+   "nick": "나리의도시락",
+   "name": "임나리",
+   "age": 23,
+   "profile": "교생 실습 중, 아침에 도시락 싸기",
+   "style": "전날 남은 재료로 도시락"
+  },
+  {
+   "id": "demo-jinho",
+   "nick": "진호야식",
+   "name": "신진호",
+   "age": 22,
+   "profile": "시험 기간 밤샘 중",
+   "style": "라면 업그레이드"
+  },
+  {
+   "id": "demo-bora",
+   "nick": "보라채식",
+   "name": "홍보라",
+   "age": 24,
+   "profile": "고기를 줄이는 중인 직장인",
+   "style": "채소·버섯 위주"
   }
  ],
  "posts": [
@@ -424,8 +513,1429 @@
     "source": "dummy",
     "note": "시연용 가상 게시물. 실제 사용자가 작성한 글이 아님. 화면에 '예시' 표시, 내려받기·랭킹 집계 파일에는 포함하지 않음"
    }
+  },
+  {
+   "id": 900013,
+   "flag": "D",
+   "recipeId": 340,
+   "recipeName": "불고기덮밥",
+   "author": "진호야식",
+   "authorId": "demo-jinho",
+   "text": "계란 기한이 내일까지라 급하게 불고기덮밥! 생각보다 훨씬 맛있었어요",
+   "image": null,
+   "week": "last",
+   "weekFraction": null,
+   "used": [
+    {
+     "name": "밥",
+     "urgent": false
+    },
+    {
+     "name": "계란",
+     "urgent": true
+    }
+   ],
+   "actualLevel": "쉬움",
+   "actualTime": 15,
+   "likes": 6,
+   "votes": 0,
+   "meta": {
+    "source": "dummy",
+    "note": "시연용 가상 게시물. 실제 사용자가 작성한 글이 아님. 화면에 '예시' 표시, 내려받기·랭킹 집계 파일에는 포함하지 않음"
+   }
+  },
+  {
+   "id": 900014,
+   "flag": "D",
+   "recipeId": 1006,
+   "recipeName": "감자 주먹밥",
+   "author": "냉털자취생",
+   "authorId": "demo-me",
+   "text": "감자 주먹밥 생각보다 쉬워요. 요리 초보도 성공!",
+   "image": null,
+   "week": "this",
+   "weekFraction": 0.96,
+   "used": [
+    {
+     "name": "계란",
+     "urgent": false
+    },
+    {
+     "name": "시금치",
+     "urgent": true
+    }
+   ],
+   "actualLevel": "어려움",
+   "actualTime": 10,
+   "likes": 12,
+   "votes": 1,
+   "meta": {
+    "source": "dummy",
+    "note": "시연용 가상 게시물. 실제 사용자가 작성한 글이 아님. 화면에 '예시' 표시, 내려받기·랭킹 집계 파일에는 포함하지 않음"
+   }
+  },
+  {
+   "id": 900015,
+   "flag": "D",
+   "recipeId": 3364,
+   "recipeName": "느타리버섯볶음",
+   "author": "보라채식",
+   "authorId": "demo-bora",
+   "text": "든든하게 느타리버섯볶음. 파프리카 덕분에 배불러요",
+   "image": null,
+   "week": "this",
+   "weekFraction": 0.93,
+   "used": [
+    {
+     "name": "파프리카",
+     "urgent": false
+    },
+    {
+     "name": "느타리버섯",
+     "urgent": false
+    }
+   ],
+   "actualLevel": "보통",
+   "actualTime": 10,
+   "likes": 29,
+   "votes": 7,
+   "meta": {
+    "source": "dummy",
+    "note": "시연용 가상 게시물. 실제 사용자가 작성한 글이 아님. 화면에 '예시' 표시, 내려받기·랭킹 집계 파일에는 포함하지 않음"
+   }
+  },
+  {
+   "id": 900016,
+   "flag": "D",
+   "recipeId": 579,
+   "recipeName": "콩나물부추볶음",
+   "author": "예린의냉장고",
+   "authorId": "demo-yerin",
+   "text": "든든하게 콩나물부추볶음. 양파 덕분에 배불러요",
+   "image": null,
+   "week": "last",
+   "weekFraction": null,
+   "used": [
+    {
+     "name": "양파",
+     "urgent": false
+    },
+    {
+     "name": "부추",
+     "urgent": false
+    }
+   ],
+   "actualLevel": "쉬움",
+   "actualTime": 25,
+   "likes": 15,
+   "votes": 0,
+   "meta": {
+    "source": "dummy",
+    "note": "시연용 가상 게시물. 실제 사용자가 작성한 글이 아님. 화면에 '예시' 표시, 내려받기·랭킹 집계 파일에는 포함하지 않음"
+   }
+  },
+  {
+   "id": 900017,
+   "flag": "D",
+   "recipeId": 3067,
+   "recipeName": "배추된장국",
+   "author": "채영집밥",
+   "authorId": "demo-chaeyoung",
+   "text": "청양고추 버릴 뻔했는데 배추된장국으로 구출 성공",
+   "image": null,
+   "week": "last",
+   "weekFraction": null,
+   "used": [
+    {
+     "name": "두부",
+     "urgent": false
+    },
+    {
+     "name": "양파",
+     "urgent": false
+    },
+    {
+     "name": "청양고추",
+     "urgent": true
+    },
+    {
+     "name": "대파",
+     "urgent": false
+    }
+   ],
+   "actualLevel": "어려움",
+   "actualTime": 20,
+   "likes": 5,
+   "votes": 0,
+   "meta": {
+    "source": "dummy",
+    "note": "시연용 가상 게시물. 실제 사용자가 작성한 글이 아님. 화면에 '예시' 표시, 내려받기·랭킹 집계 파일에는 포함하지 않음"
+   }
+  },
+  {
+   "id": 900018,
+   "flag": "D",
+   "recipeId": 3007,
+   "recipeName": "토마토 미소 된장국",
+   "author": "채영집밥",
+   "authorId": "demo-chaeyoung",
+   "text": "양파 버릴 뻔했는데 토마토 미소 된장국으로 구출 성공",
+   "image": null,
+   "week": "this",
+   "weekFraction": 0.91,
+   "used": [
+    {
+     "name": "두부",
+     "urgent": false
+    },
+    {
+     "name": "양파",
+     "urgent": true
+    }
+   ],
+   "actualLevel": "쉬움",
+   "actualTime": 25,
+   "likes": 32,
+   "votes": 16,
+   "meta": {
+    "source": "dummy",
+    "note": "시연용 가상 게시물. 실제 사용자가 작성한 글이 아님. 화면에 '예시' 표시, 내려받기·랭킹 집계 파일에는 포함하지 않음"
+   }
+  },
+  {
+   "id": 900019,
+   "flag": "D",
+   "recipeId": 673,
+   "recipeName": "찬밥이용닭죽",
+   "author": "현우요리중",
+   "authorId": "demo-hyunwoo",
+   "text": "주말에 산 당근을 드디어 다 썼다. 찬밥이용닭죽 맛있게 먹었습니다",
+   "image": null,
+   "week": "last",
+   "weekFraction": null,
+   "used": [
+    {
+     "name": "당근",
+     "urgent": false
+    },
+    {
+     "name": "감자",
+     "urgent": false
+    },
+    {
+     "name": "밥",
+     "urgent": false
+    }
+   ],
+   "actualLevel": "보통",
+   "actualTime": 20,
+   "likes": 26,
+   "votes": 0,
+   "meta": {
+    "source": "dummy",
+    "note": "시연용 가상 게시물. 실제 사용자가 작성한 글이 아님. 화면에 '예시' 표시, 내려받기·랭킹 집계 파일에는 포함하지 않음"
+   }
+  },
+  {
+   "id": 900020,
+   "flag": "D",
+   "recipeId": 127,
+   "recipeName": "컵밥",
+   "author": "진호야식",
+   "authorId": "demo-jinho",
+   "text": "계란 버릴 뻔했는데 컵밥으로 구출 성공",
+   "image": null,
+   "week": "this",
+   "weekFraction": 0.87,
+   "used": [
+    {
+     "name": "계란",
+     "urgent": true
+    },
+    {
+     "name": "베이컨",
+     "urgent": false
+    },
+    {
+     "name": "밥",
+     "urgent": false
+    }
+   ],
+   "actualLevel": "어려움",
+   "actualTime": 25,
+   "likes": 32,
+   "votes": 0,
+   "meta": {
+    "source": "dummy",
+    "note": "시연용 가상 게시물. 실제 사용자가 작성한 글이 아님. 화면에 '예시' 표시, 내려받기·랭킹 집계 파일에는 포함하지 않음"
+   }
+  },
+  {
+   "id": 900021,
+   "flag": "D",
+   "recipeId": 311,
+   "recipeName": "토마토라면",
+   "author": "냉털자취생",
+   "authorId": "demo-me",
+   "text": "청양고추 임박 재료 처리 겸 토마토라면. 털이 점수 챙겼어요",
+   "image": null,
+   "week": "this",
+   "weekFraction": 0.85,
+   "used": [
+    {
+     "name": "청양고추",
+     "urgent": true
+    },
+    {
+     "name": "양파",
+     "urgent": false
+    },
+    {
+     "name": "애호박",
+     "urgent": false
+    }
+   ],
+   "actualLevel": "보통",
+   "actualTime": 25,
+   "likes": 8,
+   "votes": 3,
+   "meta": {
+    "source": "dummy",
+    "note": "시연용 가상 게시물. 실제 사용자가 작성한 글이 아님. 화면에 '예시' 표시, 내려받기·랭킹 집계 파일에는 포함하지 않음"
+   }
+  },
+  {
+   "id": 900022,
+   "flag": "D",
+   "recipeId": 628,
+   "recipeName": "삼색샐러드와두부구이",
+   "author": "지원냠냠",
+   "authorId": "demo-jiwon",
+   "text": "삼색샐러드와두부구이 생각보다 쉬워요. 요리 초보도 성공!",
+   "image": null,
+   "week": "this",
+   "weekFraction": 0.83,
+   "used": [
+    {
+     "name": "양파",
+     "urgent": false
+    },
+    {
+     "name": "깻잎",
+     "urgent": false
+    },
+    {
+     "name": "파프리카",
+     "urgent": false
+    }
+   ],
+   "actualLevel": "보통",
+   "actualTime": 10,
+   "likes": 22,
+   "votes": 5,
+   "meta": {
+    "source": "dummy",
+    "note": "시연용 가상 게시물. 실제 사용자가 작성한 글이 아님. 화면에 '예시' 표시, 내려받기·랭킹 집계 파일에는 포함하지 않음"
+   }
+  },
+  {
+   "id": 900023,
+   "flag": "D",
+   "recipeId": 229,
+   "recipeName": "오징어불고기김밥",
+   "author": "나리의도시락",
+   "authorId": "demo-nari",
+   "text": "파프리카 임박 재료 처리 겸 오징어불고기김밥. 털이 점수 챙겼어요",
+   "image": null,
+   "week": "this",
+   "weekFraction": 0.66,
+   "used": [
+    {
+     "name": "파프리카",
+     "urgent": true
+    },
+    {
+     "name": "소고기",
+     "urgent": false
+    }
+   ],
+   "actualLevel": "보통",
+   "actualTime": 10,
+   "likes": 16,
+   "votes": 2,
+   "meta": {
+    "source": "dummy",
+    "note": "시연용 가상 게시물. 실제 사용자가 작성한 글이 아님. 화면에 '예시' 표시, 내려받기·랭킹 집계 파일에는 포함하지 않음"
+   }
+  },
+  {
+   "id": 900024,
+   "flag": "D",
+   "recipeId": 2967,
+   "recipeName": "소고기 무국",
+   "author": "채영집밥",
+   "authorId": "demo-chaeyoung",
+   "text": "숙주 기한이 내일까지라 급하게 소고기 무국! 생각보다 훨씬 맛있었어요",
+   "image": null,
+   "week": "this",
+   "weekFraction": 0.65,
+   "used": [
+    {
+     "name": "느타리버섯",
+     "urgent": false
+    },
+    {
+     "name": "소고기",
+     "urgent": false
+    },
+    {
+     "name": "숙주",
+     "urgent": true
+    }
+   ],
+   "actualLevel": "보통",
+   "actualTime": 20,
+   "likes": 34,
+   "votes": 14,
+   "meta": {
+    "source": "dummy",
+    "note": "시연용 가상 게시물. 실제 사용자가 작성한 글이 아님. 화면에 '예시' 표시, 내려받기·랭킹 집계 파일에는 포함하지 않음"
+   }
+  },
+  {
+   "id": 900025,
+   "flag": "D",
+   "recipeId": 127,
+   "recipeName": "컵밥",
+   "author": "나리의도시락",
+   "authorId": "demo-nari",
+   "text": "베이컨 임박 재료 처리 겸 컵밥. 털이 점수 챙겼어요",
+   "image": null,
+   "week": "last",
+   "weekFraction": null,
+   "used": [
+    {
+     "name": "밥",
+     "urgent": false
+    },
+    {
+     "name": "시금치",
+     "urgent": false
+    },
+    {
+     "name": "베이컨",
+     "urgent": true
+    },
+    {
+     "name": "계란",
+     "urgent": false
+    }
+   ],
+   "actualLevel": "보통",
+   "actualTime": 25,
+   "likes": 5,
+   "votes": 0,
+   "meta": {
+    "source": "dummy",
+    "note": "시연용 가상 게시물. 실제 사용자가 작성한 글이 아님. 화면에 '예시' 표시, 내려받기·랭킹 집계 파일에는 포함하지 않음"
+   }
+  },
+  {
+   "id": 900026,
+   "flag": "D",
+   "recipeId": 272,
+   "recipeName": "완자김치찌개",
+   "author": "냉털자취생",
+   "authorId": "demo-me",
+   "text": "소고기를 기한 지나기 전에 털어서 뿌듯. 완자김치찌개",
+   "image": null,
+   "week": "this",
+   "weekFraction": 0.63,
+   "used": [
+    {
+     "name": "대파",
+     "urgent": false
+    },
+    {
+     "name": "김치",
+     "urgent": false
+    },
+    {
+     "name": "소고기",
+     "urgent": true
+    }
+   ],
+   "actualLevel": "보통",
+   "actualTime": 20,
+   "likes": 14,
+   "votes": 5,
+   "meta": {
+    "source": "dummy",
+    "note": "시연용 가상 게시물. 실제 사용자가 작성한 글이 아님. 화면에 '예시' 표시, 내려받기·랭킹 집계 파일에는 포함하지 않음"
+   }
+  },
+  {
+   "id": 900027,
+   "flag": "D",
+   "recipeId": 629,
+   "recipeName": "새송이등갈비",
+   "author": "예린의냉장고",
+   "authorId": "demo-yerin",
+   "text": "오늘까지인 돼지고기 살리기 프로젝트: 새송이등갈비",
+   "image": null,
+   "week": "this",
+   "weekFraction": 0.59,
+   "used": [
+    {
+     "name": "돼지고기",
+     "urgent": true
+    },
+    {
+     "name": "새송이버섯",
+     "urgent": false
+    },
+    {
+     "name": "양파",
+     "urgent": false
+    }
+   ],
+   "actualLevel": "보통",
+   "actualTime": 30,
+   "likes": 10,
+   "votes": 3,
+   "meta": {
+    "source": "dummy",
+    "note": "시연용 가상 게시물. 실제 사용자가 작성한 글이 아님. 화면에 '예시' 표시, 내려받기·랭킹 집계 파일에는 포함하지 않음"
+   }
+  },
+  {
+   "id": 900028,
+   "flag": "D",
+   "recipeId": 982,
+   "recipeName": "토마토소스 달걀볶음",
+   "author": "진호야식",
+   "authorId": "demo-jinho",
+   "text": "토마토 버릴 뻔했는데 토마토소스 달걀볶음으로 구출 성공",
+   "image": null,
+   "week": "this",
+   "weekFraction": 0.57,
+   "used": [
+    {
+     "name": "토마토",
+     "urgent": true
+    },
+    {
+     "name": "계란",
+     "urgent": false
+    }
+   ],
+   "actualLevel": "쉬움",
+   "actualTime": 25,
+   "likes": 33,
+   "votes": 10,
+   "meta": {
+    "source": "dummy",
+    "note": "시연용 가상 게시물. 실제 사용자가 작성한 글이 아님. 화면에 '예시' 표시, 내려받기·랭킹 집계 파일에는 포함하지 않음"
+   }
+  },
+  {
+   "id": 900029,
+   "flag": "D",
+   "recipeId": 1047,
+   "recipeName": "팽이버섯 야채볶음",
+   "author": "보라채식",
+   "authorId": "demo-bora",
+   "text": "든든하게 팽이버섯 야채볶음. 팽이버섯 덕분에 배불러요",
+   "image": null,
+   "week": "last",
+   "weekFraction": null,
+   "used": [
+    {
+     "name": "팽이버섯",
+     "urgent": false
+    }
+   ],
+   "actualLevel": "쉬움",
+   "actualTime": 25,
+   "likes": 13,
+   "votes": 0,
+   "meta": {
+    "source": "dummy",
+    "note": "시연용 가상 게시물. 실제 사용자가 작성한 글이 아님. 화면에 '예시' 표시, 내려받기·랭킹 집계 파일에는 포함하지 않음"
+   }
+  },
+  {
+   "id": 900030,
+   "flag": "D",
+   "recipeId": 127,
+   "recipeName": "컵밥",
+   "author": "태양이혼밥",
+   "authorId": "demo-taeyang",
+   "text": "계란 버릴 뻔했는데 컵밥으로 구출 성공",
+   "image": null,
+   "week": "this",
+   "weekFraction": 0.55,
+   "used": [
+    {
+     "name": "김치",
+     "urgent": false
+    },
+    {
+     "name": "밥",
+     "urgent": false
+    },
+    {
+     "name": "계란",
+     "urgent": true
+    },
+    {
+     "name": "시금치",
+     "urgent": false
+    }
+   ],
+   "actualLevel": "보통",
+   "actualTime": 15,
+   "likes": 21,
+   "votes": 2,
+   "meta": {
+    "source": "dummy",
+    "note": "시연용 가상 게시물. 실제 사용자가 작성한 글이 아님. 화면에 '예시' 표시, 내려받기·랭킹 집계 파일에는 포함하지 않음"
+   }
+  },
+  {
+   "id": 900031,
+   "flag": "D",
+   "recipeId": 510,
+   "recipeName": "냉토마토파스타",
+   "author": "현우요리중",
+   "authorId": "demo-hyunwoo",
+   "text": "비 오는 날엔 역시 냉토마토파스타. 토마토 듬뿍",
+   "image": null,
+   "week": "this",
+   "weekFraction": 0.52,
+   "used": [
+    {
+     "name": "토마토",
+     "urgent": false
+    },
+    {
+     "name": "양파",
+     "urgent": false
+    },
+    {
+     "name": "당근",
+     "urgent": false
+    }
+   ],
+   "actualLevel": "쉬움",
+   "actualTime": 35,
+   "likes": 18,
+   "votes": 8,
+   "meta": {
+    "source": "dummy",
+    "note": "시연용 가상 게시물. 실제 사용자가 작성한 글이 아님. 화면에 '예시' 표시, 내려받기·랭킹 집계 파일에는 포함하지 않음"
+   }
+  },
+  {
+   "id": 900032,
+   "flag": "D",
+   "recipeId": 674,
+   "recipeName": "감자느타리버섯국",
+   "author": "보라채식",
+   "authorId": "demo-bora",
+   "text": "감자느타리버섯국 플레이팅에 힘 좀 줬어요. 홍고추가 색감 담당",
+   "image": null,
+   "week": "this",
+   "weekFraction": 0.45,
+   "used": [
+    {
+     "name": "감자",
+     "urgent": false
+    },
+    {
+     "name": "홍고추",
+     "urgent": false
+    },
+    {
+     "name": "느타리버섯",
+     "urgent": false
+    }
+   ],
+   "actualLevel": "쉬움",
+   "actualTime": 25,
+   "likes": 13,
+   "votes": 4,
+   "meta": {
+    "source": "dummy",
+    "note": "시연용 가상 게시물. 실제 사용자가 작성한 글이 아님. 화면에 '예시' 표시, 내려받기·랭킹 집계 파일에는 포함하지 않음"
+   }
+  },
+  {
+   "id": 900033,
+   "flag": "D",
+   "recipeId": 834,
+   "recipeName": "두부 달걀전",
+   "author": "건우헬스식",
+   "authorId": "demo-gunwoo",
+   "text": "든든하게 두부 달걀전. 청양고추 덕분에 배불러요",
+   "image": null,
+   "week": "last",
+   "weekFraction": null,
+   "used": [
+    {
+     "name": "청양고추",
+     "urgent": false
+    },
+    {
+     "name": "홍고추",
+     "urgent": false
+    }
+   ],
+   "actualLevel": "쉬움",
+   "actualTime": 10,
+   "likes": 29,
+   "votes": 0,
+   "meta": {
+    "source": "dummy",
+    "note": "시연용 가상 게시물. 실제 사용자가 작성한 글이 아님. 화면에 '예시' 표시, 내려받기·랭킹 집계 파일에는 포함하지 않음"
+   }
+  },
+  {
+   "id": 900034,
+   "flag": "D",
+   "recipeId": 674,
+   "recipeName": "감자느타리버섯국",
+   "author": "예린의냉장고",
+   "authorId": "demo-yerin",
+   "text": "든든하게 감자느타리버섯국. 감자 덕분에 배불러요",
+   "image": null,
+   "week": "this",
+   "weekFraction": 0.4,
+   "used": [
+    {
+     "name": "감자",
+     "urgent": false
+    },
+    {
+     "name": "홍고추",
+     "urgent": false
+    },
+    {
+     "name": "느타리버섯",
+     "urgent": false
+    },
+    {
+     "name": "두부",
+     "urgent": false
+    }
+   ],
+   "actualLevel": "어려움",
+   "actualTime": 25,
+   "likes": 24,
+   "votes": 5,
+   "meta": {
+    "source": "dummy",
+    "note": "시연용 가상 게시물. 실제 사용자가 작성한 글이 아님. 화면에 '예시' 표시, 내려받기·랭킹 집계 파일에는 포함하지 않음"
+   }
+  },
+  {
+   "id": 900035,
+   "flag": "D",
+   "recipeId": 229,
+   "recipeName": "오징어불고기김밥",
+   "author": "민수자취일기",
+   "authorId": "demo-minsu",
+   "text": "레시피 그대로 했더니 진짜 식당 맛 나요. 오징어불고기김밥 추천합니다",
+   "image": null,
+   "week": "this",
+   "weekFraction": 0.39,
+   "used": [
+    {
+     "name": "새송이버섯",
+     "urgent": false
+    },
+    {
+     "name": "소고기",
+     "urgent": true
+    }
+   ],
+   "actualLevel": "쉬움",
+   "actualTime": 20,
+   "likes": 34,
+   "votes": 17,
+   "meta": {
+    "source": "dummy",
+    "note": "시연용 가상 게시물. 실제 사용자가 작성한 글이 아님. 화면에 '예시' 표시, 내려받기·랭킹 집계 파일에는 포함하지 않음"
+   }
+  },
+  {
+   "id": 900036,
+   "flag": "D",
+   "recipeId": 937,
+   "recipeName": "새우 완자탕",
+   "author": "채영집밥",
+   "authorId": "demo-chaeyoung",
+   "text": "계란 기한이 내일까지라 급하게 새우 완자탕! 생각보다 훨씬 맛있었어요",
+   "image": null,
+   "week": "this",
+   "weekFraction": 0.34,
+   "used": [
+    {
+     "name": "계란",
+     "urgent": true
+    },
+    {
+     "name": "팽이버섯",
+     "urgent": false
+    },
+    {
+     "name": "부추",
+     "urgent": false
+    }
+   ],
+   "actualLevel": "쉬움",
+   "actualTime": 20,
+   "likes": 8,
+   "votes": 2,
+   "meta": {
+    "source": "dummy",
+    "note": "시연용 가상 게시물. 실제 사용자가 작성한 글이 아님. 화면에 '예시' 표시, 내려받기·랭킹 집계 파일에는 포함하지 않음"
+   }
+  },
+  {
+   "id": 900037,
+   "flag": "D",
+   "recipeId": 3364,
+   "recipeName": "느타리버섯볶음",
+   "author": "예린의냉장고",
+   "authorId": "demo-yerin",
+   "text": "이번 주 최고작 느타리버섯볶음. 느타리버섯 넣으니 확실히 맛이 살아요",
+   "image": null,
+   "week": "this",
+   "weekFraction": 0.31,
+   "used": [
+    {
+     "name": "느타리버섯",
+     "urgent": false
+    },
+    {
+     "name": "파프리카",
+     "urgent": false
+    }
+   ],
+   "actualLevel": "보통",
+   "actualTime": 25,
+   "likes": 23,
+   "votes": 0,
+   "meta": {
+    "source": "dummy",
+    "note": "시연용 가상 게시물. 실제 사용자가 작성한 글이 아님. 화면에 '예시' 표시, 내려받기·랭킹 집계 파일에는 포함하지 않음"
+   }
+  },
+  {
+   "id": 900038,
+   "flag": "D",
+   "recipeId": 384,
+   "recipeName": "웰빙카레죽",
+   "author": "현우요리중",
+   "authorId": "demo-hyunwoo",
+   "text": "토마토 기한이 내일까지라 급하게 웰빙카레죽! 생각보다 훨씬 맛있었어요",
+   "image": null,
+   "week": "this",
+   "weekFraction": 0.3,
+   "used": [
+    {
+     "name": "토마토",
+     "urgent": true
+    },
+    {
+     "name": "버터",
+     "urgent": false
+    }
+   ],
+   "actualLevel": "쉬움",
+   "actualTime": 25,
+   "likes": 30,
+   "votes": 7,
+   "meta": {
+    "source": "dummy",
+    "note": "시연용 가상 게시물. 실제 사용자가 작성한 글이 아님. 화면에 '예시' 표시, 내려받기·랭킹 집계 파일에는 포함하지 않음"
+   }
+  },
+  {
+   "id": 900039,
+   "flag": "D",
+   "recipeId": 1065,
+   "recipeName": "먹골배 카레주먹밥",
+   "author": "나리의도시락",
+   "authorId": "demo-nari",
+   "text": "레시피 그대로 했더니 진짜 식당 맛 나요. 먹골배 카레주먹밥 추천합니다",
+   "image": null,
+   "week": "this",
+   "weekFraction": 0.27,
+   "used": [
+    {
+     "name": "김치",
+     "urgent": false
+    },
+    {
+     "name": "애호박",
+     "urgent": false
+    },
+    {
+     "name": "참치캔",
+     "urgent": false
+    },
+    {
+     "name": "가지",
+     "urgent": false
+    }
+   ],
+   "actualLevel": "어려움",
+   "actualTime": 20,
+   "likes": 23,
+   "votes": 9,
+   "meta": {
+    "source": "dummy",
+    "note": "시연용 가상 게시물. 실제 사용자가 작성한 글이 아님. 화면에 '예시' 표시, 내려받기·랭킹 집계 파일에는 포함하지 않음"
+   }
+  },
+  {
+   "id": 900040,
+   "flag": "D",
+   "recipeId": 834,
+   "recipeName": "두부 달걀전",
+   "author": "태양이혼밥",
+   "authorId": "demo-taeyang",
+   "text": "두부랑 홍고추만 있어서 두부 달걀전 해 먹었어요. 냉장고가 조금 비었다",
+   "image": null,
+   "week": "this",
+   "weekFraction": 0.25,
+   "used": [
+    {
+     "name": "두부",
+     "urgent": false
+    },
+    {
+     "name": "홍고추",
+     "urgent": false
+    },
+    {
+     "name": "청양고추",
+     "urgent": false
+    }
+   ],
+   "actualLevel": "쉬움",
+   "actualTime": 20,
+   "likes": 13,
+   "votes": 3,
+   "meta": {
+    "source": "dummy",
+    "note": "시연용 가상 게시물. 실제 사용자가 작성한 글이 아님. 화면에 '예시' 표시, 내려받기·랭킹 집계 파일에는 포함하지 않음"
+   }
+  },
+  {
+   "id": 900041,
+   "flag": "D",
+   "recipeId": 1030,
+   "recipeName": "클럽 샌드위치",
+   "author": "지원냠냠",
+   "authorId": "demo-jiwon",
+   "text": "이번 주 최고작 클럽 샌드위치. 식빵 넣으니 확실히 맛이 살아요",
+   "image": null,
+   "week": "this",
+   "weekFraction": 0.24,
+   "used": [
+    {
+     "name": "식빵",
+     "urgent": false
+    },
+    {
+     "name": "치즈",
+     "urgent": false
+    }
+   ],
+   "actualLevel": "쉬움",
+   "actualTime": 20,
+   "likes": 16,
+   "votes": 1,
+   "meta": {
+    "source": "dummy",
+    "note": "시연용 가상 게시물. 실제 사용자가 작성한 글이 아님. 화면에 '예시' 표시, 내려받기·랭킹 집계 파일에는 포함하지 않음"
+   }
+  },
+  {
+   "id": 900042,
+   "flag": "D",
+   "recipeId": 394,
+   "recipeName": "삼겹살꼬치구이",
+   "author": "민수자취일기",
+   "authorId": "demo-minsu",
+   "text": "삼겹살꼬치구이 생각보다 쉬워요. 요리 초보도 성공!",
+   "image": null,
+   "week": "this",
+   "weekFraction": 0.23,
+   "used": [
+    {
+     "name": "돼지고기",
+     "urgent": false
+    },
+    {
+     "name": "대파",
+     "urgent": false
+    }
+   ],
+   "actualLevel": "쉬움",
+   "actualTime": 15,
+   "likes": 13,
+   "votes": 0,
+   "meta": {
+    "source": "dummy",
+    "note": "시연용 가상 게시물. 실제 사용자가 작성한 글이 아님. 화면에 '예시' 표시, 내려받기·랭킹 집계 파일에는 포함하지 않음"
+   }
+  },
+  {
+   "id": 900043,
+   "flag": "D",
+   "recipeId": 1030,
+   "recipeName": "클럽 샌드위치",
+   "author": "건우헬스식",
+   "authorId": "demo-gunwoo",
+   "text": "레시피 그대로 했더니 진짜 식당 맛 나요. 클럽 샌드위치 추천합니다",
+   "image": null,
+   "week": "this",
+   "weekFraction": 0.21,
+   "used": [
+    {
+     "name": "토마토",
+     "urgent": false
+    },
+    {
+     "name": "계란",
+     "urgent": false
+    }
+   ],
+   "actualLevel": "보통",
+   "actualTime": 35,
+   "likes": 22,
+   "votes": 2,
+   "meta": {
+    "source": "dummy",
+    "note": "시연용 가상 게시물. 실제 사용자가 작성한 글이 아님. 화면에 '예시' 표시, 내려받기·랭킹 집계 파일에는 포함하지 않음"
+   }
+  },
+  {
+   "id": 900044,
+   "flag": "D",
+   "recipeId": 695,
+   "recipeName": "애호박장떡말이밥",
+   "author": "나리의도시락",
+   "authorId": "demo-nari",
+   "text": "든든하게 애호박장떡말이밥. 청양고추 덕분에 배불러요",
+   "image": null,
+   "week": "this",
+   "weekFraction": 0.19,
+   "used": [
+    {
+     "name": "청양고추",
+     "urgent": true
+    },
+    {
+     "name": "밥",
+     "urgent": false
+    },
+    {
+     "name": "애호박",
+     "urgent": false
+    },
+    {
+     "name": "양파",
+     "urgent": false
+    }
+   ],
+   "actualLevel": "보통",
+   "actualTime": 20,
+   "likes": 6,
+   "votes": 1,
+   "meta": {
+    "source": "dummy",
+    "note": "시연용 가상 게시물. 실제 사용자가 작성한 글이 아님. 화면에 '예시' 표시, 내려받기·랭킹 집계 파일에는 포함하지 않음"
+   }
+  },
+  {
+   "id": 900045,
+   "flag": "D",
+   "recipeId": 311,
+   "recipeName": "토마토라면",
+   "author": "태양이혼밥",
+   "authorId": "demo-taeyang",
+   "text": "라면을 기한 지나기 전에 털어서 뿌듯. 토마토라면",
+   "image": null,
+   "week": "last",
+   "weekFraction": null,
+   "used": [
+    {
+     "name": "애호박",
+     "urgent": false
+    },
+    {
+     "name": "라면",
+     "urgent": true
+    },
+    {
+     "name": "토마토",
+     "urgent": false
+    }
+   ],
+   "actualLevel": "어려움",
+   "actualTime": 35,
+   "likes": 25,
+   "votes": 0,
+   "meta": {
+    "source": "dummy",
+    "note": "시연용 가상 게시물. 실제 사용자가 작성한 글이 아님. 화면에 '예시' 표시, 내려받기·랭킹 집계 파일에는 포함하지 않음"
+   }
+  },
+  {
+   "id": 900046,
+   "flag": "D",
+   "recipeId": 231,
+   "recipeName": "두부달걀덮밥",
+   "author": "냉털자취생",
+   "authorId": "demo-me",
+   "text": "계란 기한이 내일까지라 급하게 두부달걀덮밥! 생각보다 훨씬 맛있었어요",
+   "image": null,
+   "week": "last",
+   "weekFraction": null,
+   "used": [
+    {
+     "name": "표고버섯",
+     "urgent": false
+    },
+    {
+     "name": "계란",
+     "urgent": true
+    },
+    {
+     "name": "두부",
+     "urgent": false
+    }
+   ],
+   "actualLevel": "쉬움",
+   "actualTime": 15,
+   "likes": 10,
+   "votes": 0,
+   "meta": {
+    "source": "dummy",
+    "note": "시연용 가상 게시물. 실제 사용자가 작성한 글이 아님. 화면에 '예시' 표시, 내려받기·랭킹 집계 파일에는 포함하지 않음"
+   }
+  },
+  {
+   "id": 900047,
+   "flag": "D",
+   "recipeId": 3015,
+   "recipeName": "코울슬로샐러드",
+   "author": "지원냠냠",
+   "authorId": "demo-jiwon",
+   "text": "양파 기한이 내일까지라 급하게 코울슬로샐러드! 생각보다 훨씬 맛있었어요",
+   "image": null,
+   "week": "last",
+   "weekFraction": null,
+   "used": [
+    {
+     "name": "파프리카",
+     "urgent": false
+    },
+    {
+     "name": "양파",
+     "urgent": true
+    },
+    {
+     "name": "양배추",
+     "urgent": false
+    }
+   ],
+   "actualLevel": "보통",
+   "actualTime": 25,
+   "likes": 18,
+   "votes": 0,
+   "meta": {
+    "source": "dummy",
+    "note": "시연용 가상 게시물. 실제 사용자가 작성한 글이 아님. 화면에 '예시' 표시, 내려받기·랭킹 집계 파일에는 포함하지 않음"
+   }
+  },
+  {
+   "id": 900048,
+   "flag": "D",
+   "recipeId": 512,
+   "recipeName": "닭고기스테이크",
+   "author": "건우헬스식",
+   "authorId": "demo-gunwoo",
+   "text": "퇴근하고 20분 만에 닭고기스테이크 완성. 설거지도 적어서 좋음",
+   "image": null,
+   "week": "this",
+   "weekFraction": 0.16,
+   "used": [
+    {
+     "name": "닭고기",
+     "urgent": false
+    },
+    {
+     "name": "토마토",
+     "urgent": false
+    },
+    {
+     "name": "오이",
+     "urgent": false
+    },
+    {
+     "name": "우유",
+     "urgent": false
+    }
+   ],
+   "actualLevel": "보통",
+   "actualTime": 20,
+   "likes": 18,
+   "votes": 8,
+   "meta": {
+    "source": "dummy",
+    "note": "시연용 가상 게시물. 실제 사용자가 작성한 글이 아님. 화면에 '예시' 표시, 내려받기·랭킹 집계 파일에는 포함하지 않음"
+   }
+  },
+  {
+   "id": 900049,
+   "flag": "D",
+   "recipeId": 3575,
+   "recipeName": "소고기 김말이",
+   "author": "민수자취일기",
+   "authorId": "demo-minsu",
+   "text": "소고기 김말이 두 번째 도전! 이번엔 소고기를 더 넣어 봤어요",
+   "image": null,
+   "week": "last",
+   "weekFraction": null,
+   "used": [
+    {
+     "name": "소고기",
+     "urgent": false
+    },
+    {
+     "name": "대파",
+     "urgent": false
+    }
+   ],
+   "actualLevel": "쉬움",
+   "actualTime": 25,
+   "likes": 25,
+   "votes": 0,
+   "meta": {
+    "source": "dummy",
+    "note": "시연용 가상 게시물. 실제 사용자가 작성한 글이 아님. 화면에 '예시' 표시, 내려받기·랭킹 집계 파일에는 포함하지 않음"
+   }
   }
  ],
+ "loginUser": {
+  "personaId": "demo-me",
+  "note": "체험 로그인 때 냉장고·기록·즐겨찾기·좋아요·투표·내 레시피를 이 값으로 채움. expInDays·daysAgo는 오늘 기준 상대 날짜",
+  "fridge": [
+   {
+    "name": "두부",
+    "qty": "1모",
+    "expInDays": 1
+   },
+   {
+    "name": "돼지고기",
+    "qty": "300g",
+    "expInDays": 0
+   },
+   {
+    "name": "대파",
+    "qty": "1대",
+    "expInDays": 2
+   },
+   {
+    "name": "애호박",
+    "qty": "1개",
+    "expInDays": 3
+   },
+   {
+    "name": "토마토",
+    "qty": "3개",
+    "expInDays": 4
+   },
+   {
+    "name": "우유",
+    "qty": "500mL",
+    "expInDays": 5
+   },
+   {
+    "name": "계란",
+    "qty": "6개",
+    "expInDays": 9
+   },
+   {
+    "name": "치즈",
+    "qty": "4장",
+    "expInDays": 10
+   },
+   {
+    "name": "감자",
+    "qty": "3개",
+    "expInDays": 12
+   },
+   {
+    "name": "양파",
+    "qty": "2개",
+    "expInDays": 14
+   },
+   {
+    "name": "김치",
+    "qty": "400g",
+    "expInDays": 20
+   },
+   {
+    "name": "밥",
+    "qty": "2공기",
+    "expInDays": 1
+   }
+  ],
+  "history": [
+   {
+    "daysAgo": 18,
+    "name": "시금치",
+    "kind": "used",
+    "urgent": true
+   },
+   {
+    "daysAgo": 17,
+    "name": "계란",
+    "kind": "used",
+    "urgent": false
+   },
+   {
+    "daysAgo": 15,
+    "name": "콩나물",
+    "kind": "discard"
+   },
+   {
+    "daysAgo": 14,
+    "name": "두부",
+    "kind": "used",
+    "urgent": true
+   },
+   {
+    "daysAgo": 12,
+    "name": "양파",
+    "kind": "used",
+    "urgent": false
+   },
+   {
+    "daysAgo": 11,
+    "name": "우유",
+    "kind": "eaten"
+   },
+   {
+    "daysAgo": 9,
+    "name": "김치",
+    "kind": "used",
+    "urgent": false
+   },
+   {
+    "daysAgo": 8,
+    "name": "애호박",
+    "kind": "used",
+    "urgent": true
+   },
+   {
+    "daysAgo": 7,
+    "name": "부추",
+    "kind": "discard"
+   },
+   {
+    "daysAgo": 5,
+    "name": "돼지고기",
+    "kind": "used",
+    "urgent": true
+   },
+   {
+    "daysAgo": 4,
+    "name": "토마토",
+    "kind": "used",
+    "urgent": false
+   },
+   {
+    "daysAgo": 3,
+    "name": "바나나",
+    "kind": "eaten"
+   },
+   {
+    "daysAgo": 2,
+    "name": "계란",
+    "kind": "used",
+    "urgent": false
+   },
+   {
+    "daysAgo": 1,
+    "name": "대파",
+    "kind": "used",
+    "urgent": true
+   }
+  ],
+  "favorites": [
+   137,
+   311,
+   834,
+   982,
+   272,
+   127
+  ],
+  "likedPosts": [
+   900013,
+   900044,
+   900019,
+   900011,
+   900033,
+   900022,
+   900009,
+   900040,
+   900016,
+   900028,
+   900032,
+   900024
+  ],
+  "votedPosts": [
+   900034,
+   900027,
+   900005,
+   900002,
+   900033,
+   900032
+  ],
+  "recipes": [
+   {
+    "id": 100001,
+    "name": "자취생 토마토 계란볶음밥",
+    "method": "볶기",
+    "category": "밥",
+    "time": 15,
+    "level": "쉬움",
+    "servings": 1,
+    "ingredientsText": "밥 1공기, 계란 2개, 토마토 1개, 대파 1/3대, 간장 1큰술, 식용유 1큰술",
+    "steps": [
+     "대파를 송송 썰어 기름에 볶아 파기름을 낸다",
+     "계란을 넣어 스크램블한 뒤 한쪽으로 민다",
+     "깍둑 썬 토마토를 넣고 1분 볶는다",
+     "밥과 간장을 넣고 고루 볶는다"
+    ],
+    "tip": "토마토는 마지막에 넣어야 물이 덜 생겨요"
+   }
+  ],
+  "myPostIds": [
+   900014,
+   900021,
+   900026,
+   900046
+  ]
+ },
  "meta": {
   "source": "dummy"
  }

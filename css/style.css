@@ -622,3 +622,101 @@ html,body{overflow-x:hidden}
 .hscroll-track>.mini-empty{width:calc(min(100vw, 430px) - 32px)}
 .hscroll-track::after{content:none}
 .pop img,.pop svg{pointer-events:none}
+
+/* =====================================================================
+   레이아웃 v0.9.32 — 색·글꼴·아이콘은 그대로, 배치만 정리
+   참고: 레시피 앱 레이아웃(가로 스크롤 카드 · 썸네일 목록 · 사진 위로 올라오는 상세 시트)
+   ===================================================================== */
+
+/* ① 레시피 목록: 큰 사진 카드 → 썸네일 + 정보 가로형 카드 */
+#list .card{flex-direction:row;align-items:flex-start;gap:12px;padding:10px;margin-top:10px;position:relative}
+#list .card .img{width:104px;height:104px;aspect-ratio:auto;flex:none;border-radius:var(--r-s)}
+#list .card>div:nth-child(2){padding:2px 34px 0 0;min-width:0}
+#list .card>div:nth-child(2) b{font-size:var(--fs-md);line-height:1.35;word-break:keep-all}
+#list .card .mu{margin-top:3px;font-size:var(--fs-xs);line-height:1.45}
+#list .card .bg{margin-top:6px;font-size:var(--fs-xs);padding:2px 8px;white-space:normal}
+#list .card .fav-btn{position:absolute;top:8px;right:8px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:transparent;box-shadow:none}
+#list .card .img.illu::after{display:none}
+
+/* ② 홈 · 내 재료로 만들 수 있는 레시피: 가로 스크롤 카드 + 사진 위 배지 */
+.hscroll-track>.reco{width:calc((min(100vw, 430px) - 32px) * .62)}
+.reco .reco-img{position:relative}
+.reco .pop-img{aspect-ratio:4/3;width:100%;border-radius:0}
+.reco-badges{position:absolute;left:8px;bottom:8px;right:8px;display:flex;flex-wrap:wrap;gap:4px}
+.reco-badge{display:inline-block;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.95);color:var(--ln);font-size:var(--fs-xs);font-weight:700;box-shadow:var(--sh)}
+.reco-badge.urg{background:#fff1e8;color:#a64416}
+.reco .pop-body b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reco .pop-body p{margin:2px 0 0;font-size:var(--fs-xs)}
+.reco .reco-facts{color:var(--mu)}
+.reco .img.illu::after{display:none}
+
+/* ③ 홈 · 이번 주 많이 만든 레시피: 순위 한 줄 목록 */
+.week-list{background:var(--pn);border:1px solid var(--ln2);border-radius:var(--r);box-shadow:var(--sh);padding:4px 12px}
+.week-row{display:flex;align-items:center;gap:12px;padding:10px 0;cursor:pointer}
+.week-row+.week-row{border-top:1px solid var(--ln2)}
+.week-row .img{width:52px;height:52px;flex:none;border-radius:var(--r-s);min-height:0}
+.week-row .img.illu::after{display:none}
+.week-rank{width:18px;flex:none;text-align:center;font-weight:800;color:var(--mu)}
+.week-row:first-child .week-rank{color:var(--ac)}
+.week-body{flex:1;min-width:0}
+.week-body b{font-size:var(--fs-sm)}
+.week-body p{margin:0;font-size:var(--fs-xs)}
+.week-n{flex:none;font-size:var(--fs-xs);color:var(--mu)}
+.week-n b{font-size:var(--fs-md);color:var(--ln);margin-right:1px}
+
+/* ④ 레시피 상세: 화면 폭 사진 + 위로 올라오는 본문 시트 + 하단 고정 버튼 */
+#detail{padding-top:0}
+#detail .back-bar{position:relative;z-index:3}
+#detail .d-photo{margin:0 -16px}
+#detail .d-photo .sq-img{width:100%;margin:0;aspect-ratio:4/3;border-radius:0}
+#detail .d-arrow.prev{left:12px}#detail .d-arrow.next{right:12px}
+#detail .d-pos{left:auto;right:12px;bottom:36px}
+.d-sheet{position:relative;z-index:2;margin:-24px -16px 0;padding:18px 16px 0;background:var(--bg);border-radius:24px 24px 0 0}
+.d-sheet::before{content:"";display:block;width:36px;height:4px;margin:0 auto 12px;border-radius:2px;background:var(--ln2)}
+.d-sheet .d-title{margin-top:0}
+.d-sheet .sec-head{margin-top:22px}
+.d-actions{position:sticky;bottom:calc(var(--tab) + var(--safe-b) + 8px);z-index:4;display:flex;gap:8px;margin:20px -4px 0;padding:8px;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--ln2);border-radius:var(--r);box-shadow:0 6px 20px rgba(28,27,24,.12)}
+.d-actions .btn{margin-top:0;flex:1;padding:12px 8px;font-size:var(--fs-sm)}
+.d-actions .btn[hidden]{display:none}
+/* 영양 정보: 값 옆 출처 태그가 줄바꿈되며 세로로 쌓이던 것 → 한 줄에 흐르게 */
+#d-nut span:nth-child(even){display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px}
+#d-nut .type-tag{margin-left:0}
+
+@media(max-width:360px){#list .card .img{width:88px;height:88px}.hscroll-track>.reco{width:calc((min(100vw, 430px) - 32px) * .72)}}
+/* 530행 html,body{overflow-x:hidden}은 body를 별도 스크롤 영역으로 만들어 position:sticky(상세 하단 버튼·피드 상단 바)를 막음
+   → clip은 가로 넘침은 똑같이 자르지만 스크롤 영역을 만들지 않음 (지원 안 하는 브라우저는 기존 hidden 유지) */
+@supports (overflow:clip){html,body{overflow-x:clip}}
+/* 목록 카드 배지: 두 줄로 접히지 않게 한 줄 + 말줄임 */
+#list .card .bg{display:inline-block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:top}
+/* 상세 화면에서는 맨 위로 버튼을 하단 고정 버튼 위로 올림 */
+body:has(#detail.on) .totop{bottom:calc(var(--tab) + var(--safe-b) + 84px)}
+#list .card .mu{word-break:keep-all}
+
+/* =====================================================================
+   모바일 보완 v0.9.33 — 스크롤 · 하단 바
+   ===================================================================== */
+/* ① 가로 넘침 처리: body가 별도 스크롤 영역이 되지 않게.
+   html에만 hidden을 두면 화면(viewport)으로 전달되어 body는 스크롤 영역이 아님 → iOS Safari에서 주소창 접힘·하단 고정 바가 정상 동작
+   (clip을 지원하는 브라우저는 위 @supports 규칙의 clip이 적용됨) */
+html{overflow-x:hidden}
+body{overflow-x:visible}
+@supports (overflow:clip){html,body{overflow-x:clip}}
+/* ② 피드 게시물 단위 스크롤 맞춤 끔 (휴대폰에서 스크롤이 튀던 원인) */
+html.snap{scroll-snap-type:none}
+.post{scroll-snap-align:none}
+/* ③ 360px 이하: 화면 여백(12px)과 바깥으로 붙는 요소의 음수 여백(-16px)이 달라 좌우 4px씩 넘치던 것 맞춤 */
+@media(max-width:360px){
+  .hero{margin-left:-12px;margin-right:-12px}
+  .carousel,.hscroll{margin-left:-12px;margin-right:-12px}
+  .hscroll{scroll-padding:0 12px}
+  .hscroll-track{padding-left:12px;padding-right:12px}
+  #detail .d-photo{margin-left:-12px;margin-right:-12px}
+  .d-sheet{margin-left:-12px;margin-right:-12px;padding-left:12px;padding-right:12px}
+  .hscroll-track>.reco,.hscroll-track>.pop{width:calc((min(100vw, 430px) - 24px) * .72)}
+}
+/* ④ 하단 바: 글자 크기 확대(접근성 설정)나 좁은 화면에서도 두 줄로 접혀 잘리지 않게 */
+.tabbar{align-items:stretch;overflow:hidden}
+.tabbar button{min-width:0;padding:4px 0 2px;white-space:nowrap;line-height:1.2;font-size:clamp(10px,3.1vw,12px)}
+.tabbar button i{height:24px;flex:none}
+/* ⑤ 본문 마지막 내용이 하단 바에 가려지지 않게 (상세는 고정 버튼 높이까지) */
+.app{padding-bottom:calc(var(--tab) + var(--safe-b) + 28px)}
