@@ -87,7 +87,7 @@ assert.equal(ctx.exported['meal_plans_calculated.json'][0].flag, 'C');
 nodes.set('#d-fav', new Node('d-fav'));
 vm.runInContext("store.set('user',{id:'TEST_ONLY',nick:'검사'}); posts[0].authorId='TEST_ONLY'; renderMine(); renderFeed(); renderMy(); renderRank(); renderFridge(); openPost(posts[0].id); openWrite();", ctx);
 assert.match(nodes.get('#feed-list').innerHTML, /#ui-heart/);
-assert.match(nodes.get('#feed-list').innerHTML, /#ui-vote/);
+assert.match(nodes.get('#feed-list').innerHTML, /#ui-trophy/);
 assert.match(nodes.get('#p-like').innerHTML, /좋아요 0개/);
 assert.match(nodes.get('#p-vote').innerHTML, /랭킹 투표 0표/);
 assert.ok(!nodes.get('#p-next').innerHTML.includes('<button type="button" class="chip ing'));

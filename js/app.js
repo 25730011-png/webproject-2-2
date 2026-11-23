@@ -41,6 +41,7 @@ document.addEventListener('click', e => {
   const g = e.target.closest('[data-go]');
   if (g) {
     if (g.disabled) return;
+    if (e.target.closest('[data-plike],[data-pvote],[data-pdel]')) return; // 피드 카드 안의 버튼
     if (g.dataset.mode === 'all') { flt.mineOnly = false; listShown = PAGE; }
     if (g.dataset.id && openDetail(Number(g.dataset.id)) === false) return;
     if (g.dataset.post) openPost(Number(g.dataset.post)); // 게시물 카드
@@ -66,7 +67,13 @@ function homeCount() {
   $('#home-go').innerHTML = (mine.length ? (n ? '내 재료로 레시피 보기' : '이 재료가 들어간 레시피가 없어요') : '전체 레시피 보기') + ' ' + uiIcon('chevron-right'); // 건수는 표시하지 않음
   $('#home-go').disabled = !n;
 }
-$('#ing-search').addEventListener('click', () => { const v = $('#ing-q').value.trim(); if (v) { addIngredient(v); $('#ing-q').value = ''; } $('#home-go').click(); });
+// 홈 「레시피 찾기」: 요리 이름·재료로 레시피 검색 → 레시피 화면 (재료 등록은 마이페이지 › 냉장고)
+function homeSearch() {
+  const v = $('#ing-q').value.trim(); if (!v) { $('#ing-q').focus(); return; }
+  Object.assign(flt, { category: null, time: null, level: null, method: null, flag: null, allMine: false, mineOnly: false });
+  $('#rec-q').value = v; $('#ing-q').value = ''; listShown = PAGE; go('list');
+}
+$('#ing-search').addEventListener('click', homeSearch);
 $('#home-go').addEventListener('click', () => {
   $('#rec-q').value = ''; Object.assign(flt, { category: null, time: null, level: null, method: null, flag: null, allMine: false });
   flt.mineOnly = myIngredients().length > 0; listShown = PAGE; go('list');
@@ -96,7 +103,8 @@ const isExpired = it => { const d = dday(it.exp); return d !== null && d < 0; };
 const dTag = it => { const d = dday(it.exp); if (d === null) return ''; return `<span class="dd${d < 0 ? ' over' : d <= URGENT_D ? ' urgent' : ''}">${d < 0 ? `${-d}일 지남` : d === 0 ? '오늘까지' : `${d}일 남음`}</span>`; };
 function renderMine() {
   const f = [...fridge()].sort((a, b) => (dday(a.exp) ?? 999) - (dday(b.exp) ?? 999));
-  $('#mine').innerHTML = f.map(it => `<button type="button" class="chip ing${isUrgent(it) ? ' urgent' : isExpired(it) ? ' over' : ''}" data-ing="${esc(it.name)}" aria-label="${esc(it.name)} 삭제">${esc(it.name)}${dTag(it)} ${uiIcon('close')}</button>`).join('');
+  $('#mine').innerHTML = f.map(it => `<button type="button" class="chip ing${isUrgent(it) ? ' urgent' : isExpired(it) ? ' over' : ''}" data-ing="${esc(it.name)}" aria-label="${esc(it.name)} 삭제">${esc(it.name)}${dTag(it)} ${uiIcon('close')}</button>`).join('')
+    + `<button type="button" class="chip add-ing" data-open-fridge>${uiIcon('plus')}${f.length ? '재료 등록' : '냉장고에 재료 등록'}</button>`;
 }
 function fridgeChanged() { window.inventoryUI?.refresh(); renderMine(); syncFind(); renderHomeReco(); renderSuggest(); if ($('#my').classList.contains('on')) renderMy(); }
 // 재료 등록 (중복·빈값 무시). 보관 기한·양은 마이페이지 · 냉장고에서 넣거나 고침
@@ -280,12 +288,7 @@ function sheetLog(kind, payload) {
       .then(() => console.log('[시트 기록]', kind)).catch(e => console.warn('[시트 기록 실패]', kind, e.message));
   } catch (e) { console.warn('[시트 기록 실패]', kind, e.message); }
 }
-$('#ing-q').addEventListener('keydown', e => {
-  if (e.key !== 'Enter') return;
-  e.preventDefault();
-  addIngredient(e.target.value);
-  e.target.value = '';
-});
+$('#ing-q').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); homeSearch(); } });
 function syncTopLogin(u) { const b = $('#top-login'); b.setAttribute('aria-label', u ? `${u.nick} 님 (마이페이지)` : '로그인'); b.dataset.go = u ? 'my' : 'login'; b.classList.toggle('on', !!u); }
 const nickname = () => store.get('user', null)?.nick || '익명';
 
@@ -771,7 +774,25 @@ function renderFridge() {
     : emptyState({ title: '냉장고가 비어 있어요', hint: '재료와 보관 기한을 등록해 보세요.', actions: [] });
   $('#fr-search').hidden = !f.length;
 }
-$('#fr-add').addEventListener('click', () => { const n = $('#fr-name').value.trim(); if (!n) return; if (myIngredients().includes(n)) { setFridge(fridge().map(it => it.name === n ? { ...it, exp: $('#fr-exp').value || it.exp, qty: $('#fr-qty').value.trim() || it.qty, quantityOrigin: 'user' } : it)); fridgeChanged(); } else addIngredient(n, $('#fr-exp').value || null, $('#fr-qty').value.trim()); $('#fr-name').value = ''; $('#fr-qty').value = ''; $('#fr-exp').value = ''; });
+// 재료 등록의 단위: 사용자가 쓰지 않고 재료 이름에 맞춰 자동 선택 (숫자만 입력). 필요하면 목록에서 바꿀 수 있음
+// 규칙은 팀이 정한 기본값 — 재료 사전의 표준 이름(달걀 → 계란)으로 찾고, 없으면 g
+const UNIT_OF = { 두부: '모', 계란: '개', 양파: '개', 감자: '개', 애호박: '개', 토마토: '개', 당근: '개', 오이: '개', 가지: '개', 파프리카: '개', 청양고추: '개', 홍고추: '개', 브로콜리: '개', 양배추: '개',
+  대파: '대', 마늘: '쪽', 깻잎: '장', 치즈: '장', 식빵: '장', 베이컨: '장', 어묵: '장', 밥: '공기', 배추: '포기', 우유: 'mL', 참치캔: '캔', 라면: '봉', 새우: '마리', 버터: 'g' };
+function unitFor(name) { const c = InventoryEngine.canonical(String(name || '').trim(), ingredientsDict); return UNIT_OF[c] || UNIT_OF[String(name || '').trim()] || 'g'; }
+function syncFrUnit(manual) {
+  const sel = $('#fr-unit'); if (!sel) return;
+  if (!sel.options || !sel.options.length) sel.innerHTML = InventoryEngine.UNITS.map(u => `<option>${u}</option>`).join('');
+  const n = String($('#fr-name').value || '').trim();
+  if (!manual) sel.value = unitFor(n);
+  $('#fr-unit-hint').textContent = n ? `「${n}」 단위: ${sel.value}${manual ? ' (직접 바꿈)' : ' (자동 선택)'}` : '단위는 재료 이름에 맞춰 자동으로 골라요.';
+}
+$('#fr-name').addEventListener('input', () => syncFrUnit(false));
+$('#fr-unit').addEventListener('change', () => syncFrUnit(true));
+function frQty() { // 숫자만 넣으면 자동 단위를 붙임. '150g'처럼 단위까지 쓴 값은 그대로 둠
+  const raw = $('#fr-qty').value.trim(); if (!raw) return '';
+  return /^[0-9]+([.,/][0-9]+)?$/.test(raw) ? raw.replace(',', '.') + $('#fr-unit').value : raw;
+}
+$('#fr-add').addEventListener('click', () => { const n = $('#fr-name').value.trim(); if (!n) return; const q = frQty(); if (myIngredients().includes(n)) { setFridge(fridge().map(it => it.name === n ? { ...it, exp: $('#fr-exp').value || it.exp, qty: q || it.qty, quantityOrigin: 'user' } : it)); fridgeChanged(); } else addIngredient(n, $('#fr-exp').value || null, q); $('#fr-name').value = ''; $('#fr-qty').value = ''; $('#fr-exp').value = ''; syncFrUnit(false); });
 $('#fr-name').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#fr-add').click(); } });
 $('#fr-list').addEventListener('change', e => {
   const row = e.target.closest('[data-fr]'); if (!row) return;
@@ -1162,25 +1183,31 @@ function renderFeed() {
   let list = postHits(raw);
 
   list.sort((a, b) => feedSortPop ? (postLikes(b.id) - postLikes(a.id) || b.createdAt.localeCompare(a.createdAt)) : b.createdAt.localeCompare(a.createdAt));
-  $('#feed-sort').textContent = feedSortPop ? '인기순' : '최신순';
-  $('#feed-list').innerHTML = list.length ? list.map(p => `<article class="post">
-      <header class="post-head"><span class="avatar" aria-hidden="true"></span><div><b>@${esc(p.author)}</b> ${p.demo ? demoTag(p) : '<span class="flag flag-U">U</span>'}<p class="mu">${ago(p.createdAt)}</p></div>${isMyPost(p) && !p.demo ? `<button class="more" type="button" data-pdel="${p.id}" aria-label="삭제">${uiIcon('trash')}</button>` : ''}</header>
-      <div data-go="post" data-post="${p.id}">${postImg(p, 'post-img', '요리 사진 (1:1)')}</div>
-      <div class="post-act"><button class="like${postLikedByMe(p.id) ? ' on' : ''}" type="button" data-plike="${p.id}" aria-label="좋아요" aria-pressed="${postLikedByMe(p.id)}">${uiIcon('heart', postLikedByMe(p.id))}</button><button class="vote${postVotedByMe(p.id) ? ' on' : ''}" type="button" data-pvote="${p.id}" aria-label="랭킹 투표" aria-pressed="${postVotedByMe(p.id)}">${uiIcon('vote', postVotedByMe(p.id))}</button>${recipeOf(p) ? `<button type="button" data-go="detail" data-id="${p.recipeId}" aria-label="레시피 보기" style="margin-left:auto">${uiIcon('book')}</button>` : ''}</div>
-      <div class="post-body"><b>좋아요 ${postLikes(p.id)}개</b> <span class="mu">· 랭킹 투표 ${postVotes(p.id)}표</span>
-        <p><b>${esc(p.recipeName)}</b> ${recipeOf(p) ? flagChip(recipeOf(p)) : ''}</p>
-        ${usedLine(p)}
-        <p><b>@${esc(p.author)}</b> ${p.text ? esc(p.text) : '<span class="na">후기 없음</span>'}</p>
-        <div class="row">${postBadge(p)}${recipeOf(p) ? `<span class="chip gr">${esc((recipeOf(p).ingredientsText || '').split(',').slice(0, 3).map(t => t.trim().split(' ')[0]).join(' · '))}</span>` : ''}</div>
-        ${recipeOf(p) ? `<button class="btn dk" data-go="detail" data-id="${p.recipeId}">연결된 레시피 보기</button>` : ''}
-      </div></article>`).join('')
-    : `<div style="padding:0 16px">${emptyState({
+  $('#feed-sort').innerHTML = `<span class="flabel">정렬</span>` + [['new', '최신순'], ['pop', '인기순']].map(([v, l]) =>
+    `<button class="chip${(v === 'pop') === feedSortPop ? ' on' : ''}" type="button" data-fsort="${v}" aria-pressed="${(v === 'pop') === feedSortPop}">${l}</button>`).join('');
+  $('#feed-count').textContent = list.length ? (raw ? `"${raw}" 검색 결과 ${list.length}건` : `요리 자랑 ${list.length}건`) : '';
+  // 레시피 탭과 같은 카드: 왼쪽 썸네일 + 오른쪽 정보. 카드를 누르면 게시물 상세, 하트 = 좋아요, 트로피 = 랭킹 투표
+  $('#feed-list').innerHTML = list.length ? list.map(p => { const pts = postPoints(p), liked = postLikedByMe(p.id), voted = postVotedByMe(p.id); return `<div class="card fcard" data-go="post" data-post="${p.id}">
+      ${postImg(p, '', '요리 사진')}
+      <div>
+        <b>${esc(p.recipeName)}</b> ${p.demo ? demoTag(p) : '<span class="flag flag-U">U</span>'}
+        <p class="mu">@${esc(p.author)} · ${ago(p.createdAt)}</p>
+        <p class="fcard-text">${p.text ? esc(p.text) : '<span class="na">후기 없음</span>'}</p>
+        ${rescuedOf(p) ? `<span class="bg rescue">임박 재료 ${rescuedOf(p)}종 활용</span>` : usedOf(p).length ? `<span class="bg">재료 ${usedOf(p).length}종 활용</span>` : ''}
+        <div class="fcard-act">
+          <button class="like${liked ? ' on' : ''}" type="button" data-plike="${p.id}" aria-label="좋아요" aria-pressed="${liked}">${uiIcon('heart', liked)}<span>${postLikes(p.id)}</span></button>
+          <button class="vote${voted ? ' on' : ''}" type="button" data-pvote="${p.id}" aria-label="랭킹 투표" aria-pressed="${voted}">${uiIcon('trophy', voted)}<span>${postVotes(p.id)}</span></button>
+          <span class="fcard-pts" title="게시 ${PT_POST} + 투표 ${PT_LIKE}×${pts.v} + 재료 ${PT_USED}×${pts.u} + 임박 ${PT_RESCUE}×${pts.r}">${pts.total}점</span>
+          ${isMyPost(p) && !p.demo ? `<button class="more" type="button" data-pdel="${p.id}" aria-label="삭제">${uiIcon('trash')}</button>` : ''}
+        </div>
+      </div></div>`; }).join('')
+    : emptyState({
         title: raw ? `"${esc(raw)}"에 맞는 자랑이 없어요` : '아직 올라온 자랑이 없어요',
-        hint: raw ? '' : '레시피 상세의 "요리 자랑하기"로 첫 자랑을 올려 보세요.',
+        hint: raw ? '' : '레시피에서 조리 완료 후 "요리 자랑하기"로 첫 자랑을 올려 보세요.',
         actions: raw ? [] : [{ label: '레시피 보기', go: 'list', dark: true }],
-      })}</div>`;
+      });
 }
-$('#feed-sort').addEventListener('click', () => { feedSortPop = !feedSortPop; renderFeed(); });
+$('#feed-sort').addEventListener('click', e => { const b = e.target.closest('[data-fsort]'); if (!b) return; feedSortPop = b.dataset.fsort === 'pop'; renderFeed(); });
 document.addEventListener('click', e => {
   if (e.target.closest('#feed-off')) { feedMineOnly = false; renderFeed(); }
   const l = e.target.closest('[data-plike]');
@@ -1230,7 +1257,7 @@ function openPost(id) {
   renderNext(p);
   $('#p-like').innerHTML = `${uiIcon('heart', postLikedByMe(id))}좋아요 ${postLikes(id)}개`;
   $('#p-like').setAttribute('aria-pressed', String(postLikedByMe(id))); $('#p-like').classList.toggle('on-like', postLikedByMe(id));
-  $('#p-vote').innerHTML = `${uiIcon('vote', postVotedByMe(id))}랭킹 투표 ${postVotes(id)}표`;
+  $('#p-vote').innerHTML = `${uiIcon('trophy', postVotedByMe(id))}랭킹 투표 ${postVotes(id)}표`;
   $('#p-vote').setAttribute('aria-pressed', String(postVotedByMe(id))); $('#p-vote').classList.toggle('on-vote', postVotedByMe(id));
   $('#p-del').hidden = !isMyPost(p) || !!p.demo;
   $('#p-recipe').hidden = !r;
@@ -1334,6 +1361,12 @@ $('#write-form').addEventListener('submit', e => {
 // 랭킹 (경진대회): 이번 주(월 00:00 ~ 일 24:00) 게시물로 점수 계산. 저장하지 않고 화면에서 셈
 // =====================================================================
 const PT_POST = 10, PT_LIKE = 3, PT_USED = 2, PT_RESCUE = 5;
+// 점수 기준표(랭킹 · 「점수 기준 보기」)는 위 상수에서 그림 → 화면 안내와 실제 계산(가상 게시물 포함 모든 게시물)이 항상 같음
+function renderScoreGuide() {
+  const el = $('#score-table'); if (!el) return;
+  el.innerHTML = [['요리 자랑 1건', PT_POST], ['받은 랭킹 투표 1표', PT_LIKE], ['활용한 냉장고 재료 1종', PT_USED], [`기한 임박(${URGENT_D}일 이내) 재료 활용 1종 · 추가`, PT_RESCUE]]
+    .map(([k, v]) => `<li><span>${k}</span><b>${v}점</b></li>`).join('');
+}
 const postPoints = p => { const v = postVotes(p.id), u = usedOf(p).length, r = rescuedOf(p);
   return { v, u, r, total: PT_POST + PT_LIKE * v + PT_USED * u + PT_RESCUE * r }; };
 function weekRange(offset = 0) { // offset 0 = 이번 주, -1 = 지난주
@@ -1362,6 +1395,7 @@ function rankRow(i, html, pts, sub, attrs = '', cls = '') {
   return `<div class="rank-row r${i + 1} ${cls}" ${attrs}><span class="medal">${i < 3 ? ['1','2','3'][i] : i + 1}</span>${html}<div class="score"><b>${pts}</b><span>${sub}</span></div></div>`;
 }
 function renderRank() {
+  renderScoreGuide();
   const { start, end } = weekRange(0), last = weekRange(-1);
   const cur = scorePosts(posts.filter(p => inWeek(p, { start, end })));
   const prev = scorePosts(posts.filter(p => inWeek(p, last)));
@@ -1394,4 +1428,5 @@ renderMine();
 go(fromHash());
 syncFind();
 setAuthMode('in');
+renderScoreGuide(); syncFrUnit(false);
 loadData();
