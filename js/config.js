@@ -19,4 +19,4 @@ const FIREBASE_CONFIG = {
 };
 
 // 체험 로그인: true면 계정을 저장하지 않고 로그인 버튼만 누르면 가상 사용자(demo/demo_users.json loginUser)로 로그인. 실제 로그인을 쓰려면 false
-const DEMO_LOGIN = true;
+const DEMO_LOGIN = false;
