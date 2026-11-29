@@ -41,7 +41,7 @@ document.addEventListener('click', e => {
   const g = e.target.closest('[data-go]');
   if (g) {
     if (g.disabled) return;
-    if (e.target.closest('[data-plike],[data-pvote],[data-pdel]')) return; // 피드 카드 안의 버튼
+    if (e.target.closest('[data-pvote],[data-pdel]')) return; // 피드 카드 안의 버튼
     if (g.dataset.mode === 'all') { flt.mineOnly = false; listShown = PAGE; }
     if (g.dataset.id && openDetail(Number(g.dataset.id)) === false) return;
     if (g.dataset.post) openPost(Number(g.dataset.post)); // 게시물 카드
@@ -187,7 +187,7 @@ const localAuth = {
 // 로그인 전 이 브라우저의 냉장고·기록 등은 ft_guest_backup에 보관했다가 로그아웃하면 그대로 되돌림.
 // 가상 게시물(요리 자랑)은 로그인과 상관없이 같은 것이 보임 — 체험 사용자의 게시물도 그 안에 들어 있어 로그인 후 '내 자랑'에 모임
 const demoLoginOn = () => typeof DEMO_LOGIN !== 'undefined' && !!DEMO_LOGIN;
-const DEMO_KEYS = ['fridge', 'flog', 'fav', 'recipes', 'cooking_logs', 'plikes', 'pliked', 'pvotes', 'pvoted', 'recipe_quantities', 'shopping_recommendations'];
+const DEMO_KEYS = ['fridge', 'flog', 'fav', 'recipes', 'cooking_logs', 'pvotes', 'pvoted', 'recipe_quantities', 'shopping_recommendations'];
 const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 async function demoLogin() {
   if (!demoData) { try { const r = await fetch(DEMO_URL); if (r.ok) { demoData = await r.json(); applyDemo(); } } catch (e) { console.warn('[demo_users.json]', e.message); } }
@@ -204,7 +204,6 @@ async function demoLogin() {
   store.set('fridge', lu.fridge.map(f => ({ name: f.name, qty: f.qty, exp: f.expInDays == null ? null : inDays(f.expInDays), at: now.toISOString() })));
   store.set('flog', lu.history.map(h => ({ t: ago(h.daysAgo), name: h.name, kind: h.kind, urgent: !!h.urgent, expired: false })));
   store.set('fav', lu.favorites);
-  store.set('pliked', lu.likedPosts); store.set('plikes', Object.fromEntries(lu.likedPosts.map(id => [id, 1])));
   store.set('pvoted', lu.votedPosts); store.set('pvotes', Object.fromEntries(lu.votedPosts.map(id => [id, 1])));
   ['cooking_logs', 'recipe_quantities', 'shopping_recommendations'].forEach(k => store.set(k, []));
   const mine = lu.recipes.map(r => ({ ...r, flag: 'U', author: me.nick, authorId: me.id, weight: null, calories: null, carb: null, protein: null, fat: null, sodium: null,
@@ -217,6 +216,7 @@ async function demoLogin() {
   sheetLog('login', { nick: me.nick, via: 'demo' });
   fridgeChanged(); // 홈 재료 칩·임박 배지·추천도 체험 사용자 냉장고로
   go('my');
+  cloudSync(); // Firestore 공유 데이터 + 체험 사용자 데이터(이 브라우저)로 다시 합침
 }
 function demoLogout() { // 체험 로그인 전 데이터로 되돌림
   const demoIds = new Set(store.get('recipes', []).map(r => r.id));
@@ -266,6 +266,7 @@ window.addEventListener('fb-ready', async () => {
     if (r && (!u || u.id !== r.uid)) { store.set('user', { id: r.uid, loginId: r.loginId, nick: r.nickname, via: 'firebase', at: new Date().toISOString() }); renderMy(); }
     else if (!r && u?.via === 'firebase') { try { localStorage.removeItem('ft_user'); } catch {} renderMy(); }
   } catch (err) { console.warn('[Firebase 상태 확인 실패]', err.message); }
+  cloudSync(); // 로그인·로그아웃할 때마다 '내 투표·냉장고·조리 기록'를 다시 불러옴
 });
 document.addEventListener('click', e => {
   if (!e.target.closest('#demo-toggle')) return;
@@ -273,10 +274,15 @@ document.addEventListener('click', e => {
 });
 function syncDemoToggle() { const el = $('#demo-state'); if (el) el.textContent = demoOn() ? '켜짐' : '꺼짐'; }
 $('#my-logout').addEventListener('click', async () => {
-  const wasDemo = store.get('user', null)?.demo;
+  const wasDemo = store.get('user', null)?.demo, wasCloud = store.get('user', null)?.via === 'firebase', myMeal = mealKey();
+  if (wasCloud) { // 아직 안 올라간 냉장고·조리 기록을 먼저 계정에 저장
+    Object.values(privateTimers).forEach(clearTimeout);
+    try { await Promise.all(PRIVATE_KEYS.map(k => window.fb.savePrivate(k, store.get(localKeyOf(k), k === 'meal_plan' ? null : [])))); } catch (err) { console.warn('[Firestore 개인 데이터 저장 실패]', err.code || err.message); }
+  }
   try { if (window.fb && !wasDemo) await window.fb.signOut(); } catch (err) { console.warn('[로그아웃]', err.message); }
   try { localStorage.removeItem('ft_user'); } catch {}
-  if (wasDemo) { demoLogout(); renderHome(); }
+  if (wasCloud) { clearPrivateLocal(myMeal); fridgeChanged(); cloudSync(); window.mealPlanner?.refresh(); }
+  if (wasDemo) { demoLogout(); renderHome(); cloudSync(); }
   renderMy();
 });
 // 선택: Google Sheets 웹앱(Apps Script)에 기록 — js/config.js의 SHEET_WEBAPP_URL이 있을 때만. 실패해도 화면은 localStorage로 동작
@@ -293,12 +299,47 @@ function syncTopLogin(u) { const b = $('#top-login'); b.setAttribute('aria-label
 const nickname = () => store.get('user', null)?.nick || '익명';
 
 // =====================================================================
-// 사용자 데이터 (U): 좋아요 · 즐겨찾기 · 등록 레시피 — 서버가 없으므로 이 브라우저의 localStorage에 JSON으로 저장
+// 사용자 데이터 (U): 즐겨찾기 · 식사 계획 등 — 이 브라우저의 localStorage에 JSON으로 저장
 // =====================================================================
 const store = {
   get(k, d) { try { const v = localStorage.getItem('ft_' + k); return v === null ? d : normalizeStored(k, JSON.parse(v)); } catch { return d; } },
-  set(k, v) { try { localStorage.setItem('ft_' + k, JSON.stringify(normalizeStored(k, v))); } catch (e) { console.warn('[저장 실패]', k, e.message); } },
+  set(k, v) { try { localStorage.setItem('ft_' + k, JSON.stringify(normalizeStored(k, v))); } catch (e) { console.warn('[저장 실패]', k, e.message); } if (isPrivateKey(k)) pushPrivate([k]); },
 };
+// 비공개 개인 데이터: 로그인(Firebase)하면 Firestore users/{uid}/private에도 저장 → 다른 기기에서도 내 냉장고·조리 기록이 보임, 남은 못 봄
+// 로그인 안 했거나 체험 계정이면 이 브라우저 LocalStorage에만 저장
+// 식사 계획도 내 냉장고로 만든 내 계획이라 같이 저장 (브라우저 키는 meal_plan_사용자id, 계정에서는 meal_plan 한 문서)
+const PRIVATE_KEYS = ['fridge', 'flog', 'cooking_logs', 'meal_plan', 'recipe_quantities']; // 수량 수정값: 내가 확인한 기준 인분·재료 양
+const mealKey = () => 'meal_plan_' + encodeURIComponent(store.get('user', null)?.id || 'guest');
+const isPrivateKey = k => PRIVATE_KEYS.includes(k) || k.startsWith('meal_plan_');
+const localKeyOf = k => k === 'meal_plan' ? mealKey() : k; // 계정 문서 이름 → 브라우저 키
+const remoteKeyOf = k => k.startsWith('meal_plan_') ? 'meal_plan' : k;
+const privateTimers = {};
+function pushPrivate(keys) {
+  if (!window.fb?.savePrivate || store.get('user', null)?.via !== 'firebase') return;
+  keys.filter(isPrivateKey).map(remoteKeyOf).forEach(k => {
+    clearTimeout(privateTimers[k]);
+    privateTimers[k] = setTimeout(() => window.fb.savePrivate(k, store.get(localKeyOf(k), k === 'meal_plan' ? null : [])).catch(err => console.warn('[Firestore 개인 데이터 저장 실패]', k, err.code || err.message)), 400);
+  });
+}
+window.pushPrivate = pushPrivate;
+// 로그인하면: 계정에 저장된 냉장고·조리 기록을 불러옴. 계정에 아직 없으면 지금 브라우저 것을 계정에 올림(첫 로그인)
+async function pullPrivate() {
+  if (!window.fb?.loadPrivate || store.get('user', null)?.via !== 'firebase') return;
+  try {
+    const remote = await window.fb.loadPrivate();
+    if (!remote) return;
+    PRIVATE_KEYS.forEach(k => {
+      const lk = localKeyOf(k);
+      if (remote[k] !== undefined && remote[k] !== null) { try { localStorage.setItem('ft_' + lk, JSON.stringify(normalizeStored(lk, remote[k]))); } catch {} }
+      else if (store.get(lk, null)) pushPrivate([lk]);
+    });
+    console.log('[Firestore] 내 냉장고·조리 기록·식사 계획 불러옴', Object.keys(remote));
+    window.mealPlanner?.refresh();
+    if (typeof fridgeChanged === 'function') fridgeChanged();
+  } catch (err) { console.warn('[Firestore 개인 데이터 불러오기 실패]', err.code || err.message); }
+}
+// 로그아웃하면: 이 브라우저에 남은 내 냉장고·조리 기록을 지움 (계정에는 남아 있음 → 다음 사람이 못 보게)
+function clearPrivateLocal(meal) { [...PRIVATE_KEYS.filter(k => k !== 'meal_plan'), meal].forEach(k => { try { if (k) localStorage.removeItem('ft_' + k); } catch {} }); }
 const favIds = () => new Set(store.get('fav', []));
 const isFav = id => favIds().has(id);
 function toggleFav(id) { const f = favIds(); f.has(id) ? f.delete(id) : f.add(id); store.set('fav', [...f]); return f.has(id); }
@@ -396,6 +437,63 @@ function checkData(data, source) {
   return valid;
 }
 
+function rerenderAll() {
+  renderHome();
+  if ($('#feed').classList.contains('on')) { renderFeed(); searchPosts(); }
+  if ($('#list').classList.contains('on')) renderList();
+  if ($('#my').classList.contains('on')) renderMy();
+  if ($('#rank').classList.contains('on')) renderRank();
+  if ($('#detail').classList.contains('on') && detailId) openDetail(detailId);
+  if ($('#post').classList.contains('on') && postId) openPost(postId);
+}
+
+// =====================================================================
+// 심화: 저장 위치 나누기
+//  - Firestore 공개: 회원 정보 · 요리 자랑 · 사용자 레시피 · 랭킹 투표 → 모든 사용자가 같은 값을 봄
+//  - Firestore 비공개(본인만): 냉장고 · 냉장고 이력 · 조리 기록 · 식사 계획 (로그인했을 때) / LocalStorage: 즐겨찾기
+//  Firebase 설정이 없거나 불러오기에 실패하면 전부 LocalStorage로 동작 (cloud = null)
+// =====================================================================
+let cloud = null, baseRecipes = null, basePosts = null;
+const cloudUser = () => { const u = store.get('user', null); return u && u.via === 'firebase' ? u : null; };
+// 체험 로그인(DEMO_LOGIN) 사용자는 실제 DB를 건드리지 않고 이 브라우저에만 저장 (전시용 클릭이 공유 데이터에 섞이지 않게)
+const demoUserOn = () => store.get('user', null)?.via === 'demo';
+const cloudWrite = () => !!cloud && !demoUserOn();
+async function cloudSync() {
+  if (!window.fb || !baseRecipes) return;
+  await pullPrivate();
+  try {
+    const s = await window.fb.loadShared();
+    cloud = { votes: s.votes.count, voted: s.votes.mine };
+    const known = new Set(baseRecipes.map(r => r.id));
+    const localRecipes = demoUserOn() ? store.get('recipes', []).map(r => ({ ...r, local: true })) : []; // 체험 사용자 레시피(이 브라우저)
+    recipes = checkData([...baseRecipes, ...s.recipes.filter(r => !known.has(r.id)), ...localRecipes.filter(r => !known.has(r.id))], '기존 JSON + Firestore 사용자 레시피');
+    const knownPosts = new Set(basePosts.map(p => p.id));
+    const localPosts = demoUserOn() ? store.get('posts', []).map(p => ({ ...p, local: true })) : []; // 체험 사용자가 이 브라우저에 올린 글
+    posts = [...basePosts, ...s.posts.filter(p => !knownPosts.has(p.id)), ...localPosts];
+    applyDemo();
+    console.log('[Firestore] 요리 자랑', s.posts.length, '· 사용자 레시피', s.recipes.length, '· 투표', Object.values(cloud.votes).reduce((a, b) => a + b, 0));
+    rerenderAll();
+  } catch (err) {
+    cloud = null;
+    console.warn('[Firestore 불러오기 실패 → 이 브라우저 데이터로 동작]', err.code || err.message);
+  }
+}
+// 클라우드 모드에서 쓰기 전에: Firebase로 로그인돼 있어야 함 (예전 LocalStorage 계정이면 다시 로그인)
+function needCloudLogin(what) {
+  if (cloudUser()) return false;
+  go('login'); authMsg(store.get('user', null) ? `${what}하려면 다시 로그인해 주세요 (예전 계정은 이 기기에만 있어요)` : `${what}하려면 로그인해 주세요`, false);
+  return true;
+}
+// 투표: 화면은 바로 바꾸고(낙관적 업데이트), 저장이 실패하면 되돌림
+function cloudReact(kind, id) {
+  if (needCloudLogin('투표')) return;
+  const mine = cloud.voted, count = cloud.votes;
+  const on = !mine.has(id);
+  const apply = v => { if (v) { mine.add(id); count[id] = (count[id] || 0) + 1; } else { mine.delete(id); count[id] = Math.max(0, (count[id] || 0) - 1); } };
+  apply(on);
+  window.fb.react(kind, id, on).catch(err => { console.warn('[Firestore 저장 실패]', kind, err.code || err.message); apply(!on); rerenderAll(); });
+}
+
 function loadData() {
   fetch(DATA_URL)
     .then(response => {
@@ -411,24 +509,23 @@ function loadData() {
       const localUsers = store.get('recipes', []);
       const users = [...fileUsers.filter(u => !localUsers.some(l => l.id === u.id)), ...localUsers];
       const deletedRecipes = new Set(store.get('deleted_recipe_ids', []));
+      baseRecipes = [...data, ...fileUsers];
       recipes = checkData([...data, ...users].filter(r => !deletedRecipes.has(r.id)), '기존 JSON + 사용자 JSON');
       homeCount();
       // 재료 사전 · 게시물 (없어도 화면은 동작)
       try { const r = await fetch(ING_URL); if (r.ok) { ingredientsDict = await r.json(); aliasKeys = null; } } catch (e) { console.warn('[ingredients_dictionary.json 없음]', e.message); }
       let filePosts = [];
       try { const r = await fetch(POSTS_URL); if (r.ok) filePosts = await r.json(); } catch (e) { console.warn('[posts_user.json 없음]', e.message); }
+      basePosts = filePosts;
       const localPosts = store.get('posts', []);
       const deletedPosts = new Set(store.get('deleted_post_ids', []));
       posts = [...filePosts.filter(f => !localPosts.some(l => l.id === f.id)), ...localPosts].filter(p => !deletedPosts.has(p.id));
       console.log('[게시물]', posts.length, '건 (파일', filePosts.length, '· 브라우저', localPosts.length, ')');
       // 시연용 가상 사용자 게시물(D): demo/demo_users.json. 실제 데이터(data/)와 분리, 마이페이지 메뉴에서 끄고 켬
       try { const r = await fetch(DEMO_URL); if (r.ok) { demoData = await r.json(); applyDemo(); } } catch (e) { console.warn('[demo_users.json 없음]', e.message); }
-      renderHome();
       document.dispatchEvent(new Event('meal-data-ready'));
-      if ($('#feed').classList.contains('on')) { renderFeed(); searchPosts(); }
-      if ($('#list').classList.contains('on')) renderList();
-      if ($('#my').classList.contains('on')) renderMy();
-      if ($('#rank').classList.contains('on')) renderRank();
+      rerenderAll();
+      cloudSync(); // Firebase가 연결돼 있으면 Firestore의 공유 데이터로 바꿔 끼움
     })
     .catch(error => {
       loadFailed = true;
@@ -745,7 +842,7 @@ function renderMy() {
   $('#fav-list').innerHTML = favs.length ? withThumbs(favs.map(p => ({ p }))).map(({ p, t }) => miniCard(p, uiIcon('star', true), t)).join('')
     : emptyState({ title: '즐겨찾기한 레시피가 없어요', hint: '레시피의 별을 누르면 여기에 모여요.', actions: [{ label: '레시피 보기', go: 'list', dark: true }] });
   const myPosts = posts.filter(isMyPost).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  $('#posts-list').innerHTML = myPosts.length ? myPosts.map(p => `<div class="card" data-go="post" data-post="${p.id}">${postImg(p, '', '요리 사진')}<div><b>${esc(p.recipeName)}</b><p class="mu">${p.text ? esc(p.text) : '<span class="na">후기 없음</span>'} · 좋아요 ${postLikes(p.id)}개</p></div>${p.demo ? demoTag(p) : `<button class="chip" type="button" data-pdel="${p.id}">삭제</button>`}</div>`).join('')
+  $('#posts-list').innerHTML = myPosts.length ? myPosts.map(p => `<div class="card" data-go="post" data-post="${p.id}">${postImg(p, '', '요리 사진')}<div><b>${esc(p.recipeName)}</b><p class="mu">${p.text ? esc(p.text) : '<span class="na">후기 없음</span>'} · 투표 ${postVotes(p.id)}표</p></div>${p.demo ? demoTag(p) : `<button class="chip" type="button" data-pdel="${p.id}">삭제</button>`}</div>`).join('')
     : emptyState({ title: u ? '아직 자랑한 요리가 없어요' : '로그인하면 내 자랑이 여기 모여요', hint: u ? '레시피 상세의 "요리 자랑하기"로 올릴 수 있어요.' : '', actions: u ? [{ label: '레시피 보기', go: 'list', dark: true }] : [] });
   renderFridge(); renderReport();
   // 내 레시피 = ① 내가 자랑한 레시피(내 자랑 탭과 같은 음식, 최근 자랑 순) + ② 내가 직접 등록한 레시피. 같은 레시피는 한 번만
@@ -830,6 +927,8 @@ document.addEventListener('click', e => { if (e.target.closest('#rep-go')) { $('
 
 function deleteUserRecipe(id) {
   if (!isMyRecipe(recipes.find(r => r.id === id) || {})) return;
+  if (cloudWrite() && !recipes.find(r => r.id === id)?.local) { window.fb.deleteRecipe(id).catch(err => { console.warn('[Firestore 삭제 실패]', err.code || err.message); cloudSync(); }); recipes = recipes.filter(r => r.id !== id);
+    const f = favIds(); f.delete(id); store.set('fav', [...f]); return; }
   store.set('deleted_recipe_ids', [...new Set([...store.get('deleted_recipe_ids', []), id])]);
   if (!store.get('deleted_recipe_ids', []).includes(id)) return;
   store.set('recipes', store.get('recipes', []).filter(r => r.id !== id));
@@ -857,8 +956,9 @@ $('#n-photo').addEventListener('change', e => {
 $('#n-photo-del').addEventListener('click', () => setNewPhoto(null));
 // ---------- 레시피 등록 (U): recipes_existing.json과 같은 구조로 만들어 localStorage에 저장 ----------
 const USER_ID_BASE = 100001; // 식약처(31~3577)·팀(90001~)과 겹치지 않는 범위
-$('#new-form').addEventListener('submit', e => {
+$('#new-form').addEventListener('submit', async e => {
   e.preventDefault();
+  if (cloudWrite() && needCloudLogin('레시피를 등록')) return;
   const author = store.get('user', null);
   if (!author) { go('login'); authMsg('레시피를 등록하려면 로그인해 주세요.', false); return; }
   const v = id => $(id).value.trim();
@@ -892,9 +992,15 @@ $('#new-form').addEventListener('submit', e => {
     meta: { source: 'user', real: [], dummy: [], api: [], user: userFields,
             note: `사용자 ${nickname()}가 ${new Date().toLocaleDateString('ko-KR')} 등록 — 검증되지 않은 사용자 데이터` },
   };
+  if (cloudWrite()) { p.id = Date.now(); p.meta.note = `사용자 ${nickname()}가 ${new Date().toLocaleDateString('ko-KR')} 등록 — Firestore에 저장, 검증되지 않은 사용자 데이터`; }
   Object.assign(p, normalizeStored('recipes', [p])[0]);
-  store.set('recipes', [...store.get('recipes', []), p]);
-  if (!store.get('recipes', []).some(r => r.id === p.id)) { msg.hidden=false; msg.textContent='레시피를 저장하지 못했어요. 저장 공간을 확인해 주세요.'; return; }
+  if (cloudWrite()) {
+    try { await window.fb.addRecipe(p); }
+    catch (err) { console.warn('[Firestore 저장 실패]', err); msg.hidden = false; msg.textContent = AUTH_ERR[err.code] || '레시피를 서버에 저장하지 못했어요. 사진 크기와 연결을 확인해 주세요.'; return; }
+  } else {
+    store.set('recipes', [...store.get('recipes', []), p]);
+    if (!store.get('recipes', []).some(r => r.id === p.id)) { msg.hidden=false; msg.textContent='레시피를 저장하지 못했어요. 저장 공간을 확인해 주세요.'; return; }
+  }
   recipes = [...recipes, p];
   sheetLog('recipe', { id: p.id, name: p.name, author: p.author, category: p.category });
   e.target.reset(); setNewPhoto(null);
@@ -1120,16 +1226,11 @@ function usedLine(p) {
     : `<p class="used-line mu">${uiIcon('fridge')} 활용한 재료 기록 없음</p>`;
 }
 const demoBase = (id, k) => posts.find(p => p.id === id && p.demo)?.[k] || 0; // 가상 게시물의 기본 좋아요·투표 수
-const postLikes = id => (store.get('plikes', {})[id] || 0) + demoBase(id, 'likes');
-const postLikedByMe = id => store.get('pliked', []).includes(id);
-function togglePostLike(id) {
-  const likes = store.get('plikes', {}), liked = new Set(store.get('pliked', []));
-  if (liked.has(id)) { liked.delete(id); likes[id] = Math.max(0, (likes[id] || 0) - 1); } else { liked.add(id); likes[id] = (likes[id] || 0) + 1; }
-  store.set('plikes', likes); store.set('pliked', [...liked]);
-}
-const postVotes = id => (store.get('pvotes', {})[id] || 0) + demoBase(id, 'votes');
-const postVotedByMe = id => store.get('pvoted', []).includes(id);
+// 좋아요는 삭제(피드백 반영) — 랭킹·인기는 투표(votes)로 통일
+const postVotes = id => (cloud ? cloud.votes[id] || 0 : 0) + (cloudWrite() ? 0 : store.get('pvotes', {})[id] || 0) + demoBase(id, 'votes');
+const postVotedByMe = id => cloudWrite() ? cloud.voted.has(id) : store.get('pvoted', []).includes(id);
 function togglePostVote(id) {
+  if (cloudWrite()) return cloudReact('votes', id);
   const votes = store.get('pvotes', {}), voted = new Set(store.get('pvoted', []));
   if (voted.has(id)) { voted.delete(id); votes[id] = Math.max(0, (votes[id] || 0) - 1); } else { voted.add(id); votes[id] = (votes[id] || 0) + 1; }
   store.set('pvotes', votes); store.set('pvoted', [...voted]);
@@ -1151,10 +1252,10 @@ function renderSuggest() {} // 홈에 추천 재료 칩을 띄우지 않음
 function renderHome() {
   renderSuggest(); renderHomeReco(); homeCount();
   syncTopLogin(store.get('user', null));
-  const top = [...posts].sort((a, b) => postLikes(b.id) - postLikes(a.id) || b.createdAt.localeCompare(a.createdAt)).slice(0, 3); // 대표 3개
+  const top = [...posts].sort((a, b) => postVotes(b.id) - postVotes(a.id) || b.createdAt.localeCompare(a.createdAt)).slice(0, 3); // 대표 3개
   $('#pop-track').innerHTML = top.length ? top.map((p, i) => { const r = recipeOf(p); return `<article class="pop" data-go="post" data-post="${p.id}">
       <div class="img pop-img ${p.image ? 'has-img' : 'no-img'}"><span class="rank">${i + 1}</span>${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.recipeName)} 사진">` : pic('t' + String(thumbOf({ id: p.recipeId, name: p.recipeName, category: recipeOf(p)?.category }) + 1).padStart(2, '0'))}</div>
-      <div class="pop-body"><b>${esc(p.recipeName)}</b> ${p.demo ? demoTag(p) : '<span class="flag flag-U">U</span>'}<p class="mu">@${esc(p.author)}${r ? ` · ${esc(uiCategory(r.category || ''))}` : ''}</p><p class="likes">${uiIcon('heart')} 좋아요 ${postLikes(p.id)}개</p></div></article>`; }).join('')
+      <div class="pop-body"><b>${esc(p.recipeName)}</b> ${p.demo ? demoTag(p) : '<span class="flag flag-U">U</span>'}<p class="mu">@${esc(p.author)}${r ? ` · ${esc(uiCategory(r.category || ''))}` : ''}</p><p class="likes">${uiIcon('trophy')} 투표 ${postVotes(p.id)}표</p></div></article>`; }).join('')
     : miniEmpty('아직 올라온 자랑이 없어요');
   $('#pop-track').scrollLeft = 0;
   // 이번 주: 최근 7일 게시물을 레시피별로 셈
@@ -1187,12 +1288,12 @@ function renderFeed() {
   const raw = $('#post-q').value.trim();
   let list = postHits(raw);
 
-  list.sort((a, b) => feedSortPop ? (postLikes(b.id) - postLikes(a.id) || b.createdAt.localeCompare(a.createdAt)) : b.createdAt.localeCompare(a.createdAt));
+  list.sort((a, b) => feedSortPop ? (postVotes(b.id) - postVotes(a.id) || b.createdAt.localeCompare(a.createdAt)) : b.createdAt.localeCompare(a.createdAt));
   $('#feed-sort').innerHTML = `<span class="flabel">정렬</span>` + [['new', '최신순'], ['pop', '인기순']].map(([v, l]) =>
     `<button class="chip${(v === 'pop') === feedSortPop ? ' on' : ''}" type="button" data-fsort="${v}" aria-pressed="${(v === 'pop') === feedSortPop}">${l}</button>`).join('');
   $('#feed-count').textContent = list.length ? (raw ? `"${raw}" 검색 결과 ${list.length}건` : `요리 자랑 ${list.length}건`) : '';
   // 레시피 탭과 같은 카드: 왼쪽 썸네일 + 오른쪽 정보. 카드를 누르면 게시물 상세, 하트 = 좋아요, 트로피 = 랭킹 투표
-  $('#feed-list').innerHTML = list.length ? list.map(p => { const pts = postPoints(p), liked = postLikedByMe(p.id), voted = postVotedByMe(p.id); return `<div class="card fcard" data-go="post" data-post="${p.id}">
+  $('#feed-list').innerHTML = list.length ? list.map(p => { const pts = postPoints(p), voted = postVotedByMe(p.id); return `<div class="card fcard" data-go="post" data-post="${p.id}">
       ${postImg(p, '', '요리 사진')}
       <div>
         <b>${esc(p.recipeName)}</b> ${p.demo ? demoTag(p) : '<span class="flag flag-U">U</span>'}
@@ -1200,7 +1301,6 @@ function renderFeed() {
         <p class="fcard-text">${p.text ? esc(p.text) : '<span class="na">후기 없음</span>'}</p>
         ${rescuedOf(p) ? `<span class="bg rescue">임박 재료 ${rescuedOf(p)}종 활용</span>` : usedOf(p).length ? `<span class="bg">재료 ${usedOf(p).length}종 활용</span>` : ''}
         <div class="fcard-act">
-          <button class="like${liked ? ' on' : ''}" type="button" data-plike="${p.id}" aria-label="좋아요" aria-pressed="${liked}">${uiIcon('heart', liked)}<span>${postLikes(p.id)}</span></button>
           <button class="vote${voted ? ' on' : ''}" type="button" data-pvote="${p.id}" aria-label="랭킹 투표" aria-pressed="${voted}">${uiIcon('trophy', voted)}<span>${postVotes(p.id)}</span></button>
           <span class="fcard-pts" title="게시 ${PT_POST} + 투표 ${PT_LIKE}×${pts.v} + 재료 ${PT_USED}×${pts.u} + 임박 ${PT_RESCUE}×${pts.r}">${pts.total}점</span>
           ${isMyPost(p) && !p.demo ? `<button class="more" type="button" data-pdel="${p.id}" aria-label="삭제">${uiIcon('trash')}</button>` : ''}
@@ -1215,8 +1315,6 @@ function renderFeed() {
 $('#feed-sort').addEventListener('click', e => { const b = e.target.closest('[data-fsort]'); if (!b) return; feedSortPop = b.dataset.fsort === 'pop'; renderFeed(); });
 document.addEventListener('click', e => {
   if (e.target.closest('#feed-off')) { feedMineOnly = false; renderFeed(); }
-  const l = e.target.closest('[data-plike]');
-  if (l) { togglePostLike(Number(l.dataset.plike)); renderFeed(); renderHome(); const nb = $(`[data-plike="${l.dataset.plike}"]`); if (nb) nb.classList.add('heart-pop'); if ($('#post').classList.contains('on')) openPost(postId); }
   const vb = e.target.closest('[data-pvote]');
   if (vb) { togglePostVote(Number(vb.dataset.pvote)); renderFeed(); const nb = $(`[data-pvote="${vb.dataset.pvote}"]`); if (nb) nb.classList.add('heart-pop'); if ($('#post').classList.contains('on')) openPost(postId); }
   const d = e.target.closest('[data-pdel]');
@@ -1225,6 +1323,7 @@ document.addEventListener('click', e => {
 function deletePost(id) {
   const target = posts.find(p => p.id === id) || {};
   if (!isMyPost(target) || target.demo) return; // 가상 게시물은 삭제하지 않음
+  if (cloudWrite() && !target.local) { window.fb.deletePost(id).catch(err => { console.warn('[Firestore 삭제 실패]', err.code || err.message); cloudSync(); }); posts = posts.filter(p => p.id !== id); return; }
   store.set('deleted_post_ids', [...new Set([...store.get('deleted_post_ids', []), id])]);
   if (!store.get('deleted_post_ids', []).includes(id)) return;
   store.set('posts', store.get('posts', []).filter(p => p.id !== id));
@@ -1260,14 +1359,11 @@ function openPost(id) {
   $('#p-used').hidden = !rows.length;
   $('#p-used').innerHTML = `<b class="box-title">털이 인증</b><dl class="kv">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
   renderNext(p);
-  $('#p-like').innerHTML = `${uiIcon('heart', postLikedByMe(id))}좋아요 ${postLikes(id)}개`;
-  $('#p-like').setAttribute('aria-pressed', String(postLikedByMe(id))); $('#p-like').classList.toggle('on-like', postLikedByMe(id));
   $('#p-vote').innerHTML = `${uiIcon('trophy', postVotedByMe(id))}랭킹 투표 ${postVotes(id)}표`;
   $('#p-vote').setAttribute('aria-pressed', String(postVotedByMe(id))); $('#p-vote').classList.toggle('on-vote', postVotedByMe(id));
   $('#p-del').hidden = !isMyPost(p) || !!p.demo;
   $('#p-recipe').hidden = !r;
 }
-$('#p-like').addEventListener('click', () => { togglePostLike(postId); openPost(postId); $('#p-like').classList.add('heart-pop'); renderHome(); });
 $('#p-vote').addEventListener('click', () => { togglePostVote(postId); openPost(postId); $('#p-vote').classList.add('heart-pop'); });
 $('#p-del').addEventListener('click', () => { deletePost(postId); go('feed'); });
 $('#p-recipe').addEventListener('click', () => { const p = posts.find(x => x.id === postId); if (p && recipeOf(p)) { openDetail(p.recipeId); go('detail'); } });
@@ -1334,8 +1430,9 @@ $('#w-photo').addEventListener('change', e => {
   img.onerror = () => { $('#w-msg').hidden = false; $('#w-msg').textContent = '이미지 파일을 읽지 못했어요. JPG·PNG를 골라 주세요.'; };
   img.src = URL.createObjectURL(f);
 });
-$('#write-form').addEventListener('submit', e => {
+$('#write-form').addEventListener('submit', async e => {
   e.preventDefault();
+  if (cloudWrite() && needCloudLogin('요리를 올리')) return;
   const u = store.get('user', null); if (!u) return go('login');
   const r = recipes.find(x => x.id === Number($('#w-recipe').value));
   if (!r || !writePhoto) { $('#w-msg').hidden = false; $('#w-msg').textContent = '레시피와 사진은 필수예요.'; return; }
@@ -1352,9 +1449,16 @@ $('#write-form').addEventListener('submit', e => {
     cookingLogId: cookingRecord.id, used, actualLevel: writeLevel, actualTime: t > 0 ? t : null,
     meta: { source: 'user', real: [], dummy: [], api: [], user: ['recipeId', 'text', 'image', 'author', 'actualLevel', 'actualTime'], calc: ['used'],
             note: `사용자 ${u.nick} 요리 게시물 — 이 브라우저에 저장. used(활용한 재료)는 레시피 재료와 냉장고를 비교해 계산` } };
+  if (cloudWrite()) { post.id = Date.now(); post.meta.note = `사용자 ${u.nick} 요리 게시물 — Firestore에 저장. used(활용한 재료)는 레시피 재료와 냉장고를 비교해 계산`; }
   Object.assign(post, normalizeStored('posts', [post])[0]);
-  try { store.set('posts', [...store.get('posts', []), post]); } catch {}
-  if (!store.get('posts', []).some(p => p.id === post.id)) { $('#w-msg').hidden = false; $('#w-msg').textContent = '브라우저 저장 공간이 가득 찼어요. 오래된 게시물을 지우거나 작은 사진을 써 주세요.'; return; }
+  if (cloudWrite()) {
+    const go2 = $('#w-go'); go2.disabled = true;
+    try { await window.fb.addPost(post); }
+    catch (err) { console.warn('[Firestore 저장 실패]', err); $('#w-msg').hidden = false; $('#w-msg').textContent = AUTH_ERR[err.code] || '서버에 올리지 못했어요. 사진 크기와 연결을 확인해 주세요.'; go2.disabled = false; return; }
+  } else {
+    try { store.set('posts', [...store.get('posts', []), post]); } catch {}
+    if (!store.get('posts', []).some(p => p.id === post.id)) { $('#w-msg').hidden = false; $('#w-msg').textContent = '브라우저 저장 공간이 가득 찼어요. 오래된 게시물을 지우거나 작은 사진을 써 주세요.'; return; }
+  }
   posts = [...posts, post];
   sheetLog('post', { id: post.id, recipeId: post.recipeId, recipeName: post.recipeName, author: post.author, text: post.text });
   writePhoto = null; writeRecipeId = null; e.target.reset(); $('#w-preview').innerHTML = '미리보기'; $('#w-preview').classList.remove('has-img'); $('#w-msg').hidden = true;

@@ -38,7 +38,7 @@
     if(!rows.length||rows.some(r=>r.amount==null||!r.name)){message('#quantity-message','각 줄을 ‘재료 이름 수량단위’로 입력해 주세요. 예: 두부 150g');return;}
     const record=provenance({recipeId,servings,ingredients:rows,updatedAt:new Date().toISOString(),confirmedBy:owner(),meta:{note:'사용자가 직접 확인한 기준 인분과 재료 수량. 공공 API의 검증값이 아님.'}},'user','U','user',{updatedAt:'calc',confirmedBy:'calc'});
     const next=[...overrides().filter(r=>r.recipeId!==recipeId),record];
-    try{localStorage.setItem('ft_recipe_quantities',JSON.stringify(next));detail(recipes.find(r=>r.id===recipeId));message('#quantity-message','원본 수량 기준을 저장했어요. 1인분으로 환산해 비교해요.');}
+    try{localStorage.setItem('ft_recipe_quantities',JSON.stringify(next));window.pushPrivate?.(['recipe_quantities']);detail(recipes.find(r=>r.id===recipeId));message('#quantity-message','원본 수량 기준을 저장했어요. 1인분으로 환산해 비교해요.');}
     catch{message('#quantity-message','저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요.');}
   }
   function renderShopping(){
@@ -101,7 +101,7 @@
       }
       // Commit related JSON keys together; restore originals if any write fails.
       const originals=new Map(Object.keys(changes).map(k=>[k,localStorage.getItem('ft_'+k)]));
-      try{for(const [key,value] of Object.entries(changes))localStorage.setItem('ft_'+key,JSON.stringify(normalizeStored(key,value)));}
+      try{for(const [key,value] of Object.entries(changes))localStorage.setItem('ft_'+key,JSON.stringify(normalizeStored(key,value)));window.pushPrivate?.(Object.keys(changes));}
       catch(e){for(const [key,value] of originals){try{if(value===null)localStorage.removeItem('ft_'+key);else localStorage.setItem('ft_'+key,value);}catch{}}throw Error('저장하지 못해 재고 반영을 취소했어요. 저장 공간을 확인해 주세요.');}
       cooking.complete=true;$('#cook-submit').disabled=true;
       $('#cook-post').hidden=owner()==='guest';

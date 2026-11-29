@@ -86,9 +86,9 @@ assert.equal(ctx.exported['meal_plans_calculated.json'][0].flag, 'C');
 // Exercise populated screens to catch icon/markup regressions beyond initial load.
 nodes.set('#d-fav', new Node('d-fav'));
 vm.runInContext("store.set('user',{id:'TEST_ONLY',nick:'검사'}); posts[0].authorId='TEST_ONLY'; renderMine(); renderFeed(); renderMy(); renderRank(); renderFridge(); openPost(posts[0].id); openWrite();", ctx);
-assert.match(nodes.get('#feed-list').innerHTML, /#ui-heart/);
+assert.match(nodes.get('#feed-list').innerHTML, /#ui-trophy/); // 좋아요 삭제 → 투표만
 assert.match(nodes.get('#feed-list').innerHTML, /#ui-trophy/);
-assert.match(nodes.get('#p-like').innerHTML, /좋아요 0개/);
+assert.doesNotMatch(nodes.get('#feed-list').innerHTML, /data-plike/);
 assert.match(nodes.get('#p-vote').innerHTML, /랭킹 투표 0표/);
 assert.ok(!nodes.get('#p-next').innerHTML.includes('<button type="button" class="chip ing'));
 assert.ok(!/[👍♥♡🗑🧺🎉]/u.test(nodes.get('#feed-list').innerHTML));

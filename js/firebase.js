@@ -1,6 +1,8 @@
 // 심화 트랙: Firebase 로그인 / 회원가입 — 아이디 + 닉네임 + 비밀번호 (이메일 받지 않음)
 // - 아이디는 Firebase에 '아이디@fridge-raid.app'으로 넘김 (진짜 메일 주소 아님, 메일도 안 감)
 // - 가입하면 Firestore users/{uid} = { loginId, nickname }, nicknames/{닉네임} = { uid } (닉네임 중복 방지)
+// - 공개: posts(요리 자랑) · recipes(사용자 레시피) · votes(랭킹 투표) / 비공개: users/{uid}/private(냉장고 · 이력 · 조리 기록 · 식사 계획)
+// - 설계 전체: pages/DATABASE.md
 // - js/config.js의 FIREBASE_CONFIG가 비어 있으면 아무것도 불러오지 않고, app.js는 LocalStorage 로그인으로 동작
 const V = '10.12.2';
 const cfg = typeof FIREBASE_CONFIG === 'object' ? FIREBASE_CONFIG : {};
@@ -49,6 +51,39 @@ if (!cfg.apiKey) {
       signOut: () => A.signOut(auth),
       // 새로고침 후 로그인 상태 복원용
       async current() { return auth.currentUser ? profile(auth.currentUser) : null; },
+
+      // ----- 공유 데이터 (Firestore): 요리 자랑 · 사용자 레시피 · 좋아요 · 랭킹 투표 -----
+      // 즐겨찾기·냉장고·조리 기록·식사 계획은 개인 데이터라 LocalStorage에 그대로 둠
+      async loadShared() {
+        const [ps, rs, vs] = await Promise.all(['posts', 'recipes', 'votes'].map(c => F.getDocs(F.collection(db, c))));
+        const me = auth.currentUser?.uid;
+        const tally = snap => { const count = {}, mine = new Set();
+          snap.forEach(d => { const x = d.data(); count[x.postId] = (count[x.postId] || 0) + 1; if (x.uid === me) mine.add(x.postId); });
+          return { count, mine }; };
+        return { posts: ps.docs.map(d => d.data()), recipes: rs.docs.map(d => d.data()), votes: tally(vs) };
+      },
+      // undefined 값은 Firestore가 거부해서 JSON으로 한 번 정리해서 저장
+      addPost: p => F.setDoc(F.doc(db, 'posts', String(p.id)), JSON.parse(JSON.stringify(p))),
+      deletePost: id => F.deleteDoc(F.doc(db, 'posts', String(id))),
+      addRecipe: r => F.setDoc(F.doc(db, 'recipes', String(r.id)), JSON.parse(JSON.stringify(r))),
+      deleteRecipe: id => F.deleteDoc(F.doc(db, 'recipes', String(id))),
+      // ----- 비공개 개인 데이터: users/{uid}/private/{키} — 본인만 읽고 씀 (냉장고 · 냉장고 이력 · 조리 기록 · 식사 계획) -----
+      // 값은 JSON 문자열로 저장 (배열 안 배열·undefined 같은 Firestore 제한을 피함)
+      async loadPrivate() {
+        const uid = auth.currentUser?.uid; if (!uid) return null;
+        const snap = await F.getDocs(F.collection(db, 'users', uid, 'private'));
+        const out = {}; snap.forEach(d => { try { out[d.id] = JSON.parse(d.data().json); } catch {} }); return out;
+      },
+      async savePrivate(key, value) {
+        const uid = auth.currentUser?.uid; if (!uid) return;
+        await F.setDoc(F.doc(db, 'users', uid, 'private', key), { json: JSON.stringify(value), at: Date.now() });
+      },
+      // 투표: 문서 이름 = 게시물id_uid → 한 사람이 한 게시물에 한 번만 (규칙에서도 막음)
+      async react(kind, postId, on) {
+        const uid = auth.currentUser?.uid; if (!uid) throw { code: 'need-login' };
+        const ref = F.doc(db, kind, `${postId}_${uid}`);
+        if (on) await F.setDoc(ref, { postId, uid, at: Date.now() }); else await F.deleteDoc(ref);
+      },
     };
     A.onAuthStateChanged(auth, () => window.dispatchEvent(new Event('fb-ready')));
   } catch (e) {
