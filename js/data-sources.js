@@ -128,7 +128,36 @@ function downloadJSON(name, data) {
   const a = document.createElement('a'); a.href = url; a.download = name; a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+// 식약처 API 응답만 따로 한 파일로 (우리 data/ JSON과 별개). 파일 이름·내용에 내려받은 날짜·시간
+const pad2 = n => String(n).padStart(2, '0');
+const stamp = d => `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}_${pad2(d.getHours())}${pad2(d.getMinutes())}${pad2(d.getSeconds())}`;
+const koTime = d => d.toLocaleString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+function syncApiExportInfo() {
+  const el = typeof document.querySelector === 'function' ? document.querySelector('#api-export-info') : null; if (!el) return;
+  const rows = store.get('api_responses', []), last = store.get('api_export_at', null);
+  el.textContent = `지금 쌓인 응답 ${rows.length}건 (성공 ${rows.filter(r => r.status === 'success').length} · 실패 ${rows.filter(r => r.status === 'error').length})`
+    + (last ? ` · 마지막으로 내려받은 시각 ${koTime(new Date(last))}` : ' · 아직 내려받은 적 없음');
+}
+function exportApiResponses() {
+  const now = new Date(), rows = store.get('api_responses', []);
+  const data = {
+    title: '식약처 식품안전나라 Open API(COOKRCP01) 응답 기록',
+    downloadedAt: now.toISOString(), downloadedAtLocal: koTime(now),
+    service: 'COOKRCP01', total: rows.length,
+    success: rows.filter(r => r.status === 'success').length, error: rows.filter(r => r.status === 'error').length,
+    note: '레시피 상세를 열 때 브라우저가 받은 실제 API 응답. 우리 data/ JSON과 별개. API 키는 넣지 않음.',
+    responses: rows.map(r => ({ recipeId: r.recipeId, recipeName: r.recipeName, status: r.status, requestedAt: r.requestedAt,
+      reason: r.reason, matchedSeq: r.seq, resultCount: r.count, values: r.vals, raw: r.raw })),
+  };
+  downloadJSON(`api_responses_${stamp(now)}.json`, data);
+  store.set('api_export_at', now.toISOString());
+  syncApiExportInfo();
+  return data;
+}
+document.addEventListener('click', e => { if (e.target.closest('#api-export')) exportApiResponses(); });
+
 async function renderDataSpecification() {
+  syncApiExportInfo();
   $('#spec-body').textContent = 'JSON 파일을 확인하고 있어요…';
   await loadSourceFiles();
   const files = currentDataFiles();

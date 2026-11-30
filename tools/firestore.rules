@@ -47,6 +47,12 @@ service cloud.firestore {
                    && key in ['fridge', 'flog', 'cooking_logs', 'meal_plan', 'recipe_quantities']
                    && request.resource.data.json is string && request.resource.data.json.size() < 900000;
     }
+    // 로그인 기록: 로그인·회원가입할 때 본인 것만 한 줄 추가. 앱에서는 아무도 못 읽음 → Firebase 콘솔 데이터 탭에서 확인 (수정·삭제 불가)
+    match /logins/{id} {
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.kind in ['login', 'signup'];
+      allow read: if false;
+    }
     // 랭킹 투표: 문서 이름 = 게시물id_uid → 1인 1회. 본인 것만 만들고 지움 (좋아요는 삭제)
     match /votes/{id} {
       allow read: if true;

@@ -1,0 +1,247 @@
+{
+  "ranAt": "2026-11-30T11:58:49",
+  "passed": 40,
+  "total": 40,
+  "results": [
+    {
+      "id": "T01",
+      "name": "첫 화면: 식약처 레시피 76건·예시 자랑 로드",
+      "ok": true,
+      "detail": "J=76"
+    },
+    {
+      "id": "T02",
+      "name": "레시피 검색 결과 없음 화면 + 추천 검색어",
+      "ok": true,
+      "detail": "empty=True chips=6"
+    },
+    {
+      "id": "T03",
+      "name": "추천 검색어 누르면 결과가 나옴",
+      "ok": true,
+      "detail": "cards=30"
+    },
+    {
+      "id": "T04",
+      "name": "피드 검색 결과 없음 화면 + 검색어 지우기",
+      "ok": true,
+      "detail": "empty=True clear=True cards=49"
+    },
+    {
+      "id": "T05",
+      "name": "앱 회원가입에서 관리자 아이디(admin) 막힘",
+      "ok": true,
+      "detail": "사용할 수 없는 아이디예요"
+    },
+    {
+      "id": "T06",
+      "name": "회원가입 → DB 회원 정보 + 로그인 기록(signup)",
+      "ok": true,
+      "detail": "{'id': 'fb_yujin', 'loginId': 'yujin', 'nick': '유진', 'via': 'firebase', 'at': '2026-11-30T02:57:09.706Z'}"
+    },
+    {
+      "id": "T07",
+      "name": "냉장고 재료 등록 → 본인 비공개 저장",
+      "ok": true,
+      "detail": "[{'name': '두부', 'qty': '1모', 'exp': None, 'at': '2026-11-30T02:57:11.050Z', 'amount': 1, 'unit': '모', 'flag': 'U', 'meta': {'source': 'user', 'real': [], 'user': ['name', 'qty'], 'api': [], 'calc': ['at', 'amount', 'unit', 'flag'], 'empty': ['exp'], 'note': ''}}]"
+    },
+    {
+      "id": "T08",
+      "name": "API 연결 실패 화면(안내 + 다시 시도) · 원본 JSON 유지",
+      "ok": true,
+      "detail": "인터넷 연결이나 식약처 서버 문제로 연결하지 못했어요\n\n영양 정보·사진·팁은 저장된 레시피(JSON 원본)로 보여 드려요. (네트워크 오류 또는 CORS 차단 (브라우저 직접 호출 불가))\n\n다시 시도"
+    },
+    {
+      "id": "T09",
+      "name": "API 응답 JSON 내려받기 — 파일 이름·내용에 날짜·시간, 화면에 마지막 시각",
+      "ok": true,
+      "detail": "api_responses_20261130_115716.json total=1 / 지금 쌓인 응답 1건 (성공 0 · 실패 1) · 마지막으로 내려받은 시각 2026. 11. 30. 오전 11:57:16"
+    },
+    {
+      "id": "T10",
+      "name": "요리 자랑 → DB posts 저장 + 피드 표시",
+      "ok": true,
+      "detail": "posts=1 msg="
+    },
+    {
+      "id": "T11",
+      "name": "랭킹 투표 → DB votes (문서 이름 게시물_uid)",
+      "ok": true,
+      "detail": "['1796007437484_fb_yujin']"
+    },
+    {
+      "id": "T12",
+      "name": "즐겨찾기 초기화 → ft_fav 삭제",
+      "ok": true,
+      "detail": "before=2"
+    },
+    {
+      "id": "T13",
+      "name": "로그아웃 → 브라우저의 내 냉장고 지움(계정엔 남음)",
+      "ok": true,
+      "detail": "None"
+    },
+    {
+      "id": "T14",
+      "name": "일반 사용자: 남의 자랑에 삭제 버튼 없음",
+      "ok": true,
+      "detail": "False"
+    },
+    {
+      "id": "T15",
+      "name": "관리자(시연용) admin/1234 → 체험 사용자(냉털자취생) 화면",
+      "ok": true,
+      "detail": "{'id': 'demo-me', 'loginId': 'demo', 'nick': '냉털자취생', 'via': 'demo', 'demo': True, 'at': '2026-11-30T02:57:24.587Z'}"
+    },
+    {
+      "id": "T16",
+      "name": "관리자(시연용) 로그인은 DB에 쓰지 않음",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "T17",
+      "name": "마이페이지 요약 대시보드(재료·임박·비움률·주간 점수) 없음",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "T18",
+      "name": "식사 계획 화면 「홈으로」 버튼 없음 (피드백: 돌아가기·홈 삭제)",
+      "ok": true,
+      "detail": "0개"
+    },
+    {
+      "id": "T19",
+      "name": "홈 추천 첫 카드가 없는 재료가 적은 순",
+      "ok": true,
+      "detail": "[1, 1, 1]"
+    },
+    {
+      "id": "T23",
+      "name": "양념(…적당량)은 없는 재료에서 제외",
+      "ok": true,
+      "detail": "['감자', '밥', '당근다진것', '시금치', '잔멸치']"
+    },
+    {
+      "id": "T20",
+      "name": "모든 화면 가로 넘침 없음 (390px)",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "T25",
+      "name": "로그인(가입)하면 메인(홈)으로 이동",
+      "ok": true,
+      "detail": "home"
+    },
+    {
+      "id": "T26",
+      "name": "상단 임박 아이콘 = 임박 재료 수, 누르면 마이페이지 냉장고",
+      "ok": true,
+      "detail": "badge=2 screen=my"
+    },
+    {
+      "id": "T28",
+      "name": "홈 식사 계획 카드형 배너(설명 포함) → 식사 계획",
+      "ok": true,
+      "detail": "식사 계획\n남은 재료로 하루 한 끼씩, 최대 7끼를 이어서 계획해요"
+    },
+    {
+      "id": "T29",
+      "name": "홈 서비스 흐름(재료 등록→레시피→조리 완료→요리 자랑) 표시",
+      "ok": true,
+      "detail": "['냉장고 재료 등록', '레시피 고르기', '3조리 완료', '4요리 자랑']"
+    },
+    {
+      "id": "T30",
+      "name": "재료 없을 때 요리 자랑 → 「재료 등록하러 가기」/「재료 없이 바로 자랑하기」",
+      "ok": true,
+      "detail": "sheet=True write=write"
+    },
+    {
+      "id": "T31",
+      "name": "요리하기: 기본값 표시·수정 → 조리하러 가기 → 조리 완료 시 냉장고 차감",
+      "ok": true,
+      "detail": "defaults=['100'] step2=True tofu=250g done=True"
+    },
+    {
+      "id": "T40",
+      "name": "요리하기 「냉장고에 없는 재료」에 양념·설명 글이 섞이지 않음",
+      "ok": true,
+      "detail": "냉장고에 없는 재료: 카레가루, 청고추 재료 등록"
+    },
+    {
+      "id": "T32",
+      "name": "조리 완료 다음 행동: 요리 자랑 크게 + 냉장고·식사 계획 오른쪽 세로",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "T33",
+      "name": "요리 자랑: 조리 기록의 활용 재료 자동 가져오기 → 게시물 「활용한 재료」 섹션",
+      "ok": true,
+      "detail": "picked=True preview=두부\n50g sec=활용한 재료 1종\n두부\n50g\n\n조리 완료 기록에서 가져왔어요 계산"
+    },
+    {
+      "id": "T34",
+      "name": "내 자랑 카드에 날짜 + 요리 피드와 같은 아이콘",
+      "ok": true,
+      "detail": "my={'date': True, 'icons': ['vote', 'score-tip', 'more', 'more']} feed=['vote', 'score-tip', 'more', 'more']"
+    },
+    {
+      "id": "T35",
+      "name": "원본 레시피: 제목 옆 즐겨찾기, 하단은 「요리 자랑」 하나 (내 레시피도 같은 자리에 삭제)",
+      "ok": true,
+      "detail": "[1, ['detail-cook']]"
+    },
+    {
+      "id": "T36",
+      "name": "즐겨찾기 탭에 총 개수",
+      "ok": true,
+      "detail": "3"
+    },
+    {
+      "id": "T37",
+      "name": "랭킹: 월 선택 + 임박 재료 점수 없음 + 현황판 + 1~3위 카드 + 총점 툴팁",
+      "ok": true,
+      "detail": "months=['2026년 11월'] tiles=5 pod=3 tip=자랑 10×3 + 투표 3×14 + 재료 2×9 = 총 90점"
+    },
+    {
+      "id": "T38",
+      "name": "API 연동 소스: 요청 주소·필드·코드 표시, 인증키는 가림",
+      "ok": true,
+      "detail": "요청 주소 (인증키는 js/config.js의 API_KEY, 화면에는 가림)\n\nGET https://openapi.foodsafetykorea"
+    },
+    {
+      "id": "T39",
+      "name": "API 실시간 연동 — 연결 안 되면 실패 안내 + JSON 원본 유지",
+      "ok": true,
+      "detail": "연동 완료 2026. 11. 30. 오전 11:57:49 · 76건 중 성공 0 · 실패 76 — 응답은 이 브라우저에 JSON으로 저장했어요"
+    },
+    {
+      "id": "T24",
+      "name": "전 기종 15개 — 하단 바 표시·스크롤·마지막 내용 안 가림",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "T21",
+      "name": "전체 초기화: 한 번 누르면 확인, 두 번 누르면 ft_ 키 모두 삭제",
+      "ok": true,
+      "detail": "8→8→0"
+    },
+    {
+      "id": "T41",
+      "name": "API 실시간 연동 성공 → 76건 JSON 저장 → 새로고침 후 상세는 저장본에서 가져옴",
+      "ok": true,
+      "detail": "saved=76 / 연동 완료 2026. 11. 30. 오전 11:58:47 · 76건 중 성공 76 · 실패 0 — 응답은 이 브라우저에 JSON으로 저장했어요 / 식약처 레시피 DB · 실시간 연동 저장본(2026. 11. 30. 오전 11:58:46)에서 가져옴 · \""
+    },
+    {
+      "id": "T22",
+      "name": "테스트 중 자바스크립트 오류 없음",
+      "ok": true,
+      "detail": "[]"
+    }
+  ]
+}

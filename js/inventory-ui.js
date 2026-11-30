@@ -53,25 +53,67 @@
     const result=provenance({createdAt:new Date().toISOString(),people,actorId:owner(),stockSnapshot:fridge(),readyBefore:ready,recommendations:rows},'calc','C','calc',{people:'calc',stockSnapshot:'user'});
     store.set('shopping_recommendations',[result]);
   }
-  function openCook(recipeId,context=null){
+  // 이 레시피에 쓰이는 냉장고 재료 (기한 지난 것 제외)
+  function matchedStock(recipe){
+    const assessment=E.evaluate(recipe,fridge(),options(1));
+    return {assessment,matched:fridge().map((s,i)=>({s,i,q:E.stockAmount(s)})).filter(({s})=>!s.demo&&(!s.exp||s.exp>=E.day(new Date()))&&assessment.rows.some(r=>r.name===E.canonical(s.name,ingredientsDict)))};
+  }
+  // 기본 사용량: 레시피 1인분 필요량 → 없으면 개·모·대·장 1개 / g·mL 100 (보유량을 넘지 않게)
+  const COUNT_UNITS=['개','모','대','장','쪽','줄기','봉','캔','컵','공기'];
+  function defaultUse(need,q){
+    if(!q||!(q.amount>0))return '';
+    if(need!=null&&need>0)return Math.min(need,q.amount);
+    return Math.min(COUNT_UNITS.includes(q.unit)?1:100,q.amount);
+  }
+  let pendingRecipe=null;
+  function showChoice(recipeId){pendingRecipe=recipeId;$('#cook-choice').hidden=false;$('#cc-fridge').focus();}
+  function hideChoice(){$('#cook-choice').hidden=true;}
+  function cookStep(n){
+    $('#cook-step1').hidden=n!==1;$('#cook-step2').hidden=n!==2;$('#cook-form').hidden=n===3;$('#cook-done').hidden=n!==3;
+    $$('#cook-steps li').forEach(li=>{const k=Number(li.dataset.cs);li.classList.toggle('on',k===n);li.classList.toggle('done',k<n);});
+  }
+  function openCook(recipeId,context=null,force=false){
     const recipe=recipes.find(r=>r.id===recipeId);if(!recipe)return;
+    // 요리 자랑을 눌렀는데 냉장고에 이 레시피 재료가 하나도 없으면: 재료 등록하러 가기 / 재료 없이 바로 자랑하기
+    if(!force&&!context&&!matchedStock(recipe).matched.length){showChoice(recipeId);return;}
     cooking={recipeId,context,token:`cook-${Date.now()}-${++sequence}`,actorId:owner(),stockSnapshot:JSON.stringify(fridge()),complete:false};
-
     $('#cook-title').textContent=recipe.name;
     $('#cook-submit').disabled=false;
-    $('#cook-post').hidden=true;
-    message('#cook-status','실제로 사용한 양을 입력하면 냉장고에 반영해요.');
-    renderCookingRows();go('cook');
+    message('#cook-status','');
+    renderCookingRows();cookStep(1);go('cook');
   }
   function renderCookingRows(){
     if(!cooking)return;
-    const recipe=recipes.find(r=>r.id===cooking.recipeId), assessment=E.evaluate(recipe,fridge(),options(1));
-    const stock=fridge();
-    const matched=stock.map((s,i)=>({s,i,q:E.stockAmount(s)})).filter(({s})=>!s.demo&&(!s.exp||s.exp>=E.day(new Date()))&&assessment.rows.some(r=>r.name===E.canonical(s.name,ingredientsDict)));
+    const recipe=recipes.find(r=>r.id===cooking.recipeId),{assessment,matched}=matchedStock(recipe);
     $('#cook-rows').innerHTML=matched.length?matched.map(({s,i,q})=>{
       const need=assessment.rows.find(r=>r.name===E.canonical(s.name,ingredientsDict)&&r.unit===q?.unit)?.need;
-      return `<div class="cook-row" data-stock-index="${i}"><label>${esc(s.name)} <span class="mu">보유 ${esc(s.qty||'수량 없음')}</span>${q&&q.amount>0?`<input class="in cook-amount" type="number" min="0" max="${q.amount}" step="any" placeholder="실제 사용량" value="${need!=null&&need<=q.amount?need:''}" aria-label="${esc(s.name)} 실제 사용량">${esc(q.unit)}`:'<p class="mu">냉장고에서 수량을 숫자·단위로 먼저 수정해 주세요.</p>'}</label></div>`;
-    }).join(''):'<p>수량을 기록할 보유 재료가 없어요. 냉장고에 실제 재료를 등록해 주세요.</p>';
+      return `<div class="cook-row" data-stock-index="${i}"><label><span class="cr-name">${esc(s.name)} <span class="mu">보유 ${esc(s.qty||'수량 없음')}</span></span>${q&&q.amount>0?`<span class="cr-in"><input class="in cook-amount" type="number" min="0" max="${q.amount}" step="any" placeholder="사용량" value="${defaultUse(need,q)}" aria-label="${esc(s.name)} 사용량">${esc(q.unit)}</span>`:'<p class="mu">냉장고에서 수량을 숫자·단위로 먼저 수정해 주세요.</p>'}</label></div>`;
+    }).join(''):'<p class="mu">사용량을 기록할 냉장고 재료가 없어요.</p>';
+    // 냉장고에 없는 재료: 상세 「필요한 재료」와 같은 기준(양념 제외, 이름만) — v0.9.43 5회차 E8
+    const missing=typeof missingOf==='function'?[...new Set(missingOf(recipe).map(r=>r.name))]:[];
+    $('#cook-missing').innerHTML=missing.length?`<p class="mu cook-miss">냉장고에 없는 재료: ${missing.map(esc).join(', ')} <button class="link-btn" type="button" data-open-fridge>재료 등록</button></p>`:'';
+  }
+  // ① → ② : 입력값 확인 후 사용할 양 요약 + 조리 순서
+  function readUses(){
+    const before=fridge(), uses=[];
+    for(const row of $$('#cook-rows .cook-row')){
+      const input=row.querySelector('.cook-amount');if(!input||!input.value.trim())continue;
+      const n=Number(input.value);if(!Number.isFinite(n)||n<0)throw Error('사용량은 0 이상의 숫자로 입력해 주세요.');
+      if(n===0)continue;
+      const item=before[Number(row.dataset.stockIndex)],q=E.stockAmount(item);
+      if(q&&n>q.amount)throw Error(`${item.name}은(는) 냉장고에 ${item.qty}만 있어요.`);
+      uses.push(provenance({name:item.name,amount:n,unit:q.unit,urgent:isUrgent(item),dday:dday(item.exp)},'user','U','user',{urgent:'calc',dday:'calc'}));
+    }
+    if(!uses.length)throw Error('실제로 사용한 재료의 양을 한 가지 이상 입력해 주세요.');
+    return {before,uses};
+  }
+  function goCooking(){
+    try{
+      const {uses}=readUses(), recipe=recipes.find(r=>r.id===cooking.recipeId);
+      $('#cook-summary').innerHTML=uses.map(u=>`<li><b>${esc(u.name)}</b> −${u.amount}${esc(u.unit)}</li>`).join('');
+      $('#cook-recipe-steps').innerHTML=(recipe.steps||[]).map(st=>`<li>${esc(String(st.text||st).replace(/^\d+\.\s*/,''))}</li>`).join('')||'<li class="mu">조리 순서 정보가 없어요</li>';
+      message('#cook-status','');cookStep(2);scrollTo(0,0);
+    }catch(e){message('#cook-status',e.message);}
   }
   function saveCooking(){
     if(!cooking||cooking.complete)return;
@@ -79,15 +121,7 @@
       if(cooking.actorId!==owner())throw Error('로그인 사용자가 바뀌었어요. 조리 완료 화면을 다시 열어 주세요.');
       if(cooking.stockSnapshot!==JSON.stringify(fridge()))throw Error('냉장고가 바뀌었어요. 화면을 다시 열고 사용량을 확인해 주세요.');
       const people=1;
-      const before=fridge(), uses=[];
-      for(const row of $$('#cook-rows .cook-row')){
-        const input=row.querySelector('.cook-amount');if(!input||!input.value.trim())continue;
-        const n=Number(input.value);if(!Number.isFinite(n)||n<0)throw Error('사용량은 0 이상의 숫자로 입력해 주세요.');
-        if(n===0)continue;
-        const item=before[Number(row.dataset.stockIndex)],q=E.stockAmount(item);
-        uses.push(provenance({name:item.name,amount:n,unit:q.unit,urgent:isUrgent(item),dday:dday(item.exp)},'user','U','user',{urgent:'calc',dday:'calc'}));
-      }
-      if(!uses.length)throw Error('실제로 사용한 재료의 양을 한 가지 이상 입력해 주세요.');
+      const {before,uses}=readUses();
       const after=E.consume(before,uses,{dictionary:ingredientsDict});
       const oldLogs=store.get('cooking_logs',[]);
       if(oldLogs.some(r=>r.id===cooking.token))return;
@@ -104,16 +138,30 @@
       try{for(const [key,value] of Object.entries(changes))localStorage.setItem('ft_'+key,JSON.stringify(normalizeStored(key,value)));window.pushPrivate?.(Object.keys(changes));}
       catch(e){for(const [key,value] of originals){try{if(value===null)localStorage.removeItem('ft_'+key);else localStorage.setItem('ft_'+key,value);}catch{}}throw Error('저장하지 못해 재고 반영을 취소했어요. 저장 공간을 확인해 주세요.');}
       cooking.complete=true;$('#cook-submit').disabled=true;
-      $('#cook-post').hidden=owner()==='guest';
-      message('#cook-status','조리 완료를 기록하고 재고를 반영했어요. 같은 기록은 다시 차감하지 않아요.');
+      // ③ 조리 완료: 냉장고에서 뺀 양(전 → 후)을 보여 주고 다음 행동
+      const left=name=>after.find(x=>x.name===name)?.qty||'다 씀';
+      $('#cook-diff').innerHTML=uses.map(u=>`<li><b>${esc(u.name)}</b><span>${esc(before.find(x=>x.name===u.name)?.qty||'')} → ${esc(left(u.name))}</span><em>−${u.amount}${esc(u.unit)}</em></li>`).join('');
+      $('#cook-post').textContent=owner()==='guest'?'로그인하고 요리 자랑하기':'요리 자랑하기';
+      cookStep(3);scrollTo(0,0);
+      message('#cook-status','같은 기록은 다시 차감하지 않아요.');
       fridgeChanged();refresh();root.mealPlanner?.refresh();
     }catch(e){message('#cook-status',e.message);}
   }
   function renderPostCooking(){
     const id=Number($('#w-recipe').value);
     const rows=store.get('cooking_logs',[]).filter(r=>r.recipeId===id&&r.actorId===owner()&&!posts.some(p=>p.cookingLogId===r.id));
-    $('#w-used').innerHTML=`<label for="w-cooking-record">연결할 조리 완료 기록 (선택)</label><select class="in" id="w-cooking-record"><option value="">기록 연결 안 함</option>${rows.map(r=>`<option value="${esc(r.id)}">${esc(new Date(r.createdAt).toLocaleString('ko-KR'))} · 재료 ${r.uses.length}종</option>`).join('')}</select><p class="mu">재고 차감은 조리 완료에서 한 번만 진행해요. 기록을 연결하면 활용한 재료가 게시물에 표시돼요.</p>`;
+    // 활용한 재료 가져오기: 이 레시피의 가장 최근 조리 완료 기록을 자동으로 고르고, 무엇을 얼마나 썼는지 바로 보여 줌
+    const latest=[...rows].sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)))[0];
+    $('#w-used').innerHTML=rows.length?`<label for="w-cooking-record" class="mu">조리 완료 기록에서 가져오기</label><select class="in" id="w-cooking-record"><option value="">가져오지 않음</option>${rows.map(r=>`<option value="${esc(r.id)}"${r===latest?' selected':''}>${esc(new Date(r.createdAt).toLocaleString('ko-KR'))} · 재료 ${r.uses.length}종</option>`).join('')}</select>`
+      :`<p class="mu">이 레시피로 조리 완료한 기록이 없어요. 레시피 상세에서 「요리 자랑」→ 사용량 확인 → 조리 완료를 하면 활용한 재료가 자동으로 붙어요.</p>`;
+    syncUsedPreview();
   }
+  function syncUsedPreview(){
+    const ul=$('#w-used-list'),sel=$$('#w-cooking-record')[0],id=sel?sel.value:'';if(!ul)return;
+    const r=store.get('cooking_logs',[]).find(x=>x.id===id);
+    ul.innerHTML=r?r.uses.map(u=>`<li><span class="chip ing${u.urgent?' urgent':''}">${esc(u.name)}</span> ${u.amount}${esc(u.unit||'')}</li>`).join(''):'';
+  }
+  document.addEventListener('change',e=>{if(e.target.id==='w-cooking-record')syncUsedPreview();});
   function postUsage(recipeId){
     const id=$('#w-cooking-record')?.value;
     if(!id)return {id:null,uses:[]};
@@ -122,14 +170,19 @@
     return {id,uses:record.uses.map(u=>({name:u.name,urgent:u.urgent,dday:u.dday,amount:u.amount,unit:u.unit}))};
   }
   document.addEventListener('click',e=>{
-    const fridgeButton=e.target.closest('[data-open-fridge]');if(fridgeButton){openFridge();return;}
+    const fridgeButton=e.target.closest('[data-open-fridge]');if(fridgeButton){hideChoice();openFridge();return;}
     const cookButton=e.target.closest('[data-cook-recipe]');if(cookButton){openCook(Number(cookButton.dataset.cookRecipe));return;}
     if(e.target.closest('#quantity-save'))saveQuantities();
-    if(e.target.closest('#cook-post')&&cooking?.complete){writeRecipeId=cooking.recipeId;go('write');const select=$('#w-cooking-record');if(select)select.value=cooking.token;}
+    if(e.target.closest('#cook-post')&&cooking?.complete){writeRecipeId=cooking.recipeId;go('write');const select=$('#w-cooking-record');if(select){select.value=cooking.token;select.dispatchEvent(new Event('change'));}}
+    if(e.target.closest('#cook-go'))goCooking();
+    if(e.target.closest('#cook-back')){cookStep(1);message('#cook-status','');}
+    if(e.target.closest('#cc-close')||e.target.id==='cook-choice')hideChoice();
+    if(e.target.closest('#cc-fridge')){hideChoice();openFridge();}
+    if(e.target.closest('#cc-write')){hideChoice();writeRecipeId=pendingRecipe;go('write');}
   });
   $('#cook-form').addEventListener('submit',e=>{e.preventDefault();saveCooking();});
   $('#shopping-form').addEventListener('submit',e=>{e.preventDefault();renderShopping();});
   document.addEventListener('meal-data-ready',refresh);
-  root.inventoryUI={refresh,detail,openCook,renderShopping,renderPostCooking,postUsage,overrides,options};
+  root.inventoryUI={refresh,detail,openCook,cookStep,renderShopping,renderPostCooking,postUsage,overrides,options};
   refresh();
 })(globalThis);

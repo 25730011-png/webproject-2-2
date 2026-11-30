@@ -67,6 +67,8 @@ if (!cfg.apiKey) {
       deletePost: id => F.deleteDoc(F.doc(db, 'posts', String(id))),
       addRecipe: r => F.setDoc(F.doc(db, 'recipes', String(r.id)), JSON.parse(JSON.stringify(r))),
       deleteRecipe: id => F.deleteDoc(F.doc(db, 'recipes', String(id))),
+      // 로그인 기록 (Firebase는 '최종 로그인 날짜' 하나만 남겨서 따로 쌓음). 실패해도 로그인은 그대로
+      logLogin: (kind, loginId, nickname) => auth.currentUser ? F.addDoc(F.collection(db, 'logins'), { uid: auth.currentUser.uid, loginId, nickname, kind, at: Date.now() }) : Promise.resolve(),
       // ----- 비공개 개인 데이터: users/{uid}/private/{키} — 본인만 읽고 씀 (냉장고 · 냉장고 이력 · 조리 기록 · 식사 계획) -----
       // 값은 JSON 문자열로 저장 (배열 안 배열·undefined 같은 Firestore 제한을 피함)
       async loadPrivate() {

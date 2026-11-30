@@ -62,7 +62,11 @@ assert.match(nodes.get('#d-api').innerHTML, /원본 ID·이름이 같은 1건/);
 assert.match(nodes.get('#d-nut').innerHTML, /type-api/);
 assert.equal(vm.runInContext("store.get('api_responses',[])[0].status", ctx), 'success');
 apiMode = 'error';
+// v0.9.43: 한 번 받은 응답은 이 브라우저(ft_api_responses)에 저장돼서, 다시 열면 API 대신 저장본에서 가져옴
 await vm.runInContext('apiCache.clear(); fetchApi(recipes[0]).then(r => renderDetailApiFields(recipes[0], r))', ctx);
+assert.match(nodes.get('#d-api').innerHTML, /저장본/);
+// 「다시 시도」·「API 실시간 연동」은 저장본을 건너뛰고 새로 호출(force) → 실패하면 실패 표시
+await vm.runInContext('apiCache.clear(); fetchApi(recipes[0], { force: true }).then(r => renderDetailApiFields(recipes[0], r))', ctx);
 assert.match(nodes.get('#d-api').innerHTML, /API 응답 실패/);
 assert.match(nodes.get('#d-nut').innerHTML, /JSON 원본 유지/);
 assert.ok(!nodes.get('#d-nut').innerHTML.includes('type-api'));

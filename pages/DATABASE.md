@@ -1,6 +1,6 @@
 # 냉장고 털이 — 데이터베이스 설계
 
-작성: 팀 · 2026-11-29 · DB: Firebase (Authentication + Firestore) · 규칙: `tools/firestore.rules`
+작성: 팀 · 2026-11-29 · DB: Firebase (로그인 + 데이터베이스) · 규칙: `tools/firestore.rules`
 
 ## 0. 저장 위치 원칙
 
@@ -8,8 +8,8 @@
 
 | 위치 | 누가 보나 | 데이터 |
 |---|---|---|
-| **Firestore 공개** | 모든 사용자 | 회원 정보(닉네임), 요리 자랑, 사용자 레시피, 랭킹 투표 |
-| **Firestore 비공개** | 본인만 | 내 냉장고, 냉장고 이력, 조리 기록, 식사 계획, 수량 수정값 |
+| **Firebase 공개** | 모든 사용자 | 회원 정보(닉네임), 요리 자랑, 사용자 레시피, 랭킹 투표 |
+| **Firebase 비공개** | 본인만 | 내 냉장고, 냉장고 이력, 조리 기록, 식사 계획, 수량 수정값 |
 | **LocalStorage** | 이 브라우저만 | **즐겨찾기** (+ 로그인 안 했을 때의 개인 데이터 전부) |
 | **JSON 파일** (`data/`) | 모든 사용자 (읽기 전용) | 식약처 레시피 76건, 재료 사전 |
 
@@ -17,7 +17,7 @@
 
 ---
 
-## 1. Firestore
+## 1. Firebase 데이터베이스
 
 ### 관계
 
@@ -26,6 +26,7 @@ users ─1:N─> posts ─1:N─> votes <─N:1─ users
 users ─1:N─> recipes
 users ─1:5─> private (fridge · flog · cooking_logs · meal_plan · recipe_quantities)   ← 본인만
 posts ─N:1─> 레시피 (JSON 76건 또는 recipes)
+users ─1:N─> logins (로그인·가입 기록)   ← 앱에서는 못 읽음, Firebase 콘솔에서 확인
 ```
 
 ### 공개 컬렉션
@@ -102,6 +103,21 @@ posts ─N:1─> 레시피 (JSON 76건 또는 recipes)
 
 동작: 로그인하면 계정 것을 불러오고(계정에 없으면 지금 브라우저 것을 올림), 바뀔 때마다 저장. 로그아웃하면 브라우저에서 지움(계정에는 남음).
 
+### 로그인 기록 (v0.9.42)
+
+**`logins/{자동 id}`** — 로그인·회원가입할 때마다 한 줄. Firebase 콘솔 Authentication은 '최종 로그인 날짜' 하나만 남겨서 따로 쌓음
+
+| 필드 | 타입 | 설명 |
+|---|---|---|
+| uid | string | 로그인한 사람 → `users` |
+| loginId / nickname | string | 아이디 / 닉네임 |
+| kind | string | `login` 또는 `signup` |
+| at | number | 시각 |
+
+### 관리자 계정 (v0.9.41, 시연용)
+
+아이디 `admin` / 비밀번호 `1234` → 가상 사용자(냉털자취생) 화면으로 들어감. 실제 DB 계정이 아니고 DB에 아무것도 쓰지 않음(`js/app.js`의 `ADMIN_LOGIN`). 앱 회원가입에서는 `admin` 아이디를 막음. 앱을 새로 열면 관리자 로그인은 풀림.
+
 ### 보안 규칙 요약 (`tools/firestore.rules`)
 
 | 컬렉션 | 읽기 | 쓰기 | 삭제 |
@@ -111,13 +127,14 @@ posts ─N:1─> 레시피 (JSON 76건 또는 recipes)
 | recipes | 누구나 | 본인 이름으로만, flag U | 본인 것만 |
 | votes | 누구나 | 본인만, 1인 1회 | 본인 것만 |
 | users/{uid}/private | **본인만** | 본인만, 키 5개만 | 본인만 |
+| logins | 앱에서는 불가 (콘솔에서만) | 본인 기록만 추가 (login/signup) | 불가 |
 
 수정(update)은 공개 컬렉션 전부 막음.
 
 ### 랭킹 점수 (저장 안 함, 화면에서 계산)
 
 ```
-털이 점수 = 게시 10 + 투표 3 × 표 수 + 재료 활용 2 × 개수 + 임박 재료 활용 5 × 개수
+털이 점수 = 게시 10 + 투표 3 × 표 수 + 재료 활용 2 × 개수   (v0.9.43: 임박 재료 점수 제외, 월별 집계)
 ```
 
 ---
@@ -130,7 +147,15 @@ posts ─N:1─> 레시피 (JSON 76건 또는 recipes)
 | `ft_shopping_recommendations` | 이것 하나만 사면 추천 | 다시 계산 가능 |
 | `ft_api_responses` | 식약처 API 호출 기록 | 확인용 |
 | `ft_user` | 로그인 상태 캐시 (닉네임 표시) | 새로고침 때 바로 표시 |
-| `ft_fridge`, `ft_flog`, `ft_cooking_logs`, `ft_meal_plan_{uid}`, `ft_recipe_quantities` | 냉장고·이력·조리 기록·식사 계획·수량 수정값 | 로그인하면 Firestore 비공개와 같은 값, 로그인 안 했으면 여기에만 |
+| `ft_fridge`, `ft_flog`, `ft_cooking_logs`, `ft_meal_plan_{uid}`, `ft_recipe_quantities` | 냉장고·이력·조리 기록·식사 계획·수량 수정값 | 로그인하면 Firebase 비공개와 같은 값, 로그인 안 했으면 여기에만 |
+| `ft_api_export_at` | API 응답 JSON을 마지막으로 내려받은 시각 | 데이터 명세 화면에 표시 |
+| `ft_api_live_at` | 마지막 「API 실시간 연동」 시각 (응답 자체는 `ft_api_responses`) | 상세는 저장본에서 가져옴 |
+| `ft_accounts`, `ft_login_log` | Firebase 없이 쓸 때의 계정(비밀번호는 해시)·로그인 기록 | 필수 트랙 대체용 |
+| `ft_guest_backup` | 관리자(시연용) 로그인 전 데이터 보관 | 로그아웃·새로 열 때 복원 |
+
+**초기화 버튼 (시연용)**
+- 마이페이지 「즐겨찾기」 탭 「초기화」: `ft_fav`만 삭제. 저장된 개수를 그대로 보여 줌
+- 마이페이지 하단 「이 브라우저 데이터 전체 초기화」: `ft_`로 시작하는 키 전부 삭제(3초 안에 두 번 눌러야 함). Firebase 계정에 있는 데이터는 그대로, 이 브라우저에서 로그인만 풀림
 
 ---
 
@@ -147,16 +172,17 @@ posts ─N:1─> 레시피 (JSON 76건 또는 recipes)
 
 ---
 
-## 4. 바뀐 것 (2026-11-23 ~ 11-29)
+## 4. 바뀐 것 (2026-11-23 ~ 11-30)
 
 | 전 | 후 | 이유 |
 |---|---|---|
-| Firestore = 회원 정보만 | 요리 자랑·사용자 레시피·투표 + 비공개 냉장고·조리 기록 | 심화 트랙, 다른 사용자 글이 보여야 함 |
+| Firebase = 회원 정보만 | 요리 자랑·사용자 레시피·투표 + 비공개 냉장고·조리 기록 | 심화 트랙, 다른 사용자 글이 보여야 함 |
 | 좋아요 (`ft_plikes`, `ft_pliked`) | **삭제**, 인기순도 투표 기준 | 피드백 반영 |
-| 게시물·사용자 레시피·투표 LocalStorage | Firestore | 공유 데이터 |
-| 냉장고·조리 기록·식사 계획·수량 수정값 LocalStorage만 | 로그인하면 Firestore 비공개에도 저장 | 계정에 남아야 하는 개인 기록 (식사 계획은 내 냉장고로 만든 내 계획이라 같이 둠) |
-| `ft_deleted_post_ids`, `ft_deleted_recipe_ids` | Firestore에서 바로 삭제 | — |
+| 게시물·사용자 레시피·투표 LocalStorage | Firebase | 공유 데이터 |
+| 냉장고·조리 기록·식사 계획·수량 수정값 LocalStorage만 | 로그인하면 Firebase 비공개에도 저장 | 계정에 남아야 하는 개인 기록 (식사 계획은 내 냉장고로 만든 내 계획이라 같이 둠) |
+| `ft_deleted_post_ids`, `ft_deleted_recipe_ids` | Firebase에서 바로 삭제 | — |
+| 로그인 기록 = 콘솔 '최종 로그인 날짜'만 | `logins` 컬렉션에 매번 기록 (11-30) | 로그인 기록 확인 (콘솔 → Firestore 데이터 탭) |
 
 ## 5. 체험 로그인 (`DEMO_LOGIN`)
 
-`js/config.js`의 `DEMO_LOGIN = true`면 로그인 버튼이 가상 사용자로 바로 로그인하고, 그 사용자의 데이터는 **LocalStorage에만** 저장됨(실제 DB에 섞이지 않게). 다른 사람 글·투표는 Firestore에서 읽어서 보여줌. 실제 회원가입·DB 저장을 보여주려면 `false`.
+`js/config.js`의 `DEMO_LOGIN = true`면 로그인 버튼이 가상 사용자로 바로 로그인하고, 그 사용자의 데이터는 **LocalStorage에만** 저장됨(실제 DB에 섞이지 않게). 다른 사람 글·투표는 Firebase에서 읽어서 보여줌. 실제 회원가입·DB 저장을 보여주려면 `false`.
