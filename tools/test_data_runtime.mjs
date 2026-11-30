@@ -48,7 +48,7 @@ ctx.window = ctx;
 for (const script of ['ui-icons.js','inventory-engine.js','data-sources.js','app.js','inventory-ui.js','meal-planner.js','presentation.js']) vm.runInContext(await fs.readFile(new URL('js/' + script, base), 'utf8'), ctx, { filename: script });
 await new Promise(resolve => setTimeout(resolve, 150));
 assert.equal(errors.length, 0, JSON.stringify(errors));
-assert.equal(vm.runInContext('recipes.length', ctx), 76);
+assert.equal(vm.runInContext('recipes.filter(r => !r.demo).length', ctx), 76); // 가상 사용자 등록 레시피(demo) 제외
 assert.equal(vm.runInContext('sourceLoadErrors.length', ctx), 0);
 await vm.runInContext('renderDataSpecification()', ctx);
 assert.match(nodes.get('#spec-body').innerHTML, /누락·중복·플래그 불일치 없음/);

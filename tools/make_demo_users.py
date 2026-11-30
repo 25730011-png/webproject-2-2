@@ -38,7 +38,6 @@ nick = {p['id']: p['nick'] for p in personas}
 
 # 사람마다 자주 만드는 레시피 후보 (실제 76건 안에서, 성향에 맞게)
 PREF = {
-    'demo-me': [137, 834, 982, 311, 127, 231, 3067, 914, 272, 1006],
     'demo-taeyang': [311, 982, 1073, 127, 834, 1047],
     'demo-yerin': [629, 993, 3067, 674, 579, 3364],
     'demo-minsu': [340, 651, 1012, 394, 3575, 229],
@@ -50,7 +49,7 @@ PREF = {
     'demo-jinho': [311, 127, 340, 1073, 982, 748],
     'demo-bora': [628, 674, 480, 1047, 3364, 349],
 }
-COUNT = {'demo-me': 4, 'demo-taeyang': 3, 'demo-yerin': 4, 'demo-minsu': 3, 'demo-jiwon': 3, 'demo-hyunwoo': 3,
+COUNT = {'demo-taeyang': 3, 'demo-yerin': 4, 'demo-minsu': 3, 'demo-jiwon': 3, 'demo-hyunwoo': 3,
          'demo-chaeyoung': 4, 'demo-gunwoo': 3, 'demo-nari': 4, 'demo-jinho': 3, 'demo-bora': 3}
 
 # 문장 틀: U = 임박 재료가 있을 때만, B = 재료가 2개 이상일 때만, 나머지는 언제나
@@ -98,8 +97,46 @@ def make_text(rname, used):
 
 LEVEL_TIME = {'국&찌개': (20, 40), '반찬': (10, 30), '밥': (10, 25), '일품': (15, 35)}
 
+# ---------- 체험 로그인 사용자(냉털자취생)가 직접 등록한 레시피 (U, 가상) ----------
+# 「내 자랑」의 음식이 「내 레시피」에 있도록, 이 사용자의 자랑은 모두 본인이 등록한 레시피로 만든 요리.
+# 다른 사용자가 등록한 레시피처럼 로그인 전에도 레시피 목록에 보이고(작성자 냉털자취생), 로그인하면 '내 레시피'가 됨. id 800001~
+MY_RECIPES = [
+    {'id': 800001, 'name': '자취생 토마토 계란볶음밥', 'method': '볶기', 'category': '밥', 'time': 15, 'level': '쉬움', 'servings': 1,
+     'ingredientsText': '밥 1공기, 계란 2개, 토마토 1개, 대파 1/3대, 간장 1큰술, 식용유 1큰술',
+     'steps': ['대파를 송송 썰어 기름에 볶아 파기름을 낸다', '계란을 넣어 스크램블한 뒤 한쪽으로 민다', '깍둑 썬 토마토를 넣고 1분 볶는다', '밥과 간장을 넣고 고루 볶는다'],
+     'tip': '토마토는 마지막에 넣어야 물이 덜 생겨요'},
+    {'id': 800002, 'name': '대파 듬뿍 김치볶음밥', 'method': '볶기', 'category': '밥', 'time': 15, 'level': '쉬움', 'servings': 1,
+     'ingredientsText': '밥 1공기, 김치 100g, 대파 1/2대, 계란 1개, 참기름 1작은술, 식용유 1큰술',
+     'steps': ['대파를 기름에 볶아 향을 낸다', '잘게 썬 김치를 넣고 2분 볶는다', '밥을 넣고 고루 섞어 볶는다', '참기름을 두르고 계란프라이를 올린다'],
+     'tip': '김치 국물을 한 숟갈 넣으면 색이 고와요'},
+    {'id': 800003, 'name': '두부 애호박 된장찌개', 'method': '끓이기', 'category': '국&찌개', 'time': 25, 'level': '보통', 'servings': 1,
+     'ingredientsText': '두부 1/2모, 애호박 1/3개, 양파 1/4개, 대파 1/3대, 된장 1큰술, 물 400mL',
+     'steps': ['물에 된장을 풀고 끓인다', '양파와 애호박을 넣고 5분 끓인다', '두부를 넣고 3분 더 끓인다', '대파를 넣고 불을 끈다'],
+     'tip': '쌀뜨물을 쓰면 국물이 더 구수해요'},
+    {'id': 800004, 'name': '치즈 감자구이', 'method': '굽기', 'category': '반찬', 'time': 20, 'level': '쉬움', 'servings': 1,
+     'ingredientsText': '감자 2개, 치즈 2장, 우유 50mL, 소금 약간',
+     'steps': ['감자를 얇게 썰어 전자레인지에 3분 익힌다', '팬에 감자를 깔고 우유와 소금을 넣는다', '치즈를 올리고 뚜껑을 덮어 녹인다'],
+     'tip': '감자를 먼저 익혀야 속까지 부드러워요'},
+    {'id': 800005, 'name': '돼지고기 김치 두부조림', 'method': '끓이기', 'category': '반찬', 'time': 25, 'level': '보통', 'servings': 1,
+     'ingredientsText': '돼지고기 150g, 김치 150g, 두부 1/2모, 양파 1/4개, 대파 1/3대, 물 100mL',
+     'steps': ['돼지고기와 김치를 볶는다', '물과 양파를 넣고 5분 끓인다', '두부를 올리고 국물을 끼얹으며 졸인다', '대파를 올려 마무리한다'],
+     'tip': None},
+]
+ME_POSTS = [  # (레시피 id, 주, 후기, 활용 재료[(이름, 임박)], 실제 난이도, 실제 시간, 좋아요, 투표)
+    (800003, 'this', '두부 기한이 내일까지라 된장찌개로! 애호박까지 같이 털었어요', [('두부', True), ('애호박', False), ('양파', False)], '보통', 25, 21, 9),
+    (800001, 'this', '토마토 넣은 계란볶음밥, 15분이면 끝나요. 제 레시피 중 제일 자주 해 먹어요', [('계란', False), ('토마토', False), ('밥', True)], '쉬움', 15, 17, 7),
+    (800002, 'this', '대파 한 대 남은 거 전부 넣었더니 향이 좋아요', [('김치', False), ('대파', True), ('밥', False)], '쉬움', 15, 12, 5),
+    (800004, 'last', '감자 싹 나기 전에 치즈 올려서 구웠어요', [('감자', False), ('치즈', False)], '쉬움', 20, 9, 0),
+]
+
 posts = list(old['posts'][:12])  # 기존 12건 유지 (id 900001~900012)
 next_id = 900013
+me_fracs = iter([0.93, 0.61, 0.27])
+for rid, week, text, used, lv, tm, likes, votes in ME_POSTS:
+    posts.append({'id': next_id, 'flag': 'D', 'recipeId': rid, 'recipeName': next(r['name'] for r in MY_RECIPES if r['id'] == rid), 'author': nick['demo-me'], 'authorId': 'demo-me',
+                  'text': text, 'image': None, 'week': week, 'weekFraction': next(me_fracs) if week == 'this' else None,
+                  'used': [{'name': n, 'urgent': u} for n, u in used], 'actualLevel': lv, 'actualTime': tm, 'likes': likes, 'votes': votes, 'meta': POST_META})
+    next_id += 1
 plan = []
 for pid, n in COUNT.items():
     picks = random.sample(PREF[pid], n)
@@ -131,7 +168,7 @@ my_posts = [p['id'] for p in posts if p['authorId'] == 'demo-me']
 others = [p['id'] for p in posts if p['authorId'] != 'demo-me']
 login_user = {
     'personaId': 'demo-me',
-    'note': '체험 로그인 때 냉장고·기록·즐겨찾기·좋아요·투표·내 레시피를 이 값으로 채움. expInDays·daysAgo는 오늘 기준 상대 날짜',
+    'note': '체험 로그인 때 냉장고·기록·즐겨찾기·좋아요·투표를 이 값으로 채움. expInDays·daysAgo는 오늘 기준 상대 날짜. 직접 등록한 레시피는 최상위 recipes(작성자 demo-me)',
     'fridge': [
         {'name': '두부', 'qty': '1모', 'expInDays': 1}, {'name': '돼지고기', 'qty': '300g', 'expInDays': 0},
         {'name': '대파', 'qty': '1대', 'expInDays': 2}, {'name': '애호박', 'qty': '1개', 'expInDays': 3},
@@ -152,11 +189,6 @@ login_user = {
     'favorites': [137, 311, 834, 982, 272, 127],
     'likedPosts': random.sample(others, 12),
     'votedPosts': random.sample(others, 6),
-    'recipes': [{
-        'id': 100001, 'name': '자취생 토마토 계란볶음밥', 'method': '볶기', 'category': '밥', 'time': 15, 'level': '쉬움', 'servings': 1,
-        'ingredientsText': '밥 1공기, 계란 2개, 토마토 1개, 대파 1/3대, 간장 1큰술, 식용유 1큰술',
-        'steps': ['대파를 송송 썰어 기름에 볶아 파기름을 낸다', '계란을 넣어 스크램블한 뒤 한쪽으로 민다', '깍둑 썬 토마토를 넣고 1분 볶는다', '밥과 간장을 넣고 고루 볶는다'],
-        'tip': '토마토는 마지막에 넣어야 물이 덜 생겨요'}],
     'myPostIds': my_posts,
 }
 
@@ -165,8 +197,8 @@ out = {
     'note': "로그인 전·후 모두 피드·홈·랭킹이 비어 보이지 않도록 만든 가상 데이터(D). data/ 의 실제 JSON 18개와 분리해 demo/ 에 둠. "
             "작성 시각은 열 때마다 '이번 주(월요일~지금)' 안으로 계산됨(weekFraction), 사진은 없어서 그림으로 표시. "
             "loginUser는 체험 로그인 사용자(냉털자취생)의 냉장고·기록. 생성: tools/make_demo_users.py",
-    'personas': personas, 'posts': posts, 'loginUser': login_user, 'meta': {'source': 'dummy'},
+    'personas': personas, 'recipes': [{**r, 'authorId': 'demo-me'} for r in MY_RECIPES], 'posts': posts, 'loginUser': login_user, 'meta': {'source': 'dummy'},
 }
 json.dump(out, open(J('demo', 'demo_users.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 this = sum(1 for p in posts if p['week'] == 'this')
-print(f"가상 사용자 {len(personas)}명 · 요리 자랑 {len(posts)}건 (이번 주 {this} · 지난주 {len(posts) - this}) · 체험 사용자 게시물 {len(my_posts)}건")
+print(f"가상 사용자 {len(personas)}명 · 가상 등록 레시피 {len(MY_RECIPES)}건 · 요리 자랑 {len(posts)}건 (이번 주 {this} · 지난주 {len(posts) - this}) · 체험 사용자 게시물 {len(my_posts)}건")

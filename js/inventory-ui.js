@@ -8,7 +8,7 @@
   const options=(people=1,date=E.day(new Date()))=>({people,date,overrides:overrides(),dictionary:ingredientsDict,catalog:sourceFiles.get('recipe_quantities_calculated.json')||[]});
   const amount=q=>q?.amount!=null?`${q.amount}${q.unit || ''}`:'수량 확인 필요';
   const message=(id,text)=>{$(id).textContent=text;};
-  function openFridge(){go('my'); document.querySelector('#my [data-tab="fr"]')?.click();}
+  function openFridge(){go('my'); document.querySelector('#my [data-tab="fr"]')?.click(); const fm=document.querySelector('#fr-form'); if(fm) fm.hidden=false;}
   function refresh(){
     const urgent=fridge().filter(isUrgent).length;
     // 상단 냉장고 아이콘은 삭제 — 임박 알림은 홈 배너로만 표시

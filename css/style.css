@@ -768,3 +768,69 @@ html.snap{scroll-snap-type:none}
 .home-group .sec-link{margin-top:18px;margin-bottom:0;cursor:pointer}
 .mine-side{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
 .mine-note{margin:0 2px 8px;font-size:var(--fs-xs)}
+/* v0.9.36: 홈 「내 재료…」 섹션은 다른 섹션과 같게(흰 패널·구분선 없음), 식사 계획은 작은 버튼 */
+.home-group.plain{margin:0;padding:0;background:none;border:0}
+.home-group.plain .sec-head{margin-top:24px}
+.btn.plan-btn{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:10px;padding:10px 14px;font-size:var(--fs-sm);font-weight:700;color:var(--dk);background:var(--pn);border:1px solid var(--ln2);border-radius:var(--r-s);box-shadow:var(--sh)}
+.btn.plan-btn .ui-icon{width:18px;height:18px;margin:0}
+/* 이번 주 많이 만든 레시피: 사람 아이콘 + 숫자 / 랭킹: 트로피 아이콘 + 점수 */
+.week-n{display:inline-flex;align-items:center;gap:3px}
+.week-n .ui-icon{width:16px;height:16px;color:var(--mu)}
+.rank-row .score.with-icon{display:inline-flex;align-items:center;gap:4px}
+.rank-row .score.with-icon .ui-icon{width:16px;height:16px;color:#B7791F}
+/* 상세 하단 고정 버튼: 글자·높이를 조금 작게 (기존 레시피·내 레시피 상세 모두 같은 크기) */
+.d-actions{padding:6px}
+.d-actions .btn{font-size:var(--fs-sm);padding:10px 8px;min-height:0}
+/* v0.9.37: 마이페이지 — 요약 대시보드, 아이콘 탭, 냉장고 재료 타일, 아이콘 버튼 */
+.profile .my-out{flex:none;border:1px solid var(--ln2);background:var(--pn);color:var(--ln);cursor:pointer}
+.profile #my-sub:empty{display:none}
+.my-dash{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.dash-tile{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 4px 10px;border:1px solid var(--ln2);border-radius:var(--r-s);background:var(--pn);box-shadow:var(--sh);font:inherit;color:var(--ln);cursor:pointer}
+.dash-tile .ui-icon{width:20px;height:20px;color:var(--dk)}
+.dash-tile b{font-size:var(--fs-lg);line-height:1.2}
+.dash-tile span{font-size:var(--fs-xs);color:var(--mu)}
+.dash-tile.warn{border-color:var(--ac);background:#FFF8F3}
+.dash-tile.warn .ui-icon,.dash-tile.warn b{color:var(--ac)}
+.tabs.icon-tabs{border-radius:var(--r-s)}
+.tabs.icon-tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0 6px;border-radius:calc(var(--r-s) - 4px);font-size:var(--fs-xs)}
+.tabs.icon-tabs .ui-icon{width:20px;height:20px}
+.fr-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.fr-tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 2px 8px;border:1px solid var(--ln2);border-radius:var(--r-s);background:var(--pn);font:inherit;color:var(--ln);cursor:pointer;min-width:0}
+.fr-tile .fr-ico{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:var(--ing-bg);font-size:22px;line-height:1}
+.fr-tile .fr-letter{font-style:normal;font-size:16px;font-weight:700;color:var(--dk)}
+.fr-tile .fr-nm{max-width:100%;padding:0 2px;font-size:var(--fs-xs);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fr-tile .fr-d{position:absolute;top:4px;right:4px;padding:1px 5px;border-radius:999px;background:var(--ac);color:#fff;font-size:10px;font-style:normal;font-weight:700}
+.fr-tile.urgent{border-color:var(--ac)}
+.fr-tile.over{background:#F2F2F2}.fr-tile.over .fr-d{background:#777}
+.fr-tile.on{border-color:var(--dk);box-shadow:0 0 0 2px var(--dk) inset}
+.fr-tile.add{border-style:dashed;color:var(--dk)}
+.fr-tile.add .fr-ico{background:none;border:1px dashed var(--ln2)}
+.fr-tile.add .ui-icon{width:20px;height:20px}
+.fr-act{flex-direction:row}
+.chip.ichip{display:inline-flex;align-items:center;justify-content:center;gap:3px;min-width:36px;height:36px;padding:0 9px}
+.chip.ichip .ui-icon{width:18px;height:18px;margin:0}
+.chip.ichip b{font-size:var(--fs-xs)}
+.chip.ichip.ok{color:var(--dk);border-color:var(--dk)}
+.fr-form{margin-top:10px}
+#fr-search{margin-top:12px}
+#fr-search .ui-icon{width:18px;height:18px}
+.my-card .my-side{display:flex;align-items:center;gap:6px;flex:none}
+.my-card .my-stats{display:flex;gap:12px}
+.my-card .my-stats span{display:inline-flex;align-items:center;gap:3px}
+.my-card .my-stats .ui-icon{width:15px;height:15px}
+.btn.my-new{width:auto;margin:12px 0 0 auto;display:flex;padding:8px 14px}
+.report-hero .rate b{font-size:34px}
+/* 상세 하단 버튼: 「조리 순서」가 보이기 전에는 숨김 */
+.d-actions{opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity .2s,transform .2s}
+.d-actions.show{opacity:1;transform:none;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){.d-actions{transition:none}}
+/* v0.9.38: 요약 대시보드를 얇은 한 줄 띠로 */
+.my-dash{gap:0;margin-top:10px;border:1px solid var(--ln2);border-radius:var(--r-s);background:var(--pn);overflow:hidden}
+.dash-tile{gap:0;padding:7px 2px 6px;border:0;border-radius:0;box-shadow:none;background:none}
+.dash-tile+.dash-tile{border-left:1px solid var(--ln2)}
+.dash-tile .dash-top{display:inline-flex;align-items:center;gap:4px}
+.dash-tile .ui-icon{width:15px;height:15px}
+.dash-tile b{font-size:var(--fs-md);line-height:1.2}
+.dash-tile .dash-lb{font-size:10px;color:var(--mu);line-height:1.2}
+.dash-tile.warn{background:#FFF8F3}
+.fcard-act .more+.more{margin-left:6px}
