@@ -184,6 +184,18 @@ const localAuth = {
 // 가상 게시물(요리 자랑)은 로그인과 상관없이 같은 것이 보임 — 체험 사용자의 게시물도 그 안에 들어 있어 로그인 후 '내 자랑'에 모임
 const demoLoginOn = () => typeof DEMO_LOGIN !== 'undefined' && !!DEMO_LOGIN;
 const DEMO_KEYS = ['fridge', 'flog', 'fav', 'recipes', 'cooking_logs', 'pvotes', 'pvoted', 'recipe_quantities', 'shopping_recommendations', 'deleted_recipe_ids', 'deleted_post_ids'];
+// 관리자(시연용) 계정: 이 아이디·비밀번호로 로그인하면 가상 사용자(냉털자취생) 화면으로 들어감.
+// 실제 DB 계정이 아니라 화면에 박아 둔 값 — 누구나 소스에서 볼 수 있으므로 시연용으로만 씀. DB에는 아무것도 쓰지 않음(이 브라우저에만 저장)
+const ADMIN_LOGIN = { id: 'admin', pw: '1234' };
+// 앱을 새로 열면 항상 로그인 전 화면: 관리자 로그인은 유지하지 않고, 로그인 전 데이터로 되돌림
+try {
+  const u0 = JSON.parse(localStorage.getItem('ft_user') || 'null');
+  if (u0 && u0.via === 'demo') {
+    let bak = null; try { bak = JSON.parse(localStorage.getItem('ft_guest_backup') || 'null'); } catch {}
+    DEMO_KEYS.forEach(k => { const v = bak ? bak[k] : null; v === null || v === undefined ? localStorage.removeItem('ft_' + k) : localStorage.setItem('ft_' + k, v); });
+    localStorage.removeItem('ft_guest_backup'); localStorage.removeItem('ft_user');
+  }
+} catch (e) { console.warn('[관리자 로그인 정리 실패]', e.message); }
 const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 async function demoLogin() {
   if (!demoData) { try { const r = await fetch(DEMO_URL); if (r.ok) { demoData = await r.json(); applyDemo(); } } catch (e) { console.warn('[demo_users.json]', e.message); } }
@@ -241,6 +253,8 @@ const AUTH_ERR = {
 $('#auth-form').addEventListener('submit', async e => {
   e.preventDefault();
   if (demoLoginOn()) { $('#auth-form').reset(); return demoLogin(); } // 체험 로그인: 입력값 확인·계정 저장 없음
+  if (authMode === 'in' && $('#a-id').value.trim().toLowerCase() === ADMIN_LOGIN.id && $('#a-pw').value === ADMIN_LOGIN.pw) { $('#auth-form').reset(); authMsg(''); return demoLogin(); } // 관리자 계정 → 가상 사용자 화면
+  if (authMode === 'up' && $('#a-id').value.trim().toLowerCase() === ADMIN_LOGIN.id) return authMsg('사용할 수 없는 아이디예요');
   const bad = checkAuth(); if (bad) return authMsg(bad);
   const id = $('#a-id').value.trim().toLowerCase(), pw = $('#a-pw').value, nick = $('#a-nick').value.trim();
   const fb = window.fb, api = fb || localAuth, btn = $('#auth-go'), label = btn.textContent;
