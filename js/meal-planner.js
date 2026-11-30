@@ -62,8 +62,7 @@
       <p class="mu">${m.status === 'completed' ? '조리 완료 · 실제 사용량 반영됨' : m.quantityStatus === 'verified' ? '1인분 수량 기준으로 계산한 계획' : '기준 인분·수량 확인 필요 · 조건부 추천'}</p>
       ${m.predictedUse?.length ? `<details><summary>예상 사용량·남은 양 보기</summary><p>사용 예정: ${m.predictedUse.map(q=>`${esc(q.name)} ${q.amount}${esc(q.unit)}`).join(' · ')}</p><p>예상 잔여량: ${m.remainingQuantity.length ? m.remainingQuantity.map(q=>`${esc(q.name)} ${esc(q.qty)}`).join(' · ') : '보유 재료 모두 사용 예정'}</p></details>` : ''}
       ${m.missingNames?.length ? `<p class="mu">추가 확인할 재료: ${m.missingNames.map(esc).join(' · ')}</p>` : ''}
-      <button class="btn" data-go="detail" data-id="${Number(m.recipeId)}">레시피 보기</button>
-      ${m.status !== 'completed' && plan.people === 1 ? `<button class="btn dk" type="button" data-plan-cook="${i}">조리 완료 · 사용량 확인</button><button class="btn" type="button" data-plan-replace="${i}">이 요리 제외하고 다시 추천</button>` : ''}</article>`).join('');
+      <div class="plan-acts">${m.status !== 'completed' && plan.people === 1 ? `<button class="btn dk" type="button" data-plan-cook="${i}">조리하기</button>` : ''}<button class="btn sm" data-go="detail" data-id="${Number(m.recipeId)}">레시피</button>${m.status !== 'completed' && plan.people === 1 ? `<button class="btn sm" type="button" data-plan-replace="${i}" aria-label="이 요리 제외하고 다시 추천">다른 요리</button>` : ''}</div></article>`).join('');
     $('#plan-rebuild').hidden = !plan || plan.people !== 1;
   }
   function refresh() {

@@ -138,8 +138,11 @@ async def main():
         await E("go('list')"); await wait(300)
         for i in range(2): await pg.click(f'#list [data-fav] >> nth={i}'); await wait(150)
         before = await E("JSON.parse(localStorage.ft_fav||'[]').length")
-        await E("go('my')"); await pg.click('#my .tabs [data-tab=\"fav\"]'); await wait(200); await pg.click('#fav-reset'); await wait(300)
-        check('T12', '즐겨찾기 초기화 → ft_fav 삭제', before == 2 and await E("localStorage.getItem('ft_fav')") is None, f'before={before}')
+        await E("go('my')"); await pg.click('#my .tabs [data-tab=\"fav\"]'); await wait(200)
+        await pg.click('#fav-edit'); await wait(150); await pg.click('#fav-all'); await wait(150); await pg.click('#fav-del'); await wait(150)
+        asked = await E("!!document.querySelector('#fav-ask, .fav-ask')") and await E("JSON.parse(localStorage.ft_fav||'[]').length") == 2  # 확인을 묻는 동안은 아직 안 지워짐
+        await pg.click('#fav-ok'); await wait(300)
+        check('T12', '즐겨찾기 선택 삭제: 휴지통 → 전체 선택 → 선택 삭제 → 다시 확인 → ft_fav 삭제', before == 2 and asked and await E("localStorage.getItem('ft_fav')") is None, f'before={before} asked={asked}')
 
         # T13 다른 사용자는 남의 글 삭제 버튼 없음
         await pg.click('#my-logout'); await wait(800)
@@ -160,7 +163,7 @@ async def main():
         db_before = await E("localStorage.MOCKDB")
         check('T15', '관리자(시연용) admin/1234 → 체험 사용자(냉털자취생) 화면', u and u.get('via') == 'demo' and await E("fridge().length") > 0, u)
         check('T16', '관리자(시연용) 로그인은 DB에 쓰지 않음', await E("localStorage.MOCKDB") == db_before)
-        check('T17', '마이페이지 요약 대시보드(재료·임박·비움률·주간 점수) 없음', await E("!document.querySelector('#my-dash, .dash-tile')"))
+        check('T17', '마이페이지 현황판(냉장고 재료·비움률·내 레시피·내 자랑·내 순위), 타일을 누르면 해당 탭', await E("(() => { const t=[...document.querySelectorAll('#my-board .rd-tile')]; if (t.length!==5 || document.querySelector('#my-board').innerText.includes('임박')) return false; t[2].click(); return document.querySelector('#my .tabs .on').dataset.tab==='mine'; })()"))
         await E("go('my')"); await wait(200); await pg.click('#my-logout'); await wait(600)
 
         # T18 식사 계획 화면에 「홈으로」 버튼 없음 (교수님 피드백)
@@ -231,10 +234,10 @@ async def main():
         await pg.click('#cook-submit'); await wait(800)
         tofu_qty = await E("fridge().find(x=>x.name==='두부')?.qty")
         done = await E("!$('#cook-done').hidden && document.querySelectorAll('#cook-diff li').length>0")
-        layout = await E("(() => { const m=$('#cook-post').getBoundingClientRect(), s=[...document.querySelectorAll('.next-side .btn')].map(b=>b.getBoundingClientRect()); return s.length===2 && s.every(r=>r.left>m.right-1 && r.height<m.height) && s[1].top>s[0].top; })()")
+        layout = await E("(() => { const m=$('#cook-post').getBoundingClientRect(), s=[...document.querySelectorAll('.next-side .btn')], r=s.map(b=>b.getBoundingClientRect()), back=document.querySelector('#cook-done [data-back]'); return s.length===3 && s.every(b=>b.querySelector('svg') && !b.textContent.trim() && b.getAttribute('aria-label')) && r.every(x=>x.left>m.right-1 && x.right<=innerWidth) && !!back && back.getBoundingClientRect().right<=m.left+1 && m.height<=60; })()")
         check('T31', '요리하기: 기본값 표시·수정 → 조리하러 가기 → 조리 완료 시 냉장고 차감', all(v != '' for v in defaults) and step1 and step2 and tofu_qty == '250g' and done, f'defaults={defaults} step2={step2} tofu={tofu_qty} done={done}')
         check('T40', '요리하기 「냉장고에 없는 재료」에 양념·설명 글이 섞이지 않음', not any(w in miss_txt for w in ['후춧가루', '식용유', '소스소개', '설탕', '0.5g']), miss_txt)
-        check('T32', '조리 완료 다음 행동: 요리 자랑 크게 + 냉장고·식사 계획 오른쪽 세로', layout)
+        check('T32', '조리 완료 다음 행동: 뒤로 가기 + 요리 자랑하기 + 냉장고·식사 계획·홈 아이콘 한 줄', layout)
 
         # T33 요리 자랑: 활용한 재료 자동으로 가져오기 → 게시물 활용 재료 섹션 → 내 자랑 날짜
         await pg.click('#cook-post'); await wait(500)
@@ -265,12 +268,12 @@ async def main():
         await E("go('rank')"); await wait(400)
         months = await E("[...$('#rank-month').options].map(o=>o.textContent)")
         guide = await E("$('#score-table').innerText")
-        tiles = await E("document.querySelectorAll('#rank-dash .rd-tile').length")
+        tiles = await E("document.querySelectorAll('#rank .rd-tile').length")
         pod = await E("document.querySelectorAll('#rank-recipes .podium .pod').length")
         tip = await pg.query_selector('#rank-recipes .score-tip')
         if tip: await tip.click(); await wait(150)
         tip_ok = await E("(() => { const t=document.querySelector('#rank-recipes .score-tip.show'); return t ? t.dataset.tip : '' })()")
-        check('T37', '랭킹: 월 선택 + 임박 재료 점수 없음 + 현황판 + 1~3위 카드 + 총점 툴팁', months and '임박' not in guide and tiles == 5 and pod == 3 and '총' in tip_ok, f'months={months} tiles={tiles} pod={pod} tip={tip_ok}')
+        check('T37', '랭킹: 월 선택 + 임박 재료 점수 없음 + 상단 현황판 없음 + 1~3위 카드 + 총점 툴팁', months and '임박' not in guide and tiles == 0 and pod == 3 and '총' in tip_ok, f'months={months} tiles={tiles} pod={pod} tip={tip_ok}')
 
         # T38 API 연동 소스 (인증키 가림)
         await E("go('spec')"); await wait(800)

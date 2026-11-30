@@ -84,7 +84,6 @@
     </section>
     <!-- 서비스 흐름(컨셉): 냉장고 재료 등록 → 레시피 고르기 → 조리 완료 → 요리 자랑. 한 단계씩 눌러서 이동, 해 본 단계는 체크 -->
     <ol class="flow-strip" id="home-flow" aria-label="냉장고 털이 이용 순서"></ol>
-    <button class="expiry-banner" id="home-expiry" type="button" data-open-fridge hidden><span id="home-expiry-text"></span><span>냉장고 보기</span></button>
 
     <!-- 섹션 1: 내 재료 활용 — 만들 수 있는 레시피(가로 스크롤) + 식사 계획 바로가기를 한 섹션으로 묶음 -->
     <section class="home-group plain" aria-label="내 재료 활용">
@@ -234,8 +233,6 @@
         <p class="mu">매달 1일 0시에 새로 시작해요. 점수를 누르면 계산식이 보여요. 냉장고 보관 기한은 사용자가 바꿀 수 있어서 임박 재료는 점수에 넣지 않아요.</p>
       </details>
     </header>
-    <!-- 현황판: 이 달 자랑·참여·투표·활용 재료·내 순위 -->
-    <div class="rank-dash" id="rank-dash" aria-label="이 달 현황"></div>
     <div class="filter-chips" role="tablist"><button class="chip on" type="button" data-rtab="rr">레시피</button><button class="chip" type="button" data-rtab="rc">요리사</button><button class="chip" type="button" data-rtab="rt">털이왕</button></div>
     <div class="rpane on" data-rpane="rr"><div id="rank-recipes"></div></div>
     <div class="rpane" data-rpane="rc"><div id="rank-chefs"></div></div>
@@ -289,7 +286,9 @@
       <button class="btn dk sm" type="button" data-go="login" id="my-login">로그인</button>
       <button class="icon-btn my-out" type="button" id="my-logout" aria-label="로그아웃" title="로그아웃" hidden><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-logout"></use></svg></button>
     </div>
-    <div class="tabs icon-tabs"><button class="on" data-tab="fr"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-fridge"></use></svg><span>냉장고</span></button><button data-tab="mine"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-book"></use></svg><span>내 레시피</span></button><button data-tab="posts"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-camera"></use></svg><span>내 자랑</span></button><button data-tab="fav"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-star"></use></svg><span>즐겨찾기 <b class="tab-n" id="fav-n">0</b></span></button></div>
+    <!-- 현황판: 냉장고 재료 · 비움률 · 내 레시피 · 내 자랑 · 이 달 내 순위 (누르면 해당 탭) -->
+    <div class="rank-dash my-board" id="my-board" aria-label="내 현황"></div>
+    <div class="tabs icon-tabs"><button class="on" data-tab="fr"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-fridge"></use></svg><span>냉장고</span></button><button data-tab="mine"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-book"></use></svg><span>내 레시피</span></button><button data-tab="posts"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-feed"></use></svg><span>내 자랑</span></button><button data-tab="fav"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-star"></use></svg><span>즐겨찾기 <b class="tab-n" id="fav-n">0</b></span></button></div>
     <div class="pane" data-pane="fav"><div id="fav-list"></div></div>
     <div class="pane" data-pane="mine">
       <div id="mine-list"></div>
@@ -377,15 +376,16 @@
       <div id="cook-step2" hidden>
         <b class="box-title">이만큼 쓸게요</b><ul class="cook-summary" id="cook-summary"></ul>
         <b class="box-title">조리 순서</b><ol class="steps" id="cook-recipe-steps"></ol>
-        <div class="row"><button class="btn" id="cook-back" type="button" style="flex:1">사용량 다시</button><button class="btn dk" id="cook-submit" type="submit" style="flex:2">조리 완료</button></div>
+        <div class="row"><button class="btn cook-backbtn" id="cook-back" type="button" style="flex:1"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-chevron-left"></use></svg>뒤로 가기</button><button class="btn dk" id="cook-submit" type="submit" style="flex:2">조리 완료</button></div>
       </div>
     </form>
     <div class="box cook-done" id="cook-done" hidden>
       <b class="box-title">조리 완료! 냉장고에서 뺐어요</b>
       <ul class="cook-diff" id="cook-diff"></ul>
-      <!-- 다음 행동: 가장 중요한 「요리 자랑하기」는 크게, 냉장고·식사 계획은 오른쪽에 작게(세로로) -->
-      <div class="next-grid"><button class="btn dk next-main" id="cook-post" type="button">요리 자랑하기</button>
-        <div class="next-side"><button class="btn sm" type="button" data-open-fridge>냉장고</button><button class="btn sm" type="button" data-go="plan">식사 계획</button></div></div>
+      <!-- 다음 행동: 뒤로 가기 · 요리 자랑하기(가장 중요) · 냉장고 · 식사 계획 · 홈 (아이콘) -->
+      <div class="next-row"><button class="btn icon-only next-ico" type="button" data-back aria-label="뒤로 가기" title="뒤로 가기"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-chevron-left"></use></svg></button>
+        <button class="btn dk next-main" id="cook-post" type="button">요리 자랑하기</button>
+        <div class="next-side"><button class="btn icon-only next-ico" type="button" data-open-fridge aria-label="냉장고" title="냉장고"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-fridge"></use></svg></button><button class="btn icon-only next-ico" type="button" data-go="plan" aria-label="식사 계획" title="식사 계획"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-document"></use></svg></button><button class="btn icon-only next-ico" type="button" data-go="home" aria-label="홈" title="홈"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-home"></use></svg></button></div></div>
     </div>
     <p id="cook-status" role="status" aria-live="polite"></p>
   </section>

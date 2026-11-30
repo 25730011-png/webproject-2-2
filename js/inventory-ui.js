@@ -10,10 +10,6 @@
   const message=(id,text)=>{$(id).textContent=text;};
   function openFridge(){go('my'); document.querySelector('#my [data-tab="fr"]')?.click(); const fm=document.querySelector('#fr-form'); if(fm) fm.hidden=false;}
   function refresh(){
-    const urgent=fridge().filter(isUrgent).length;
-    // 상단 냉장고 아이콘은 삭제 — 임박 알림은 홈 배너로만 표시
-    $('#home-expiry').hidden=!urgent;
-    $('#home-expiry-text').textContent=`보관 기한이 임박한 재료 ${urgent}종이 있어요.`;
     if ($('#cook').classList.contains('on') && !cooking) { $('#cook-submit').disabled=true; message('#cook-status','레시피 상세에서 조리 완료를 시작해 주세요.'); }
     if ($('#shopping').classList.contains('on')) renderShopping();
   }
@@ -48,7 +44,6 @@
     message('#shopping-status',fridge().length?`현재 수량으로 조리 가능한 레시피 ${ready}건 · 추가할 재료 ${rows.length}종`:'냉장고에 보유 재료를 먼저 등록해 주세요.');
     $('#shopping-results').innerHTML=rows.length?rows.slice(0,10).map(row=>`<article class="box"><h3>${esc(row.name)}만 더 준비하면</h3>
       <p>보유 재료 ${row.existingNames.length}종을 활용하는 레시피 ${row.recipes.length}건과 연결돼요.</p>
-      ${row.urgentNames.length?`<p class="t-urgent">임박 재료 활용: ${row.urgentNames.map(esc).join(' · ')}</p>`:''}
       <details><summary>연결 레시피·필요량 보기</summary>${row.recipes.map(r=>`<div class="shopping-recipe"><button class="more-link" data-go="detail" data-id="${r.recipeId}">${esc(r.recipeName)}</button><p class="mu">${r.quantityVerified?`추가량 ${r.needed.map(q=>esc(amount(q))).join(' · ')} · 다른 재료 수량 확인됨`:'재료명 기준 추천 · 기준 인분·수량·단위 확인 필요'}</p></div>`).join('')}</details></article>`).join(''):emptyState({title:'한 가지 재료로 연결할 추천이 없어요',hint:'양념과 물도 실제 보유한 재료만 계산해요. 냉장고의 재료와 양을 확인해 주세요.',actions:[]});
     const result=provenance({createdAt:new Date().toISOString(),people,actorId:owner(),stockSnapshot:fridge(),readyBefore:ready,recommendations:rows},'calc','C','calc',{people:'calc',stockSnapshot:'user'});
     store.set('shopping_recommendations',[result]);
@@ -87,7 +82,7 @@
     const recipe=recipes.find(r=>r.id===cooking.recipeId),{assessment,matched}=matchedStock(recipe);
     $('#cook-rows').innerHTML=matched.length?matched.map(({s,i,q})=>{
       const need=assessment.rows.find(r=>r.name===E.canonical(s.name,ingredientsDict)&&r.unit===q?.unit)?.need;
-      return `<div class="cook-row" data-stock-index="${i}"><label><span class="cr-name">${esc(s.name)} <span class="mu">보유 ${esc(s.qty||'수량 없음')}</span></span>${q&&q.amount>0?`<span class="cr-in"><input class="in cook-amount" type="number" min="0" max="${q.amount}" step="any" placeholder="사용량" value="${defaultUse(need,q)}" aria-label="${esc(s.name)} 사용량">${esc(q.unit)}</span>`:'<p class="mu">냉장고에서 수량을 숫자·단위로 먼저 수정해 주세요.</p>'}</label></div>`;
+      return `<div class="cook-row" data-stock-index="${i}"><label><span class="cr-name">${esc(s.name)} <span class="mu">보유 ${esc(s.qty||'수량 없음')}</span></span>${q&&q.amount>0?`<span class="cr-in"><input class="in cook-amount" type="number" min="0" max="${q.amount}" step="any" placeholder="사용량" value="${defaultUse(need,q)}" aria-label="${esc(s.name)} 사용량"><span class="cr-unit">${esc(q.unit)}</span></span>`:'<p class="mu">냉장고에서 수량을 숫자·단위로 먼저 수정해 주세요.</p>'}</label></div>`;
     }).join(''):'<p class="mu">사용량을 기록할 냉장고 재료가 없어요.</p>';
     // 냉장고에 없는 재료: 상세 「필요한 재료」와 같은 기준(양념 제외, 이름만) — v0.9.43 5회차 E8
     const missing=typeof missingOf==='function'?[...new Set(missingOf(recipe).map(r=>r.name))]:[];

@@ -955,3 +955,49 @@ html.snap{scroll-snap-type:none}
 .api-src summary{cursor:pointer;font-weight:700}
 .api-map{margin:4px 0 8px;padding-left:18px;font-size:var(--fs-xs)}
 .api-code{max-height:260px;overflow:auto;font-size:11px}
+
+/* v0.9.44: 마이페이지 현황판(랭킹 현황판과 같은 모양) · 즐겨찾기 선택 삭제 · 조리 화면 정렬 · 식사 계획 버튼 */
+.my-board{margin:12px 0 4px}
+.my-board button.rd-tile{font:inherit;color:inherit;text-align:left;cursor:pointer}
+.my-board button.rd-tile b{font-size:var(--fs-xl)}
+.rep-nums{grid-template-columns:repeat(2,1fr)}
+.fav-bar .fav-edit{color:#b5463a;border-color:#d9a19a}
+.fav-bar .fav-edit:disabled{opacity:.45;cursor:default}
+.fav-bar.sel{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.fav-bar-r{display:inline-flex;gap:6px}
+.fav-bar .fav-del{display:inline-flex;align-items:center;gap:4px;color:#b5463a;border-color:#d9a19a}
+.fav-bar .fav-del .ui-icon{width:16px;height:16px;margin:0}
+.fav-bar .fav-del:disabled{opacity:.45;cursor:default}
+.fav-ask{margin-top:8px;padding:12px;border:1px solid #d9a19a;border-radius:var(--r-s);background:#FFF1EE}
+.fav-ask p{margin:0 0 8px}
+.fav-ask .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:nowrap}
+.fav-ask .btn{width:auto;margin:0;padding:8px 16px}
+.fav-check{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border:2px solid var(--ln2);border-radius:50%;background:var(--pn)}
+.fav-check.on{border-color:var(--dk);background:var(--dk);color:#fff}
+.fav-check .ui-icon{width:16px;height:16px}
+.my-card[data-fav-pick]{cursor:pointer}
+.my-card[aria-checked="true"]{border-color:var(--dk)}
+/* 홈 히어로: 재료 칩 아래 전체 삭제 */
+.mine-clear{flex-basis:100%;display:inline-flex;align-items:center;justify-content:flex-start;gap:4px;margin-top:2px;padding:6px 2px;border:0;background:none;font:inherit;font-size:var(--fs-xs);color:#b5463a;cursor:pointer}
+.mine-clear .ui-icon{width:15px;height:15px}
+.mine-clear.armed{font-weight:700}
+/* 식사 계획 끼니 카드 버튼: 조리하기만 강조, 나머지는 작게 한 줄 */
+.plan-acts{display:flex;gap:8px;align-items:stretch;margin-top:12px}
+.plan-acts .btn{margin:0;width:auto;white-space:nowrap}
+.plan-acts .btn.dk{flex:1}
+.plan-acts .btn.sm{flex:none;padding-left:14px;padding-right:14px}
+/* 사용량 확인: 재료 이름 | 숫자 칸 | 단위 — 모든 줄 같은 너비 */
+.cook-row{margin:0;padding:0;border:0}
+.cook-row label{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 0;margin:0}
+.cook-row .cr-name{min-width:0}
+.cook-row .cr-in{display:grid;grid-template-columns:84px 3em;align-items:center;gap:8px}
+.cook-row .cook-amount{width:100%;max-width:none;margin:0;text-align:right}
+.cook-row .cr-unit{text-align:left;font-weight:600;white-space:nowrap}
+.cook-backbtn{display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.cook-backbtn .ui-icon{width:18px;height:18px;margin:0}
+/* 조리 완료 다음 행동: 뒤로 · 요리 자랑하기 · 냉장고/식사 계획/홈 아이콘 */
+.next-row{display:flex;align-items:center;gap:8px;margin-top:12px}
+.next-row .next-main{flex:1;margin:0;min-height:0;padding:12px 10px;font-size:var(--fs-md)}
+.next-row .next-side{display:flex;flex-direction:row;gap:6px;flex:none}
+.next-row .next-ico{flex:none;width:44px;height:44px;margin:0;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.next-row .next-ico .ui-icon{width:20px;height:20px;margin:0}
