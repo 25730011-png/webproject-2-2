@@ -1,12 +1,15 @@
 // 화면 전환 · 탭 · TOP 버튼 (와이어프레임용 최소 동작)
-const TAB_OF = {home:'home',plan:'home',shopping:'home',cook:'list',list:'list',detail:'list',feed:'feed',post:'feed',write:'feed',rank:'rank',my:'my',new:'my',spec:'my',login:''};
+const TAB_OF = {home:'home',plan:'home',cook:'list',list:'list',detail:'list',feed:'feed',post:'feed',write:'feed',rank:'rank',my:'my',new:'my',spec:'my',login:''};
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
 let curScreen = null, lastScreen = 'home', navBack = false; const navStack = [];
+// v0.9.45: 로그인이 필요해서 로그인 화면으로 보낸 경우, 로그인하면 하려던 화면으로 돌아감 (예: 조리 완료 → 요리 자랑하기 → 로그인 → 요리 자랑 작성)
+let afterLogin = null;
 const scrollPos = {}; // 화면별 마지막 스크롤 위치 — 「돌아가기」로 오면 그 위치로 복원 (목록 → 상세 → 돌아가기)
 function go(id) {
   const back = navBack;
+  if (curScreen === 'login' && id !== 'login' && afterLogin) { let u = null; try { u = localStorage.getItem('ft_user'); } catch {} if (!u) afterLogin = null; } // 로그인하지 않고 나가면 '돌아갈 화면'은 잊음
   if (curScreen) scrollPos[curScreen] = scrollY;
   if (curScreen && curScreen !== id && !navBack) navStack.push(curScreen);
   navBack = false;
@@ -26,13 +29,14 @@ function go(id) {
   if (id === 'plan') window.mealPlanner?.refresh();
   if (id === 'feed') { renderFeed(); searchPosts(); }
   if (id === 'write') openWrite();
+  if (id === 'detail' && typeof syncDetailBar === 'function') { const bar = $('#detail .d-actions'); if (bar) bar.classList.remove('show'); setTimeout(syncDetailBar, 60); } // 상세를 새로 열 때마다 하단 버튼은 숨김에서 시작
   if (id === 'spec') renderSpec();
   window.inventoryUI?.refresh();
   if (back && scrollPos[id]) requestAnimationFrame(() => window.scrollTo(0, scrollPos[id])); // 돌아가기: 보던 위치로
 }
 
 document.addEventListener('click', e => {
-  if (e.target.closest('[data-back]')) { let to = navStack.pop(); while (to === curScreen) to = navStack.pop(); navBack = true; go(to || 'home'); return; }
+  if (e.target.closest('[data-back]')) { let to = navStack.pop(); while (to && (to === curScreen || (to === 'write' && !store.get('user', null)))) to = navStack.pop(); /* 로그인 전에는 작성 화면이 곧바로 로그인으로 보내므로 건너뜀 */ navBack = true; go(to || 'home'); return; }
   if (e.target.closest('.tabbar [data-go]')) navStack.length = 0; // 하단 탭 = 새 출발
   const g = e.target.closest('[data-go]');
   if (g) {
@@ -107,7 +111,7 @@ function syncTopUrgent() { // 상단 임박 재료 아이콘: 개수 배지 (0�
   const n = fridge().filter(isUrgent).length, b = $('#top-urgent-n'); if (!b) return;
   b.hidden = !n; b.textContent = n; $('#top-urgent').setAttribute('aria-label', `보관 기한 임박 재료 ${n}개`); $('#top-urgent').classList.toggle('has', !!n);
 }
-function fridgeChanged() { syncTopUrgent(); window.inventoryUI?.refresh(); renderMine(); syncFind(); renderHomeReco(); renderSuggest(); if ($('#my').classList.contains('on')) renderMy(); }
+function fridgeChanged() { syncTopUrgent(); window.inventoryUI?.refresh(); renderMine(); syncFind(); renderHomeReco(); renderSuggest(); if (curScreen === 'home') renderFlow(); /* v0.9.45: 홈에서 재료를 지우거나 전체 삭제하면 이용 순서(1~4단계)도 바로 갱신 */ if ($('#my').classList.contains('on')) renderMy(); }
 // 재료 등록 (중복·빈값 무시). 보관 기한·양은 마이페이지 · 냉장고에서 넣거나 고침
 $('#mine').addEventListener('click', e => {
   const c = e.target.closest('[data-ing]'); if (!c) return;
@@ -156,6 +160,13 @@ function checkAuth() {
   } else if (!pw) return '비밀번호를 입력해 주세요';
   return null;
 }
+// 로그인 뒤 이동: 하려던 화면이 있으면 거기로, 없으면 홈 (v0.9.43: 로그인하면 메인으로)
+function goAfterLogin() {
+  const t = afterLogin; afterLogin = null;
+  if (!t || !t.to || t.to === 'login') return go('home');
+  if (t.to === 'write' && t.recipeId) writeRecipeId = t.recipeId;
+  go(t.to);
+}
 function finishLogin(id, loginId, nick, via) {
   store.set('user', { id, loginId, nick, via, at: new Date().toISOString() });
   // 로그인 기록: Firebase는 logins 컬렉션(Firebase 콘솔 → Firestore 데이터 탭에서 확인), LocalStorage 로그인은 이 브라우저(ft_login_log, 최근 50건)
@@ -164,7 +175,11 @@ function finishLogin(id, loginId, nick, via) {
   else store.set('login_log', [{ uid: id, loginId, nickname: nick, kind, at: Date.now() }, ...store.get('login_log', [])].slice(0, 50));
   sheetLog(authMode === 'up' ? 'signup' : 'login', { nick, via });
   $('#auth-form').reset(); setAuthMode('in');
-  go('home'); // v0.9.43: 로그인하면 메인(홈)으로
+  // 로그인 전에 조리 완료한 기록을 이 계정 것으로 옮김 → 요리 자랑에서 '활용한 재료'로 붙일 수 있음.
+  // (계정에 이미 저장된 기록이 있으면 곧 그쪽 것으로 바뀜 — 그래서 DB에는 직접 쓰지 않고 이 브라우저 값만 고침)
+  try { const logs = JSON.parse(localStorage.getItem('ft_cooking_logs') || '[]');
+    if (Array.isArray(logs) && logs.some(r => r.actorId === 'guest')) localStorage.setItem('ft_cooking_logs', JSON.stringify(logs.map(r => r.actorId === 'guest' ? { ...r, actorId: id } : r))); } catch {}
+  goAfterLogin();
 }
 // LocalStorage 계정 (필수 트랙 대체용). 비밀번호는 원문 대신 해시로 저장
 async function pwHash(pw) {
@@ -229,7 +244,7 @@ async function demoLogin() {
   sheetLog('login', { nick: me.nick, via: 'demo' });
   applyDemo(); // 가상 레시피·게시물을 체험 시작 상태로
   fridgeChanged(); // 홈 재료 칩·임박 배지·추천도 체험 사용자 냉장고로
-  go('home'); // v0.9.43: 로그인하면 메인(홈)으로
+  goAfterLogin();
   cloudSync(); // Firestore 공유 데이터 + 체험 사용자 데이터(이 브라우저)로 다시 합침
 }
 function demoLogout() { // 체험 로그인 전 데이터로 되돌림
@@ -539,6 +554,7 @@ async function cloudSync() {
 // 클라우드 모드에서 쓰기 전에: Firebase로 로그인돼 있어야 함 (예전 LocalStorage 계정이면 다시 로그인)
 function needCloudLogin(what) {
   if (cloudUser()) return false;
+  afterLogin = { to: curScreen, recipeId: curScreen === 'write' ? Number($('#w-recipe').value) || null : null };
   go('login'); authMsg(store.get('user', null) ? `${what}하려면 다시 로그인해 주세요 (예전 계정은 이 기기에만 있어요)` : `${what}하려면 로그인해 주세요`, false);
   return true;
 }
@@ -600,7 +616,6 @@ const loadErrorHtml = msg => `<div class="err"><b>데이터를 불러오지 못�
 function showLoadError(error) {
   const box = title => `<div class="box empty" style="margin-top:0">${pic('fridge', 'empty-img', false)}<b>${title}</b><p class="mu">레시피 데이터(data/recipes_existing.json)를 불러오지 못했어요. ${location.protocol === 'file:' ? 'HTML을 직접 열면(file://) 브라우저가 JSON 읽기를 막아요 — VS Code Live Server나 GitHub Pages 주소로 열어 주세요.' : '경로와 JSON 문법을 확인해 주세요.'}</p></div>`;
   $('#home-reco').innerHTML = box('레시피를 보여줄 수 없어요');
-  $('#home-week').innerHTML = box('이번 주 요리를 셀 수 없어요');
   $('#pop-track').innerHTML = box('인기 요리를 보여줄 수 없어요');
   $('#count').textContent = '불러오기 실패';
   $('#cards').innerHTML = '';
@@ -918,17 +933,17 @@ function fridgeStats() {
   const left = fridge().length, out = used + eaten;
   return { month: now.getMonth() + 1, used, rescued, discard, left, urgent: fridge().filter(isUrgent).length, rate: out + discard + left ? Math.round(out / (out + discard + left) * 100) : null };
 }
-// 마이페이지 현황판: 냉장고 재료 · 비움률 · 내 레시피 · 내 자랑 + 이 달 내 순위. 타일을 누르면 해당 탭으로
+// 마이페이지 현황판: 냉장고 재료 · 비움률 · 내 레시피 · 내 자랑 + 이번 주 내 순위. 타일을 누르면 해당 탭으로
 function renderBoard() {
   const box = $('#my-board'); if (!box) return;
   const u = store.get('user', null), st = fridgeStats();
   const myPosts = posts.filter(isMyPost), myRecipes = recipes.filter(isMyRecipe);
-  const { start, end } = monthRange(monthKey(new Date()));
-  const cur = scorePosts(posts.filter(p => { const d = new Date(p.createdAt); return d >= start && d < end; }));
+  const wk = weekRange(0);
+  const cur = scorePosts(posts.filter(p => inWeek(p, wk)));
   const mine = u ? cur.chefs.findIndex(c => c.id === u.id) : -1;
   const tile = (label, val, tab) => `<button class="rd-tile" type="button" data-board="${tab}"><span class="rd-lb">${label}</span><b>${val}</b></button>`;
   box.innerHTML = tile('냉장고 재료', st.left + '종', 'fr') + tile(`${st.month}월 비움률`, st.rate === null ? '—' : st.rate + '%', 'fr') + tile('내 레시피', myRecipes.length + '개', 'mine') + tile('내 자랑', myPosts.length + '건', 'posts')
-    + `<div class="rd-tile rd-me"><span class="rd-lb">${start.getMonth() + 1}월 내 순위</span>${u ? (mine >= 0 ? `<b>${mine + 1}위</b>${scoreTip(cur.chefs[mine].pts, cur.chefs[mine].likes, cur.chefs[mine].used, 'rd-score', cur.chefs[mine].posts)}` : '<b>-</b><span class="rd-sub">이 달 자랑 없음</span>') : '<b>-</b><span class="rd-sub">로그인하면 보여요</span>'}</div>`;
+    + `<div class="rd-tile rd-me"><span class="rd-lb">이번 주 내 순위</span>${u ? (mine >= 0 ? `<b>${mine + 1}위</b>${scoreTip(cur.chefs[mine].pts, cur.chefs[mine].likes, cur.chefs[mine].used, 'rd-score', cur.chefs[mine].posts)}` : '<b>-</b><span class="rd-sub">이번 주 자랑 없음</span>') : '<b>-</b><span class="rd-sub">로그인하면 보여요</span>'}</div>`;
 }
 document.addEventListener('click', e => { const d = e.target.closest('[data-board]'); if (d) $(`#my .tabs [data-tab="${d.dataset.board}"]`)?.click(); });
 function renderMy() {
@@ -1145,7 +1160,7 @@ $('#new-form').addEventListener('submit', async e => {
   e.preventDefault();
   if (cloudWrite() && needCloudLogin('레시피를 등록')) return;
   const author = store.get('user', null);
-  if (!author) { go('login'); authMsg('레시피를 등록하려면 로그인해 주세요.', false); return; }
+  if (!author) { afterLogin = { to: 'new' }; go('login'); authMsg('레시피를 등록하려면 로그인해 주세요.', false); return; }
   const v = id => $(id).value.trim();
   const steps = v('#n-steps').split('\n').map(t => t.trim()).filter(Boolean);
   const miss = [];
@@ -1371,7 +1386,6 @@ function syncDetailActions(p) {
 }
 document.addEventListener('click', e => { if (e.target.closest('#d-fav')) { const p = recipes.find(r => r.id === detailId); if (p) { toggleFav(p.id); syncDetailActions(p); } } });
 document.addEventListener('click', e => { if (e.target.closest('#d-del') && detailId) { deleteUserRecipe(detailId); go('my'); } });
-$('#d-share').addEventListener('click', () => { writeRecipeId = detailId; go('write'); });
 
 // 영양 정보·사진·조리 팁 영역 렌더링. r = null(아직 응답 전 또는 JSON 항목) / fetchApi 결과
 function renderDetailApiFields(p, r) {
@@ -1473,7 +1487,8 @@ function renderFlow() {
   const steps = [['냉장고 재료 등록', fridge().length > 0, 'data-open-fridge'], ['레시피 고르기', fridge().length > 0 && recipes.length > 0, 'data-go="list"'],
                  ['조리 완료', myLogs > 0, 'data-go="list"'], ['요리 자랑', !!u && myPosts > 0, 'data-go="feed"']];
   const next = steps.findIndex(s => !s[1]);
-  el.innerHTML = steps.map(([t, done, act], i) => `<li><button type="button" class="${done ? 'done' : ''}${i === next ? ' next' : ''}" ${act}><span class="fs-n">${done ? uiIcon('check') : i + 1}</span><span>${t}</span></button></li>`).join('');
+  const icons = ['fridge', 'book', 'check', 'camera'];
+  el.innerHTML = steps.map(([t, done, act], i) => `<li><button type="button" class="${done ? 'done' : ''}${i === next ? ' next' : ''}" ${act} aria-label="${i + 1}단계 ${t}${done ? ' (완료)' : i === next ? ' (다음 할 일)' : ''}" title="${t}"><span class="fs-ico">${uiIcon(icons[i])}${done ? `<i class="fs-ok">${uiIcon('check')}</i>` : ''}</span><span class="fs-lb">${t}</span></button></li>`).join('');
 }
 function renderHome() {
   renderFlow();
@@ -1485,13 +1500,6 @@ function renderHome() {
       <div class="pop-body"><b>${esc(p.recipeName)}</b> ${p.demo ? demoTag(p) : '<span class="flag flag-U">U</span>'}<p class="mu">@${esc(p.author)}${r ? ` · ${esc(uiCategory(r.category || ''))}` : ''}</p><p class="likes">${uiIcon('trophy')} 투표 ${postVotes(p.id)}표</p></div></article>`; }).join('')
     : miniEmpty('아직 올라온 자랑이 없어요');
   $('#pop-track').scrollLeft = 0;
-  // 이번 주: 최근 7일 게시물을 레시피별로 셈
-  const range = weekRange(0), cnt = {};
-  posts.filter(p => inWeek(p, range)).forEach(p => { cnt[p.recipeId] = (cnt[p.recipeId] || 0) + 1; });
-  const rows = Object.entries(cnt).map(([id, n]) => ({ r: recipes.find(x => x.id === Number(id)), n })).filter(x => x.r)
-    .sort((a, b) => b.n - a.n).slice(0, 4);
-  $('#home-week').innerHTML = rows.length ? `<div class="week-list">${rows.map(({ r, n }, i) => `<div class="week-row" data-go="detail" data-id="${r.id}"><span class="week-rank">${i + 1}</span>${imgBox(r, '', '사진')}<div class="week-body"><b>${esc(r.name)}</b>${lvlTag(r)} ${flagChip(r)}<p class="mu">${esc(uiCategory(r.category || ''))}</p></div><span class="week-n" aria-label="${n}명">${uiIcon('user')}<b>${n}</b></span></div>`).join('')}</div>`
-    : miniEmpty('이번 주 기록이 아직 없어요');
 }
 
 // 홈 인기 요리 자랑 가로 스크롤: 터치는 기본 스크롤, PC는 세로 휠 → 가로 이동 + 마우스로 끌기
@@ -1634,7 +1642,7 @@ function renderWriteUsed() {
 $('#w-level').addEventListener('click', e => { const c = e.target.closest('[data-wl]'); if (!c) return; writeLevel = writeLevel === c.dataset.wl ? null : c.dataset.wl; syncLevel(); });
 function openWrite() {
   const u = store.get('user', null);
-  if (!u) { go('login'); authMsg('요리를 자랑하려면 먼저 로그인해 주세요.', false); return; }
+  if (!u) { afterLogin = { to: 'write', recipeId: writeRecipeId }; go('login'); authMsg('요리를 자랑하려면 먼저 로그인해 주세요.', false); return; }
   writePhoto=null; $('#w-photo').value=''; $('#w-text').value=''; $('#w-msg').hidden=true;
   $('#w-preview').innerHTML='사진 미리보기'; $('#w-preview').classList.remove('has-img');
   const sel = $('#w-recipe');
@@ -1725,9 +1733,10 @@ document.addEventListener('click', e => {
   $$('.score-tip.show').forEach(x => x !== t && x.classList.remove('show'));
   if (t) { e.stopPropagation(); e.preventDefault(); t.classList.toggle('show'); }
 }, true);
-const monthRange = key => { const [y, m] = key.split('-').map(Number); return { start: new Date(y, m - 1, 1), end: new Date(y, m, 1) }; };
-const monthKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-let rankMonth = monthKey(new Date());
+let rankWeek = ''; // 고른 주의 월요일 (YYYY-MM-DD). 빈 값 = 이번 주
+const weekStartOf = d => { const x = new Date(d); return new Date(x.getFullYear(), x.getMonth(), x.getDate() - (x.getDay() + 6) % 7); };
+const weekKey = d => ymd(weekStartOf(d));
+const weekLabel = key => { const s = new Date(key + 'T00:00:00'), e = new Date(s); e.setDate(s.getDate() + 6); return `${s.getMonth() + 1}월 ${Math.ceil(s.getDate() / 7)}주차 (${fmtMD(s)}~${fmtMD(e)})`; };
 function weekRange(offset = 0) { // offset 0 = 이번 주, -1 = 지난주
   const now = new Date(); const day = (now.getDay() + 6) % 7; // 월=0
   const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - day + offset * 7);
@@ -1755,8 +1764,9 @@ function rankRow(i, html, pts, sub, attrs = '', cls = '', tip = '') {
 }
 // 1~3위: 표 대신 시상대 카드 (가운데 1위가 가장 큼), 4위부터 목록
 function podium(items) {
-  const order = [1, 0, 2].filter(i => items[i]);
-  return `<div class="podium">${order.map(i => `<div class="pod pod${i + 1}" ${items[i].attrs}><span class="pod-medal">${i + 1}</span>${items[i].pic}<b>${items[i].name}</b>${items[i].score}</div>`).join('')}</div>`;
+  return `<div class="podium">${[1, 0, 2].map(i => items[i]
+    ? `<div class="pod pod${i + 1} ${items[i].cls || ''}" ${items[i].attrs}><span class="pod-medal">${i + 1}</span><span class="pod-pic">${items[i].pic}</span><b>${items[i].name}</b><span class="pod-score">${items[i].score}</span></div>`
+    : `<div class="pod pod${i + 1} pod-empty" aria-hidden="true"><span class="pod-medal">${i + 1}</span><span class="pod-pic"></span><b>-</b><span class="pod-score"></span></div>`).join('')}</div>`;
 }
 function rankList(items, empty) {
   if (!items.length) return empty;
@@ -1764,18 +1774,20 @@ function rankList(items, empty) {
 }
 function renderRank() {
   renderScoreGuide();
-  // 월 선택: 이번 달 + 자랑이 있었던 달 (최신순)
-  const months = [...new Set([monthKey(new Date()), ...posts.map(p => monthKey(new Date(p.createdAt)))])].sort().reverse();
-  if (!months.includes(rankMonth)) rankMonth = months[0];
-  $('#rank-month').innerHTML = months.map(k => `<option value="${k}"${k === rankMonth ? ' selected' : ''}>${k.replace('-', '년 ').replace(/^(\d+년 )0?/, '$1')}월</option>`).join('');
-  const { start, end } = monthRange(rankMonth), isNow = rankMonth === monthKey(new Date());
+  // 주 선택: 이번 주 + 자랑이 있었던 주 (최신순). 한 주 = 월요일 0시 ~ 일요일 자정
+  const nowKey = weekKey(new Date());
+  const weeks = [...new Set([nowKey, ...posts.map(p => weekKey(new Date(p.createdAt)))])].sort().reverse();
+  if (!weeks.includes(rankWeek)) rankWeek = nowKey;
+  $('#rank-week').innerHTML = weeks.map(k => `<option value="${k}"${k === rankWeek ? ' selected' : ''}>${k === nowKey ? '이번 주' : weekLabel(k)}</option>`).join('');
+  const start = new Date(rankWeek + 'T00:00:00'), end = new Date(start); end.setDate(start.getDate() + 7);
+  const isNow = rankWeek === nowKey;
   const list = posts.filter(p => { const d = new Date(p.createdAt); return d >= start && d < end; });
   const cur = scorePosts(list);
   const u = store.get('user', null);
   const leftMs = end - Date.now(), leftD = Math.floor(leftMs / 86400000), leftH = Math.floor((leftMs % 86400000) / 3600000);
-  $('#rank-period').textContent = `${start.getMonth() + 1}월 랭킹`;
+  $('#rank-period').textContent = isNow ? '이번 주 랭킹' : `${start.getMonth() + 1}월 ${Math.ceil(start.getDate() / 7)}주차 랭킹`;
   $('#rank-left').textContent = `${fmtMD(start)} ~ ${fmtMD(new Date(end - 1))} · ${isNow ? `마감까지 ${leftD}일 ${leftH}시간` : '마감'}`;
-  const emptyR = emptyState({ title: `${start.getMonth() + 1}월 자랑이 아직 없어요`, hint: isNow ? '첫 자랑을 올리면 바로 1위예요.' : '', actions: [] });
+  const emptyR = emptyState({ title: isNow ? '이번 주 자랑이 아직 없어요' : '이 주에는 자랑이 없어요', hint: isNow ? '첫 자랑을 올리면 바로 1위예요.' : '', actions: [] });
   const tag = c => c.demo ? demoTag(c) : '<span class="flag flag-U">U</span>';
   const ts = withThumbs(cur.recipes.map(r => ({ p: recipes.find(x => x.id === r.id) || { id: r.id, name: r.name } })));
   $('#rank-recipes').innerHTML = rankList(cur.recipes.map((r, i) => { const p = ts[i].p, t = ts[i].t;
@@ -1785,10 +1797,10 @@ function renderRank() {
     pic: '<span class="avatar pod-av" aria-hidden="true"></span>', name: `@${esc(c.nick)} ${tag(c)}`, score: scoreTip(c.pts, c.likes, c.used, '', c.posts),
     row: `<span class="avatar" aria-hidden="true"></span><div class="body"><b>@${esc(c.nick)} ${tag(c)}</b><span class="mu">${sub}</span></div>` });
   $('#rank-chefs').innerHTML = rankList(cur.chefs.map(c => chefItem(c, `자랑 ${c.posts}건 · 투표 ${c.likes}표`)), emptyR);
-  $('#rank-thief').innerHTML = rankList(cur.thieves.map(c => ({ ...chefItem(c, `재료 활용 ${c.used}회`), score: `<span class="pod-n"><b>${c.used}</b>회</span>` })),
+  $('#rank-thief').innerHTML = rankList(cur.thieves.map(c => ({ ...chefItem(c, `재료 활용 ${c.used}회`), score: `<span class="pod-n">${c.used}회</span>` })),
     emptyState({ title: '아직 활용한 재료 기록이 없어요', hint: '조리 완료 기록을 연결해 자랑하면 집계돼요.', actions: [] }));
 }
-document.addEventListener('change', e => { if (e.target.id === 'rank-month') { rankMonth = e.target.value; renderRank(); } });
+document.addEventListener('change', e => { if (e.target.id === 'rank-week') { rankWeek = e.target.value; renderRank(); } });
 // 랭킹 상단 작은 필터 칩
 document.addEventListener('click', e => {
   const c = e.target.closest('[data-rtab]'); if (!c) return;

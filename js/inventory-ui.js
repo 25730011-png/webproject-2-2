@@ -1,4 +1,4 @@
-/* Quantity confirmation, cooking transactions and one-ingredient shopping. */
+/* Quantity confirmation and cooking transactions. */
 (function(root){
   'use strict';
   const E=root.InventoryEngine;
@@ -11,7 +11,6 @@
   function openFridge(){go('my'); document.querySelector('#my [data-tab="fr"]')?.click(); const fm=document.querySelector('#fr-form'); if(fm) fm.hidden=false;}
   function refresh(){
     if ($('#cook').classList.contains('on') && !cooking) { $('#cook-submit').disabled=true; message('#cook-status','레시피 상세에서 조리 완료를 시작해 주세요.'); }
-    if ($('#shopping').classList.contains('on')) renderShopping();
   }
   function detail(recipe,resetEditor=true){
     const base=E.requirements(recipe,overrides(),ingredientsDict,sourceFiles.get('recipe_quantities_calculated.json')||[]);
@@ -37,21 +36,13 @@
     try{localStorage.setItem('ft_recipe_quantities',JSON.stringify(next));window.pushPrivate?.(['recipe_quantities']);detail(recipes.find(r=>r.id===recipeId));message('#quantity-message','원본 수량 기준을 저장했어요. 1인분으로 환산해 비교해요.');}
     catch{message('#quantity-message','저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요.');}
   }
-  function renderShopping(){
-    const people=1;
-    const rows=E.buyOne(recipes,fridge(),options(people));
-    const ready=recipes.filter(r=>E.evaluate(r,fridge(),options(people)).status==='ready').length;
-    message('#shopping-status',fridge().length?`현재 수량으로 조리 가능한 레시피 ${ready}건 · 추가할 재료 ${rows.length}종`:'냉장고에 보유 재료를 먼저 등록해 주세요.');
-    $('#shopping-results').innerHTML=rows.length?rows.slice(0,10).map(row=>`<article class="box"><h3>${esc(row.name)}만 더 준비하면</h3>
-      <p>보유 재료 ${row.existingNames.length}종을 활용하는 레시피 ${row.recipes.length}건과 연결돼요.</p>
-      <details><summary>연결 레시피·필요량 보기</summary>${row.recipes.map(r=>`<div class="shopping-recipe"><button class="more-link" data-go="detail" data-id="${r.recipeId}">${esc(r.recipeName)}</button><p class="mu">${r.quantityVerified?`추가량 ${r.needed.map(q=>esc(amount(q))).join(' · ')} · 다른 재료 수량 확인됨`:'재료명 기준 추천 · 기준 인분·수량·단위 확인 필요'}</p></div>`).join('')}</details></article>`).join(''):emptyState({title:'한 가지 재료로 연결할 추천이 없어요',hint:'양념과 물도 실제 보유한 재료만 계산해요. 냉장고의 재료와 양을 확인해 주세요.',actions:[]});
-    const result=provenance({createdAt:new Date().toISOString(),people,actorId:owner(),stockSnapshot:fridge(),readyBefore:ready,recommendations:rows},'calc','C','calc',{people:'calc',stockSnapshot:'user'});
-    store.set('shopping_recommendations',[result]);
-  }
   // 이 레시피에 쓰이는 냉장고 재료 (기한 지난 것 제외)
   function matchedStock(recipe){
     const assessment=E.evaluate(recipe,fridge(),options(1));
-    return {assessment,matched:fridge().map((s,i)=>({s,i,q:E.stockAmount(s)})).filter(({s})=>!s.demo&&(!s.exp||s.exp>=E.day(new Date()))&&assessment.rows.some(r=>r.name===E.canonical(s.name,ingredientsDict)))};
+    // v0.9.45: 홈·상세와 같은 기준(usesIng: 레시피 재료 글에 그 재료가 들어 있는지)도 함께 봄.
+    // 수량 표가 정리되지 않은 레시피는 rows 이름이 '재료 두부(50g)'처럼 남아 이름이 안 맞아, 홈에서는 '내 재료 4종'인데 여기서는 '재료가 없어요'로 나오던 문제 수정
+    const same=s=>assessment.rows.some(r=>r.name===E.canonical(s.name,ingredientsDict))||(typeof usesIng==='function'&&usesIng(recipe,s.name));
+    return {assessment,matched:fridge().map((s,i)=>({s,i,q:E.stockAmount(s)})).filter(({s})=>!s.demo&&(!s.exp||s.exp>=E.day(new Date()))&&same(s))};
   }
   // 기본 사용량: 레시피 1인분 필요량 → 없으면 개·모·대·장 1개 / g·mL 100 (보유량을 넘지 않게)
   const COUNT_UNITS=['개','모','대','장','쪽','줄기','봉','캔','컵','공기'];
@@ -176,8 +167,7 @@
     if(e.target.closest('#cc-write')){hideChoice();writeRecipeId=pendingRecipe;go('write');}
   });
   $('#cook-form').addEventListener('submit',e=>{e.preventDefault();saveCooking();});
-  $('#shopping-form').addEventListener('submit',e=>{e.preventDefault();renderShopping();});
   document.addEventListener('meal-data-ready',refresh);
-  root.inventoryUI={refresh,detail,openCook,cookStep,renderShopping,renderPostCooking,postUsage,overrides,options};
+  root.inventoryUI={refresh,detail,openCook,cookStep,renderPostCooking,postUsage,overrides,options};
   refresh();
 })(globalThis);

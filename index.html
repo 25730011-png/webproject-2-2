@@ -96,8 +96,6 @@
     <!-- 섹션 3: 요리 기록 -->
     <div class="sec-head"><h3>인기 요리 자랑</h3><button class="more-link arrow-only" data-go="feed" aria-label="더보기"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-chevron-right"></use></svg></button></div>
     <div class="hscroll" id="home-pop" aria-label="인기 요리 자랑 (옆으로 넘겨 보기)"><div class="hscroll-track" id="pop-track"></div></div>
-    <div class="sec-head"><h3>이번 주 많이 만든 레시피</h3><button class="more-link arrow-only" data-go="rank" aria-label="더보기"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-chevron-right"></use></svg></button></div>
-    <div id="home-week"></div>
 
   </section>
 
@@ -168,7 +166,6 @@
     <!-- 3. 기록: 조리 완료(재고 반영) → 자랑하기 -->
     <div class="d-actions">
       <button class="btn dk" id="detail-cook" type="button" data-cook-recipe>요리 자랑</button>
-      <button class="btn dk" id="d-share" type="button" hidden>요리 자랑하기</button><!-- 자랑하기는 조리 완료 → 사용량 확인 뒤에 나옴 -->
     </div>
     </div><!-- /.d-sheet -->
   </section>
@@ -224,12 +221,12 @@
   <!-- 12 랭킹 (경진대회): 이번 주(월~일) 게시물로 레시피·요리사 점수를 매김. 점수는 화면에서 계산, 저장하지 않음 -->
   <section class="screen" id="rank">
     <header class="page-heading rank-top">
-      <div class="rank-head"><h2 id="rank-period">월간 랭킹</h2>
-        <label class="rank-month"><span class="sr-only">랭킹 달 고르기</span><select class="in" id="rank-month" aria-label="랭킹 달 고르기"></select></label></div>
+      <div class="rank-head"><h2 id="rank-period">주간 랭킹</h2>
+        <label class="rank-month"><span class="sr-only">랭킹 주 고르기</span><select class="in" id="rank-week" aria-label="랭킹 주 고르기"></select></label></div>
       <p class="mu" id="rank-left"></p>
       <details class="rank-guide"><summary>점수 기준 보기</summary>
         <ul class="score-table" id="score-table"><!-- app.js renderScoreGuide(): 점수 상수(PT_*)에서 그림 --></ul>
-        <p class="mu">매달 1일 0시에 새로 시작해요. 점수를 누르면 계산식이 보여요. 냉장고 보관 기한은 사용자가 바꿀 수 있어서 임박 재료는 점수에 넣지 않아요.</p>
+        <p class="mu">매주 월요일 0시에 새로 시작해요. 점수를 누르면 계산식이 보여요. 냉장고 보관 기한은 사용자가 바꿀 수 있어서 임박 재료는 점수에 넣지 않아요.</p>
       </details>
     </header>
     <div class="filter-chips" role="tablist"><button class="chip on" type="button" data-rtab="rr">레시피</button><button class="chip" type="button" data-rtab="rc">요리사</button><button class="chip" type="button" data-rtab="rt">털이왕</button></div>
@@ -285,7 +282,7 @@
       <button class="btn dk sm" type="button" data-go="login" id="my-login">로그인</button>
       <button class="icon-btn my-out" type="button" id="my-logout" aria-label="로그아웃" title="로그아웃" hidden><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-logout"></use></svg></button>
     </div>
-    <!-- 현황판: 냉장고 재료 · 비움률 · 내 레시피 · 내 자랑 · 이 달 내 순위 (누르면 해당 탭) -->
+    <!-- 현황판: 냉장고 재료 · 비움률 · 내 레시피 · 내 자랑 · 이번 주 내 순위 (누르면 해당 탭) -->
     <div class="rank-dash my-board" id="my-board" aria-label="내 현황"></div>
     <div class="tabs icon-tabs"><button class="on" data-tab="fr"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-fridge"></use></svg><span>냉장고</span></button><button data-tab="mine"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-book"></use></svg><span>내 레시피</span></button><button data-tab="posts"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-feed"></use></svg><span>내 자랑</span></button><button data-tab="fav"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-star"></use></svg><span>즐겨찾기 <b class="tab-n" id="fav-n">0</b></span></button></div>
     <div class="pane" data-pane="fav"><div id="fav-list"></div></div>
@@ -311,6 +308,8 @@
 
   <!-- 9 로그인 / 회원가입 (아이디 + 닉네임 + 비밀번호, 이메일 없음). FIREBASE_CONFIG가 있으면 Firebase, 없으면 LocalStorage(ft_accounts) -->
   <section class="screen" id="login">
+    <!-- v0.9.45: 로그인하지 않고 돌아갈 수 있게 뒤로 가기 (이 화면에는 하단 탭이 없음) -->
+    <div class="back-bar"><button class="back-btn icon-only" type="button" data-back aria-label="돌아가기"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#ui-chevron-left"></use></svg></button></div>
     <div class="box">
       <h2 id="auth-title">로그인</h2>
       <p class="mu" id="auth-sub">로그인하고 요리를 자랑해 보세요.</p>
@@ -355,12 +354,6 @@
     <button class="btn" id="plan-export" type="button" hidden>계획 JSON 내려받기</button>
   </section>
   <!-- 11 데이터 명세 (마이페이지 · 서브 페이지): 출처·플래그·필드·API 규격·예외 표시 규칙. 건수는 실제 데이터에서 계산 -->
-  <section class="screen" id="shopping">
-    <h2>이것 하나만 사면</h2><p>혼자 먹는 한 끼에 필요한 재료만 더해요.</p>
-    <form id="shopping-form" class="box"><button class="btn dk" type="submit">추가할 재료 찾기</button></form>
-    <p id="shopping-status" role="status" aria-live="polite"></p><div id="shopping-results"></div>
-    <button class="btn" type="button" data-open-fridge>냉장고 확인</button>
-  </section>
   <!-- 요리하기: ① 사용량 확인(기본값 1인분, 수정 가능) → ② 조리하러 가기(조리 순서) → ③ 조리 완료(냉장고에서 빼기) → 요리 자랑하기 -->
   <section class="screen" id="cook">
     <h2 id="cook-title">요리하기</h2>

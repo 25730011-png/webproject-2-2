@@ -266,7 +266,7 @@ async def main():
 
         # T37 랭킹: 월 선택 · 임박 점수 없음 · 현황판 · 시상대 · 총점 툴팁
         await E("go('rank')"); await wait(400)
-        months = await E("[...$('#rank-month').options].map(o=>o.textContent)")
+        months = await E("[...$('#rank-week').options].map(o=>o.textContent)")
         guide = await E("$('#score-table').innerText")
         tiles = await E("document.querySelectorAll('#rank .rd-tile').length")
         pod = await E("document.querySelectorAll('#rank-recipes .podium .pod').length")

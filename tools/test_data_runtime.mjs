@@ -154,7 +154,6 @@ const beforeInvalidRecipe=vm.runInContext('recipes.length',ctx);
 for(const fn of nodes.get('#new-form').listeners.submit||[])fn({preventDefault(){}});
 assert.equal(vm.runInContext('recipes.length',ctx),beforeInvalidRecipe);
 assert.match(nodes.get('#n-msg').textContent,/1~600/);
-vm.runInContext('inventoryUI.renderShopping()',ctx);
-assert.equal(vm.runInContext("store.get('shopping_recommendations',[])[0].people",ctx),1);
+// v0.9.46: 「이것 하나만 사면」 화면 삭제 — 계산 엔진(buyOne)은 test_inventory.mjs가 계속 확인
 assert.equal(errors.length, 0);
 console.log('PASS: source loading, JS rendering, API success/failure/ID mismatch, user flags and export. Simulated API only.');
