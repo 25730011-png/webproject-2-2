@@ -67,7 +67,7 @@
         ${m.missingNames?.length ? `<p>더 필요한 재료: ${m.missingNames.map(esc).join(' · ')}</p>` : ''}
         <p>전체 재료: ${esc(m.ingredientsText)}</p>
         <p class="mu">${done ? '실제 사용량이 냉장고에 반영됐어요.' : m.quantityStatus === 'verified' ? '1인분 수량 기준으로 계산했어요.' : '기준 인분·수량을 확인해야 하는 레시피예요.'} ${typeof typeTag === 'function' ? typeTag('calc') : ''}</p></details>
-      <div class="plan-acts">${can ? `<button class="btn${i === open ? ' dk' : ' later'}" type="button" data-plan-cook="${i}">조리하기</button>` : ''}<button class="btn sm" data-go="detail" data-id="${Number(m.recipeId)}">레시피</button>${can ? `<button class="btn sm" type="button" data-plan-replace="${i}" aria-label="이 요리 제외하고 다시 추천">다른 요리</button>` : ''}</div></article>`; }).join('');
+      <div class="plan-acts">${can ? `<button class="btn${i === open ? ' dk' : ' later'}" type="button" data-plan-cook="${i}">조리하기</button>` : ''}<button class="btn sm pa-ico" type="button" data-go="detail" data-id="${Number(m.recipeId)}" aria-label="레시피 보기" title="레시피 보기">${uiIcon('book')}</button>${can ? `<button class="btn sm pa-ico" type="button" data-plan-replace="${i}" aria-label="다른 요리로 바꾸기" title="다른 요리로 바꾸기">${uiIcon('refresh')}</button>` : ''}</div></article>`; }).join('');
     $('#plan-rebuild').hidden = !plan || plan.people !== 1;
   }
   function refresh() {

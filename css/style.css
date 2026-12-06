@@ -1068,3 +1068,14 @@ html.snap{scroll-snap-type:none}
 .plan-foot .btn{flex-basis:100%;margin:0}
 .plan-foot .link-btn{padding:6px 2px;font-size:var(--fs-xs)}
 .plan-acts .btn.later{flex:1;color:var(--mu)}
+/* v0.9.50: 식사 계획 버튼 — 「조리하기」만 글자, 레시피 보기·다른 요리는 아이콘. 높이를 낮춰 카드에 맞춤 */
+.plan-acts{gap:6px;margin-top:10px;align-items:center}
+.plan-acts .btn{min-height:0;padding:9px 12px;font-size:var(--fs-sm)}
+.plan-acts .btn.pa-ico{flex:none;width:40px;height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.plan-acts .btn.pa-ico .ui-icon{width:19px;height:19px;margin:0}
+#plan .meal.done .plan-acts{justify-content:flex-end}
+#plan .plan-row .btn{padding:9px 10px;font-size:var(--fs-sm)}
+.plan-step button{height:38px}.plan-step .in{height:38px}
+.plan-foot .btn.plan-rebuild{flex-basis:auto;width:auto;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;font-size:var(--fs-xs)}
+.plan-foot .btn.plan-rebuild .ui-icon{width:16px;height:16px;margin:0}
+.plan-foot{justify-content:space-between}

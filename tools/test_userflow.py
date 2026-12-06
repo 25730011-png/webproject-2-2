@@ -199,7 +199,7 @@ async def main():
         await pg.click('#plan-generate'); await wait(1200)
         meals = await E("document.querySelectorAll('#plan-results [data-plan-cook]').length")
         btns = await E("[...document.querySelectorAll('#plan-results article')][0] ? [...document.querySelectorAll('#plan-results article')][0].querySelectorAll('.plan-acts .btn').length : 0")
-        check('F27', '홈 → 식사 계획 → 계획 만들기: 끼니 카드 + 버튼 3개(조리하기·레시피·다른 요리)', await scr() == 'plan' and meals >= 1 and btns == 3, f'meals={meals} btns={btns} status={await pg.inner_text("#plan-status")}')
+        check('F27', '홈 → 식사 계획 → 계획 만들기: 끼니 카드 + 버튼 3개(조리하기 + 레시피 보기·다른 요리 아이콘)', await scr() == 'plan' and meals >= 1 and btns == 3, f'meals={meals} btns={btns} status={await pg.inner_text("#plan-status")}')
         if meals >= 2:
             await pg.click('#plan-results [data-plan-cook] >> nth=1'); await wait(400)
             check('F28', '식사 계획: 2번째 끼니를 먼저 누르면 막고 안내', await scr() == 'plan' and '먼저' in await pg.inner_text('#plan-status'), await pg.inner_text('#plan-status'))
