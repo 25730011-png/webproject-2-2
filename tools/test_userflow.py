@@ -90,13 +90,13 @@ async def main():
         rid = await open_recipe("(() => { const m = myIngredients(); return recipes.filter(x => !x.demo && x.flag === 'J').map(x => [matchCount(x, m), x]).sort((a, b) => b[0] - a[0])[0][1].id; })()")
         top_hidden = not await E("document.querySelector('#detail .d-actions').classList.contains('show')")
         shown = await show_bar()
-        check('F07', '레시피 상세: 「요리 자랑」 버튼은 처음엔 숨김 → 조리 순서까지 내리면 나타남', top_hidden and shown, f'top_hidden={top_hidden} shown={shown}')
+        check('F07', '레시피 상세: 「조리하기」 버튼은 처음엔 숨김 → 조리 순서까지 내리면 나타남', top_hidden and shown, f'top_hidden={top_hidden} shown={shown}')
 
         # 상세 → 요리하기 ① 사용량 확인
         await pg.click('#detail-cook'); await wait(600)
         rows = await E("[...document.querySelectorAll('#cook-rows .cook-row')].map(r => r.innerText.replace(/\\s+/g,' ').trim() + ' = ' + (r.querySelector('.cook-amount')?.value ?? '칸 없음'))")
         widths = await E("[...new Set([...document.querySelectorAll('#cook-rows .cook-amount')].map(i => Math.round(i.getBoundingClientRect().width) + '/' + Math.round(i.getBoundingClientRect().left)))]")
-        check('F08', '요리 자랑 → 요리하기 ①사용량 확인: 냉장고 재료별 기본 사용량, 숫자 칸 위치·너비 같음', await scr() == 'cook' and len(rows) > 0 and all('= ' in r and not r.endswith('= ') for r in rows) and len(widths) == 1, f'{rows} widths={widths}')
+        check('F08', '상세 「조리하기」 → ①사용량 확인: 냉장고 재료별 기본 사용량, 숫자 칸 위치·너비 같음', await scr() == 'cook' and len(rows) > 0 and all('= ' in r and not r.endswith('= ') for r in rows) and len(widths) == 1, f'{rows} widths={widths}')
 
         # ① → ② → 뒤로 → ② → ③
         before = await E("JSON.stringify(fridge().map(x => x.name + ' ' + x.qty))")
@@ -105,7 +105,7 @@ async def main():
         await pg.click('#cook-back'); await wait(300)
         s1 = not await E("document.querySelector('#cook-step1').hidden")
         await pg.click('#cook-go'); await wait(300)
-        check('F09', '①조리하러 가기 → ②조리하기(쓸 양 + 조리 순서) → 「뒤로 가기」 → ①로 돌아옴', s2 and s1, f's2={s2} s1={s1}')
+        check('F09', '①「조리하기」 → ②조리하기(쓸 양 + 조리 순서) → 뒤로 가기(<) → ①로 돌아옴', s2 and s1, f's2={s2} s1={s1}')
         await pg.click('#cook-submit'); await wait(900)
         after = await E("JSON.stringify(fridge().map(x => x.name + ' ' + x.qty))")
         done = not await E("document.querySelector('#cook-done').hidden")
@@ -150,7 +150,7 @@ async def main():
         await pg.click('#cook-go'); await wait(300); await pg.click('#cook-submit'); await wait(900)
         label = await pg.inner_text('#cook-post')
         icons = await E("[...document.querySelectorAll('#cook-done .next-ico')].map(b => b.getAttribute('aria-label'))")
-        check('F17', '회원 요리하기 ①→②→③: 완료 화면에 뒤로 가기 · 요리 자랑하기 · 냉장고 · 식사 계획 · 홈', not await E("document.querySelector('#cook-done').hidden") and label == '요리 자랑하기' and icons == ['뒤로 가기', '냉장고', '식사 계획', '홈'], f'label={label} icons={icons}')
+        check('F17', '회원 조리하기 ①→②→③: 완료 화면에 요리 자랑하기 + 냉장고·식사 계획·홈 아이콘, 뒤로 가기는 왼쪽 위 <', not await E("document.querySelector('#cook-done').hidden") and label == '요리 자랑하기' and icons == ['냉장고', '식사 계획', '홈'] and await E("!!document.querySelector('#cook #cook-back')"), f'label={label} icons={icons}')
         await pg.click('#cook-post'); await wait(600)
         picked = await E("document.querySelector('#w-cooking-record')?.value || ''"); used_prev = await pg.inner_text('#w-used-list')
         check('F18', '요리 자랑하기 → 작성 화면: 레시피 선택됨 + 방금 조리 기록의 활용 재료 자동 연결', await scr() == 'write' and await E("Number(document.querySelector('#w-recipe').value)") == rid and bool(picked) and len(used_prev.strip()) > 0, f'picked={picked} used={used_prev!r}')
@@ -159,6 +159,8 @@ async def main():
         await pg.fill('#w-text', '플로우 점검 자랑'); await pg.click('#w-go'); await wait(1300)
         ptitle = await pg.inner_text('#p-title'); pused = await pg.inner_text('#p-used')
         check('F19', '사진을 넣기 전에는 올리기 버튼이 꺼져 있음 → 사진·후기 넣고 올리기 → 게시물 화면(활용한 재료 표시)', '사진' in need_photo and await scr() == 'post' and rname in ptitle and len(pused.strip()) > 0, f'need={need_photo} screen={await scr()} title={ptitle} used={pused!r}')
+        await pg.click('#post [data-back]'); await wait(400)
+        check('F19b', '올린 뒤 게시물에서 뒤로(<) → 작성 양식이 아니라 요리 피드', await scr() == 'feed', await scr())
         db = json.loads(await E("localStorage.MOCKDB"))
         check('F20', '게시물이 DB(모의 Firestore) posts에 저장', any(v.get('authorId') == u['id'] for v in db.get('posts', {}).values()), list(db.get('posts', {}).keys()))
 
@@ -198,19 +200,20 @@ async def main():
         await pg.click('.plan-banner'); await wait(500)
         await pg.click('#plan-generate'); await wait(1200)
         meals = await E("document.querySelectorAll('#plan-results [data-plan-cook]').length")
-        btns = await E("[...document.querySelectorAll('#plan-results article')][0] ? [...document.querySelectorAll('#plan-results article')][0].querySelectorAll('.plan-acts .btn').length : 0")
-        check('F27', '홈 → 식사 계획 → 계획 만들기: 끼니 카드 + 버튼 3개(조리하기 + 레시피 보기·다른 요리 아이콘)', await scr() == 'plan' and meals >= 1 and btns == 3, f'meals={meals} btns={btns} status={await pg.inner_text("#plan-status")}')
-        if meals >= 2:
-            await pg.click('#plan-results [data-plan-cook] >> nth=1'); await wait(400)
-            check('F28', '식사 계획: 2번째 끼니를 먼저 누르면 막고 안내', await scr() == 'plan' and '먼저' in await pg.inner_text('#plan-status'), await pg.inner_text('#plan-status'))
+        btns = await E("[...document.querySelectorAll('#plan-results article')][0] ? [...document.querySelectorAll('#plan-results article')][0].querySelectorAll('button').length : 0")
+        check('F27', '홈 → 식사 계획 → 계획 만들기: 끼니 카드(누르면 레시피) + 「조리하기」 + 다른 요리 아이콘', await scr() == 'plan' and meals >= 1 and btns == 2, f'meals={meals} btns={btns} status={await pg.inner_text("#plan-status")}')
+        cards = await E("document.querySelectorAll('#plan-results > article').length")
+        second = await E("(() => { const a = document.querySelectorAll('#plan-results > article')[1]; return a ? [!!a.querySelector('[data-plan-cook]'), a.querySelectorAll('.btn.ib').length] : null; })()")
+        check('F28', '식사 계획: 「조리하기」는 지금 만들 1번째 끼니에만 — 뒤 끼니는 다른 요리 아이콘만', cards >= 2 and second == [False, 1], f'cards={cards} second={second}')
         if meals >= 1:
             await pg.click('#plan-results [data-plan-cook] >> nth=0'); await wait(600)
             on_cook = await scr() == 'cook'
             await pg.click('#cook-go'); await wait(300); await pg.click('#cook-submit'); await wait(900)
             ok_done = not await E("document.querySelector('#cook-done').hidden")
             await pg.click('#cook-done [data-go="plan"]'); await wait(600)
-            st = await E("document.querySelector('#plan-results article')?.innerText || ''")
-            check('F29', '식사 계획 「조리하기」 → 요리하기 ①②③ → 식사 계획 아이콘 → 그 끼니가 조리 완료로 표시', on_cook and ok_done and await scr() == 'plan' and '조리 완료' in st, f'cook={on_cook} done={ok_done} screen={await scr()} card={st[:80]!r} status={await pg.inner_text("#cook-status")}')
+            st = await E("document.querySelector('#plan-results .plan-done')?.textContent || ''")
+            first = await E("document.querySelector('#plan-results > article .meal-top p')?.innerText || ''")
+            check('F29', '식사 계획 「조리하기」 → 요리하기 ①②③ → 식사 계획 아이콘 → 조리한 끼니는 아래 「조리 완료」로, 남은 끼니가 다시 1번째부터', on_cook and ok_done and await scr() == 'plan' and '조리 완료 1끼' in st and first.startswith('1번째'), f'cook={on_cook} done={ok_done} screen={await scr()} card={st[:80]!r} status={await pg.inner_text("#cook-status")}')
 
         # 완료 화면 아이콘들
         rid2 = await open_recipe("(() => { const m = myIngredients(); return recipes.filter(x => !x.demo && x.flag === 'J').map(x => [matchCount(x, m), x]).sort((a, b) => b[0] - a[0])[0][1].id; })()")
@@ -227,8 +230,8 @@ async def main():
         await show_bar(); await pg.click('#detail-cook'); await wait(500)
         if await scr() == 'cook':
             await pg.click('#cook-go'); await wait(300); await pg.click('#cook-submit'); await wait(900)
-            await pg.click('#cook-done [data-back]'); await wait(500)
-            check('F31', '완료 화면 「뒤로 가기」 → 직전 화면(레시피 상세)', await scr() == 'detail', await scr())
+            await pg.click('#cook-back'); await wait(500)
+            check('F31', '완료 화면에서 뒤로(<) → 들어온 화면(레시피 상세)', await scr() == 'detail', await scr())
         else:
             check('F31', '완료 화면 「뒤로 가기」 → 직전 화면(레시피 상세)', False, f'요리하기 화면으로 못 감(냉장고 재료 소진?): {await scr()}')
 
@@ -244,11 +247,13 @@ async def main():
         await pg.click('#new-form button[type="submit"]'); await wait(1200)
         nmsg = await pg.inner_text('#n-msg') if await E("!document.querySelector('#n-msg').hidden") else ''
         after_new = await scr()
+        await pg.click('#detail [data-back]'); await wait(400); back_new = await scr()
+        check('F32b', '등록한 뒤 상세에서 뒤로(<) → 등록 양식이 아니라 마이페이지', back_new == 'my', back_new)
         await E("go('my')"); await wait(300); await pg.click('#my [data-tab="mine"]'); await wait(300)
         card = await E("document.querySelector('#mine-list .my-card')?.innerText.replace(/\\s+/g,' ') || ''")
         check('F32', '내 레시피 「등록」 → 레시피 등록 → 등록한 레시피 상세로 이동 → 내 레시피에 날짜와 함께 표시(카메라 아이콘 없음)', after_new == 'detail' and '플로우 점검 볶음밥' in card and '2026.' in card and not await E("document.querySelector('#mine-list use[href=\"#ui-camera\"]')"), f'after={after_new} msg={nmsg} card={card!r}')
         await pg.click('#mine-list .my-card'); await wait(400); await show_bar()
-        check('F33', '내 레시피 카드 → 상세: 「요리 자랑」 + 삭제 버튼', await scr() == 'detail' and await E("!!document.querySelector('#detail-cook')") and not await E("document.querySelector('#d-del').hidden"), await scr())
+        check('F33', '내 레시피 카드 → 상세: 「조리하기」 + 삭제 버튼', await scr() == 'detail' and await E("!!document.querySelector('#detail-cook')") and not await E("document.querySelector('#d-del').hidden"), await scr())
 
         # 즐겨찾기
         await E("go('list')"); await wait(300)
@@ -289,6 +294,10 @@ async def main():
         await pg.reload(); await wait(2000)
         check('F39', '관리자 admin/1234 → 예시 사용자 화면(홈) → 새로 열면 로그인 전 화면', ok_admin and await E("store.get('user',null)") is None, f'admin={ok_admin}')
 
+        missing = []
+        for s in ['detail', 'cook', 'plan', 'write', 'new', 'post', 'login', 'spec']:
+            if not await E(f"!!document.querySelector('#{s} .back-bar [data-back]')"): missing.append(s)
+        check('F41', '하위 화면 8개 모두 왼쪽 위에 뒤로(<) 하나: 상세·조리하기·식사 계획·작성·등록·게시물·로그인·데이터 명세', not missing and not await E("[...document.querySelectorAll('button')].some(b => b.textContent.trim() === '취소' && b.closest('#write, #new'))"), missing)
         check('F40', '점검 중 자바스크립트 오류 없음', not errs, errs[:3])
         json.dump(res, open(os.path.join(OUT, 'test_userflow_result.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
         print(f"\n{sum(r['ok'] for r in res)}/{len(res)} 통과")

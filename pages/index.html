@@ -166,13 +166,14 @@
 
     <!-- 3. 기록: 조리 완료(재고 반영) → 자랑하기 -->
     <div class="d-actions">
-      <button class="btn dk" id="detail-cook" type="button" data-cook-recipe>요리 자랑</button>
+      <button class="btn dk" id="detail-cook" type="button" data-cook-recipe>조리하기</button>
     </div>
     </div><!-- /.d-sheet -->
   </section>
 
   
   <section class="screen" id="new">
+    <div class="back-bar"><button class="back-btn icon-only" type="button" data-back aria-label="돌아가기"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-chevron-left"></use></svg></button></div>
     <h2>레시피 등록</h2>
     <p class="mu">내가 아는 레시피를 추가해요. 등록한 레시피는 <span class="flag flag-U">U</span> 표식으로 목록·검색에 함께 나와요.</p>
     <form id="new-form" class="box" novalidate>
@@ -200,7 +201,7 @@
       <button class="link-btn" type="button" id="n-photo-del" hidden>사진 지우기</button>
       <p class="mu" id="n-author" style="margin-top:10px">작성자: 익명</p>
       <p class="err-msg" id="n-msg" hidden></p>
-      <div class="row"><button class="btn" type="button" style="flex:1" data-go="my">취소</button><button class="btn dk" type="submit" style="flex:2">등록하기</button></div>
+      <button class="btn dk" type="submit">레시피 등록</button>
     </form>
     <p class="note">영양 정보는 입력받지 않으며, ‘정보 없음’으로 표시해요. 등록한 레시피는 이 브라우저에 저장돼요.</p>
   </section>
@@ -244,17 +245,18 @@
     <div class="post-author"><span class="avatar" aria-hidden="true"></span><div><b id="p-author"></b><p class="mu" id="p-sub"></p></div></div>
     <h2 class="post-title" id="p-title">요리 자랑</h2>
     <p class="post-text" id="p-text"></p>
-    <div class="post-react"><button class="chip vote-btn" id="p-vote" type="button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-trophy"></use></svg>랭킹 투표 0표</button><button class="chip" id="p-del" type="button" hidden>내 요리 게시물 삭제</button></div>
+    <div class="post-react"><button class="chip vote-btn" id="p-vote" type="button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-trophy"></use></svg>랭킹 투표 0표</button><button class="btn ib danger" id="p-del" type="button" aria-label="요리 자랑 삭제" title="요리 자랑 삭제"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-trash"></use></svg></button></div>
     <!-- 활용한 재료: 조리 완료 기록에서 가져온 재료·양 (게시물의 한 섹션) -->
     <div class="box" id="p-ing-box" hidden></div>
     <div class="box" id="p-used"></div>
     <p id="p-ing" hidden></p>
     <div class="box next-box" id="p-next" hidden></div>
-    <button class="btn dk" id="p-recipe" type="button">연결된 레시피 보기</button>
+    <button class="btn dk" id="p-recipe" type="button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-book"></use></svg>레시피 보기</button>
   </section>
 
   <!-- 7 요리 게시물 작성 (사용자 데이터 U: 레시피·사진 필수, 후기 100자) -->
   <section class="screen" id="write">
+    <div class="back-bar"><button class="back-btn icon-only" type="button" data-back aria-label="돌아가기"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-chevron-left"></use></svg></button></div>
     <h2>요리 자랑하기</h2>
     <form id="write-form" novalidate>
       <div class="box"><span class="mu">사용한 레시피 <span class="mu">(상세 화면에서 넘어오면 자동)</span></span>
@@ -271,7 +273,7 @@
       <div class="box"><span class="mu">요리 후기 (<span id="w-len">0</span>/100)</span><input class="in" id="w-text" aria-label="요리 후기" maxlength="100" placeholder="후기를 입력하세요"></div>
       <p class="mu" id="w-author" style="margin-top:10px">작성자: 익명</p>
       <p class="err-msg" id="w-msg" hidden></p>
-      <div class="row"><button class="btn" type="button" style="flex:1" data-go="detail">취소</button><button class="btn dk" type="submit" style="flex:2" id="w-go" disabled>요리 자랑하기</button></div>
+      <button class="btn dk" type="submit" id="w-go" disabled>요리 자랑하기</button>
     </form>
   </section>
 
@@ -335,6 +337,7 @@
   </section>
 
   <section class="screen" id="plan">
+    <div class="back-bar"><button class="back-btn icon-only" type="button" data-back aria-label="돌아가기"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-chevron-left"></use></svg></button></div>
     <!-- v0.9.49 식사 계획 간단히: 제목 → 몇 끼(−/+) → 계획 만들기 → 끼니 카드(요리 이름·쓰는 재료·버튼, 나머지는 「자세히」) -->
     <header class="page-heading"><h2>식사 계획</h2><p class="mu">남은 재료로 하루 한 끼씩 추천해요.</p></header>
     <form id="plan-form" class="box plan-form">
@@ -343,19 +346,21 @@
         <div class="plan-step" role="group" aria-labelledby="plan-count-lb"><button type="button" id="plan-minus" aria-label="한 끼 줄이기">−</button><input class="in" id="plan-count" type="number" inputmode="numeric" min="1" max="7" value="3" required aria-label="끼니 수 (1~7)"><button type="button" id="plan-plus" aria-label="한 끼 늘리기">+</button></div>
         <button class="btn dk" type="submit" id="plan-generate">계획 만들기</button>
       </div>
-      <details class="plan-opt"><summary>시작일 · 계산 기준</summary>
+      <details class="plan-opt"><summary>더 보기</summary>
         <label class="plan-date">시작일<input class="in" id="plan-start" type="date" required></label>
-        <p class="mu">1인분 기준으로 계산해요. 계획을 만들어도 냉장고 재료는 줄지 않고, 「조리하기」를 끝내야 줄어요. 기준 인분이나 단위가 없는 레시피는 확인이 필요해요.</p>
+        <p class="mu">1인분 기준으로 계산해요. 계획을 만들어도 냉장고 재료는 줄지 않고, 「조리하기」를 끝내야 줄어요.</p>
+        <p class="plan-links"><button class="link-btn" type="button" data-open-fridge>냉장고 재료 확인</button><button class="link-btn" id="plan-export" type="button" hidden>계획 파일 내려받기</button></p>
       </details>
     </form>
     <p id="plan-status" role="status" aria-live="polite"></p>
     <div id="plan-results"></div>
-    <div class="plan-foot"><button class="btn sm plan-rebuild" id="plan-rebuild" type="button" hidden><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-refresh"></use></svg>남은 끼니 다시 추천</button>
-      <button class="link-btn" type="button" data-open-fridge>냉장고 재료 확인</button><button class="link-btn" id="plan-export" type="button" hidden>계획 파일 내려받기</button></div>
+    <div class="plan-foot"><button class="btn sm plan-rebuild" id="plan-rebuild" type="button" hidden><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-refresh"></use></svg>남은 끼니 다시 추천</button></div>
   </section>
   <!-- 11 데이터 명세 (마이페이지 · 서브 페이지): 출처·플래그·필드·API 규격·예외 표시 규칙. 건수는 실제 데이터에서 계산 -->
   <!-- 요리하기: ① 사용량 확인(기본값 1인분, 수정 가능) → ② 조리하러 가기(조리 순서) → ③ 조리 완료(냉장고에서 빼기) → 요리 자랑하기 -->
   <section class="screen" id="cook">
+    <!-- 뒤로(<): ②조리하기에서는 ①로, ①·③에서는 들어온 화면으로 -->
+    <div class="back-bar"><button class="back-btn icon-only" type="button" data-back id="cook-back" aria-label="돌아가기"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-chevron-left"></use></svg></button></div>
     <h2 id="cook-title">요리하기</h2>
     <ol class="cook-steps" id="cook-steps"><li data-cs="1">사용량 확인</li><li data-cs="2">조리하기</li><li data-cs="3">조리 완료</li></ol>
     <form id="cook-form" class="box" novalidate>
@@ -363,21 +368,21 @@
         <p class="mu">1인분 기준 기본값이 들어가 있어요. 실제로 쓴 양으로 고쳐 주세요.</p>
         <div id="cook-rows"></div>
         <div id="cook-missing"></div>
-        <button class="btn dk" id="cook-go" type="button">조리하러 가기</button>
+        <button class="btn dk" id="cook-go" type="button">조리하기</button>
       </div>
       <div id="cook-step2" hidden>
         <b class="box-title">이만큼 쓸게요</b><ul class="cook-summary" id="cook-summary"></ul>
         <b class="box-title">조리 순서</b><ol class="steps" id="cook-recipe-steps"></ol>
-        <div class="row"><button class="btn cook-backbtn" id="cook-back" type="button" style="flex:1"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-chevron-left"></use></svg>뒤로 가기</button><button class="btn dk" id="cook-submit" type="submit" style="flex:2">조리 완료</button></div>
+        <button class="btn dk" id="cook-submit" type="submit">조리 완료</button>
       </div>
     </form>
     <div class="box cook-done" id="cook-done" hidden>
       <b class="box-title">조리 완료! 냉장고에서 뺐어요</b>
       <ul class="cook-diff" id="cook-diff"></ul>
-      <!-- 다음 행동: 뒤로 가기 · 요리 자랑하기(가장 중요) · 냉장고 · 식사 계획 · 홈 (아이콘) -->
-      <div class="next-row"><button class="btn icon-only next-ico" type="button" data-back aria-label="뒤로 가기" title="뒤로 가기"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-chevron-left"></use></svg></button>
+      <!-- 다음 행동: 요리 자랑하기(가장 중요) · 냉장고 · 식사 계획 · 홈 (아이콘). 뒤로 가기는 화면 왼쪽 위 < -->
+      <div class="next-row">
         <button class="btn dk next-main" id="cook-post" type="button">요리 자랑하기</button>
-        <div class="next-side"><button class="btn icon-only next-ico" type="button" data-open-fridge aria-label="냉장고" title="냉장고"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-fridge"></use></svg></button><button class="btn icon-only next-ico" type="button" data-go="plan" aria-label="식사 계획" title="식사 계획"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-document"></use></svg></button><button class="btn icon-only next-ico" type="button" data-go="home" aria-label="홈" title="홈"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-home"></use></svg></button></div></div>
+        <div class="next-side"><button class="btn ib next-ico" type="button" data-open-fridge aria-label="냉장고" title="냉장고"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-fridge"></use></svg></button><button class="btn ib next-ico" type="button" data-go="plan" aria-label="식사 계획" title="식사 계획"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-document"></use></svg></button><button class="btn ib next-ico" type="button" data-go="home" aria-label="홈" title="홈"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-home"></use></svg></button></div></div>
     </div>
     <p id="cook-status" role="status" aria-live="polite"></p>
   </section>
@@ -386,12 +391,13 @@
     <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cc-title">
       <b id="cc-title">냉장고에 이 레시피 재료가 없어요</b>
       <p class="mu">재료를 등록하면 사용량만큼 냉장고에서 빼고, 활용한 재료가 자랑에 붙어요.</p>
-      <button class="btn dk" type="button" id="cc-fridge">재료 등록하러 가기</button>
-      <button class="btn" type="button" id="cc-write">재료 없이 바로 자랑하기</button>
+      <button class="btn dk" type="button" id="cc-fridge"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-fridge"></use></svg>재료 등록</button>
+      <button class="btn" type="button" id="cc-write"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-feed"></use></svg>재료 없이 요리 자랑하기</button>
       <button class="btn link-btn" type="button" id="cc-close">닫기</button>
     </div>
   </div>
   <section class="screen" id="spec">
+    <div class="back-bar"><button class="back-btn icon-only" type="button" data-back aria-label="돌아가기"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-chevron-left"></use></svg></button></div>
     <h2>데이터 명세</h2><p class="release-label">v0.9.31 · 교수님 검토용</p>
     <p class="mu">출처·파일별 건수·실제 JSON을 확인해요. 인증정보는 내려받기에 포함되지 않아요.</p>
     <div id="spec-body"></div>
@@ -408,7 +414,6 @@
       <p class="mu" id="api-export-info"></p>
       <button class="btn" id="api-export" type="button">API 응답 JSON 내려받기</button></div>
     <button class="btn dk" id="data-export" type="button">현재 사용자·API·계산 데이터 JSON 내려받기</button>
-    <button class="btn" data-go="my"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-chevron-left"></use></svg>마이페이지로</button>
   </section>
 </div>
 

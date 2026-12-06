@@ -984,7 +984,7 @@ document.addEventListener('click', e => {
 let frClearArmed = null, frClearBtn = '';
 document.addEventListener('click', e => { // 마이페이지 냉장고 「재료 전체 삭제」 + 홈 히어로 「전체 삭제」 (같은 동작)
   const b = e.target.closest('#fr-clear, #mine-clear'); if (!b) return;
-  const idle = () => b.id === 'mine-clear' ? '전체 삭제' : `재료 전체 삭제 (${fridge().length})`;
+  const idle = () => '전체 삭제';
   if (!frClearArmed || frClearBtn !== b.id) { clearTimeout(frClearArmed); frClearBtn = b.id;
     frClearArmed = setTimeout(() => { frClearArmed = null; if (document.body.contains(b)) { b.classList.remove('armed'); b.querySelector('span').textContent = idle(); } }, 3000);
     b.classList.add('armed'); b.querySelector('span').textContent = `한 번 더 누르면 ${fridge().length}개 모두 삭제`; return; }
@@ -1073,7 +1073,7 @@ function renderFridge() {
   const tiles = f.map(it => { const st = isExpired(it) ? ' over' : isUrgent(it) ? ' urgent' : '';
     return `<button class="fr-tile${st}${it.name === frOpen ? ' on' : ''}" type="button" data-frt="${esc(it.name)}" aria-label="${esc(it.name)} ${dShort(it)}"><span class="fr-ico" aria-hidden="true">${ingIcon(it.name)}</span><span class="fr-nm">${esc(it.name)}</span>${st ? `<em class="fr-d">${dShort(it)}</em>` : ''}</button>`; }).join('')
     + `<button class="fr-tile add" type="button" data-fr-add aria-label="재료 등록"><span class="fr-ico" aria-hidden="true">${uiIcon('plus')}</span><span class="fr-nm">추가</span></button>`
-    + (f.length ? `<button class="fr-clear" type="button" id="fr-clear">${uiIcon('trash')}<span>재료 전체 삭제 (${f.length})</span></button>` : '');
+    + (f.length ? `<button class="fr-clear" type="button" id="fr-clear">${uiIcon('trash')}<span>전체 삭제</span></button>` : '');
   const it = f.find(x => x.name === frOpen);
   const edit = it ? `<div class="fr-row${isUrgent(it) ? ' urgent' : isExpired(it) ? ' over' : ''}" data-fr="${esc(it.name)}">
       <div class="fr-main"><b>${esc(it.name)}</b>${dTag(it)}${it.demo ? ' <span class="flag flag-D">D</span>' : ''}
@@ -1205,6 +1205,7 @@ $('#new-form').addEventListener('submit', async e => {
   recipes = [...recipes, p];
   sheetLog('recipe', { id: p.id, name: p.name, author: p.author, category: p.category });
   e.target.reset(); setNewPhoto(null);
+  navStack.length = 0; curScreen = 'my'; // 등록을 마친 뒤 뒤로(<)는 등록 양식이 아니라 마이페이지로
   openDetail(p.id); go('detail');
 });
 
@@ -1298,7 +1299,7 @@ $('#d-next').addEventListener('click', () => detailStep(1));
 attachSwipe($('#detail'), { left: () => detailStep(1), right: () => detailStep(-1) }); // 응답이 늦게 와도 다른 레시피 화면에 덮어쓰지 않도록
 
 function renderDetailTitle(p) {
-  // 원본 레시피·내 레시피 모두 같은 자리: 제목 오른쪽 아이콘(즐겨찾기 · 내 레시피면 삭제), 하단은 「요리 자랑」 하나
+  // 원본 레시피·내 레시피 모두 같은 자리: 제목 오른쪽 아이콘(즐겨찾기 · 내 레시피면 삭제), 하단은 「조리하기」 하나
   $('#d-title').innerHTML = `<span>${esc(p.name)}${lvlTag(p)} ${originChip(p)}</span><span class="d-icons"><button class="fav-star${isFav(p.id) ? ' on' : ''}" id="d-fav" type="button" aria-label="즐겨찾기">${uiIcon('star', isFav(p.id))}</button>${canDelRecipe(p) ? `<button class="fav-star d-del" id="d-del" type="button" aria-label="내 레시피 삭제" title="내 레시피 삭제">${uiIcon('trash')}</button>` : ''}</span>`;
   if ($('#d-fav')) syncDetailActions(p);
 }
@@ -1604,7 +1605,7 @@ function openPost(id) {
   $('#p-used').hidden = !rows.length;
   $('#p-used').innerHTML = `<b class="box-title">조리 기록</b><dl class="kv">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
   renderNext(p);
-  $('#p-vote').innerHTML = `${uiIcon('trophy', postVotedByMe(id))}랭킹 투표 ${postVotes(id)}표`;
+  $('#p-vote').innerHTML = `${uiIcon('trophy', postVotedByMe(id))}랭킹 투표 ${postVotes(id)}표`; $('#p-vote').setAttribute('aria-label', `랭킹 투표 ${postVotes(id)}표`);
   $('#p-vote').setAttribute('aria-pressed', String(postVotedByMe(id))); $('#p-vote').classList.toggle('on-vote', postVotedByMe(id));
   $('#p-del').hidden = !canDelPost(p);
   $('#p-recipe').hidden = !r;
@@ -1656,7 +1657,7 @@ function openWrite() {
 function syncWrite() {
   $('#w-len').textContent = $('#w-text').value.length;
   $('#w-go').disabled = !($('#w-recipe').value && writePhoto);
-  $('#w-go').textContent = $('#w-go').disabled ? `자랑하기 (${!$('#w-recipe').value ? '레시피' : '사진'} 필요)` : '자랑하기';
+  $('#w-go').textContent = $('#w-go').disabled ? `요리 자랑하기 (${!$('#w-recipe').value ? '레시피' : '사진'} 필요)` : '요리 자랑하기';
 }
 $('#w-text').addEventListener('input', syncWrite);
 $('#w-recipe').addEventListener('change', () => { renderWriteUsed(); syncWrite(); });
@@ -1707,6 +1708,7 @@ $('#write-form').addEventListener('submit', async e => {
   posts = [...posts, post];
   sheetLog('post', { id: post.id, recipeId: post.recipeId, recipeName: post.recipeName, author: post.author, text: post.text });
   writePhoto = null; writeRecipeId = null; e.target.reset(); $('#w-preview').innerHTML = '미리보기'; $('#w-preview').classList.remove('has-img'); $('#w-msg').hidden = true;
+  navStack.length = 0; curScreen = 'feed'; // 올린 뒤 뒤로(<)는 작성 양식·조리 화면이 아니라 요리 피드로
   openPost(post.id); go('post');
 });
 

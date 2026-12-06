@@ -139,7 +139,7 @@
     // 활용한 재료 가져오기: 이 레시피의 가장 최근 조리 완료 기록을 자동으로 고르고, 무엇을 얼마나 썼는지 바로 보여 줌
     const latest=[...rows].sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)))[0];
     $('#w-used').innerHTML=rows.length?`<label for="w-cooking-record" class="mu">조리 완료 기록에서 가져오기</label><select class="in" id="w-cooking-record"><option value="">가져오지 않음</option>${rows.map(r=>`<option value="${esc(r.id)}"${r===latest?' selected':''}>${esc(new Date(r.createdAt).toLocaleString('ko-KR'))} · 재료 ${r.uses.length}종</option>`).join('')}</select>`
-      :`<p class="mu">이 레시피로 조리 완료한 기록이 없어요. 레시피 상세에서 「요리 자랑」→ 사용량 확인 → 조리 완료를 하면 활용한 재료가 자동으로 붙어요.</p>`;
+      :`<p class="mu">이 레시피로 조리 완료한 기록이 없어요. 레시피 상세에서 「조리하기」 → 사용량 확인 → 조리 완료를 하면 활용한 재료가 자동으로 붙어요.</p>`;
     syncUsedPreview();
   }
   function syncUsedPreview(){
@@ -161,7 +161,7 @@
     if(e.target.closest('#quantity-save'))saveQuantities();
     if(e.target.closest('#cook-post')&&cooking?.complete){writeRecipeId=cooking.recipeId;go('write');const select=$('#w-cooking-record');if(select){select.value=cooking.token;select.dispatchEvent(new Event('change'));}}
     if(e.target.closest('#cook-go'))goCooking();
-    if(e.target.closest('#cook-back')){cookStep(1);message('#cook-status','');}
+
     if(e.target.closest('#cc-close')||e.target.id==='cook-choice')hideChoice();
     if(e.target.closest('#cc-fridge')){hideChoice();openFridge();}
     if(e.target.closest('#cc-write')){hideChoice();writeRecipeId=pendingRecipe;go('write');}
@@ -171,3 +171,9 @@
   root.inventoryUI={refresh,detail,openCook,cookStep,renderPostCooking,postUsage,overrides,options};
   refresh();
 })(globalThis);
+// v0.9.53: 조리하기 화면의 뒤로(<) — ②조리하기에서는 ①사용량 확인으로, 그 밖에는 들어온 화면으로 (app.js의 [data-back] 처리)
+document.addEventListener('click',e=>{
+  if(!e.target.closest||!e.target.closest('#cook-back'))return;
+  const s2=document.querySelector('#cook-step2');
+  if(s2&&!s2.hidden){e.stopPropagation();e.preventDefault();window.inventoryUI.cookStep(1);const st=document.querySelector('#cook-status');if(st)st.textContent='';}
+},true);

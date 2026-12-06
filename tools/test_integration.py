@@ -222,7 +222,7 @@ async def main():
         await pg.click('#cc-fridge'); await wait(400)
         check('T30', '재료 없을 때 요리 자랑 → 「재료 등록하러 가기」/「재료 없이 바로 자랑하기」', sheet and to_write == 'write' and await E("curScreen") == 'my', f'sheet={sheet} write={to_write}')
 
-        # T31 요리하기 3단계: 사용량 확인(기본값·수정) → 조리하러 가기 → 조리 완료(차감) → 다음 행동
+        # T31 요리하기 3단계: 사용량 확인(기본값·수정) → 조리하기 → 조리 완료(차감) → 다음 행동
         tofu = await E("recipes.find(r=>r.name==='두부 달걀전').id")
         await E(f"openDetail({tofu}); go('detail')"); await wait(400); await E("$('#detail-cook').click()"); await wait(500)
         defaults = await E("[...document.querySelectorAll('#cook-rows .cook-amount')].map(i=>i.value)")
@@ -234,10 +234,10 @@ async def main():
         await pg.click('#cook-submit'); await wait(800)
         tofu_qty = await E("fridge().find(x=>x.name==='두부')?.qty")
         done = await E("!$('#cook-done').hidden && document.querySelectorAll('#cook-diff li').length>0")
-        layout = await E("(() => { const m=$('#cook-post').getBoundingClientRect(), s=[...document.querySelectorAll('.next-side .btn')], r=s.map(b=>b.getBoundingClientRect()), back=document.querySelector('#cook-done [data-back]'); return s.length===3 && s.every(b=>b.querySelector('svg') && !b.textContent.trim() && b.getAttribute('aria-label')) && r.every(x=>x.left>m.right-1 && x.right<=innerWidth) && !!back && back.getBoundingClientRect().right<=m.left+1 && m.height<=60; })()")
-        check('T31', '요리하기: 기본값 표시·수정 → 조리하러 가기 → 조리 완료 시 냉장고 차감', all(v != '' for v in defaults) and step1 and step2 and tofu_qty == '250g' and done, f'defaults={defaults} step2={step2} tofu={tofu_qty} done={done}')
+        layout = await E("(() => { const m=$('#cook-post').getBoundingClientRect(), s=[...document.querySelectorAll('.next-side .btn')], r=s.map(b=>b.getBoundingClientRect()), back=document.querySelector('#cook #cook-back'); return s.length===3 && s.every(b=>b.querySelector('svg') && !b.textContent.trim() && b.getAttribute('aria-label')) && r.every(x=>x.left>m.right-1 && x.right<=innerWidth) && !!back && !document.querySelector('#cook-done [data-back]') && m.height<=60; })()")
+        check('T31', '요리하기: 기본값 표시·수정 → 조리하기 → 조리 완료 시 냉장고 차감', all(v != '' for v in defaults) and step1 and step2 and tofu_qty == '250g' and done, f'defaults={defaults} step2={step2} tofu={tofu_qty} done={done}')
         check('T40', '요리하기 「냉장고에 없는 재료」에 양념·설명 글이 섞이지 않음', not any(w in miss_txt for w in ['후춧가루', '식용유', '소스소개', '설탕', '0.5g']), miss_txt)
-        check('T32', '조리 완료 다음 행동: 뒤로 가기 + 요리 자랑하기 + 냉장고·식사 계획·홈 아이콘 한 줄', layout)
+        check('T32', '조리 완료 다음 행동: 요리 자랑하기 + 냉장고·식사 계획·홈 아이콘 한 줄 (뒤로 가기는 왼쪽 위 <)', layout)
 
         # T33 요리 자랑: 활용한 재료 자동으로 가져오기 → 게시물 활용 재료 섹션 → 내 자랑 날짜
         await pg.click('#cook-post'); await wait(500)
@@ -256,7 +256,7 @@ async def main():
         # T35 원본·내 레시피 버튼 같은 자리
         await E(f"openDetail({tofu}); go('detail')"); await wait(300)
         j_btns = await E("[document.querySelectorAll('.d-icons #d-fav').length, [...document.querySelectorAll('.d-actions .btn')].filter(b=>!b.hidden).map(b=>b.id)]")
-        check('T35', '원본 레시피: 제목 옆 즐겨찾기, 하단은 「요리 자랑」 하나 (내 레시피도 같은 자리에 삭제)', j_btns[0] == 1 and j_btns[1] == ['detail-cook'], j_btns)
+        check('T35', '원본 레시피: 제목 옆 즐겨찾기, 하단은 「조리하기」 하나 (내 레시피도 같은 자리에 삭제)', j_btns[0] == 1 and j_btns[1] == ['detail-cook'], j_btns)
 
         # T36 즐겨찾기 총 개수
         await E("go('list')"); await wait(200)

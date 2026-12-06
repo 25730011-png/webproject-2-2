@@ -54,21 +54,29 @@
     if (!plan) { $('#plan-results').innerHTML = ''; return; }
     // 끼니 카드: 날짜·요리 이름·쓰는 재료·버튼만 먼저 보이고, 나머지 계산 내용은 「자세히」 안에
     const dayKo = d => { const x = new Date(d + 'T12:00:00'); return isNaN(x) ? esc(d) : `${x.getMonth() + 1}/${x.getDate()}(${'일월화수목금토'.charAt(x.getDay())})`; };
+    // v0.9.51: 계획은 '앞으로 만들 끼니'가 먼저 — 남은 끼니를 1번째부터 다시 세어 위에 두고, 조리 완료한 끼니는 아래에 접어 둠.
+    // 글자 버튼은 지금 만들 끼니의 「조리하기」 하나뿐. 레시피 보기 = 책, 다른 요리로 바꾸기 = 새로 고침 아이콘 (다른 화면과 같은 아이콘)
     const open = plan.meals.findIndex(x => x.recipeId && x.status !== 'completed');
-    $('#plan-results').innerHTML = plan.meals.map((m, i) => { const done = m.status === 'completed', can = !done && plan.people === 1;
-      if (!m.recipeId) return `<article class="box meal"><p class="meal-when">${i + 1}번째 끼니 · ${dayKo(m.date)}</p><p class="mu">${esc(m.reason)}</p></article>`;
-      return `<article class="box meal${done ? ' done' : i === open ? ' now' : ''}"><p class="meal-when">${i + 1}번째 끼니 · ${dayKo(m.date)}${done ? ' <span class="meal-done">조리 완료</span>' : ''}</p>
-      <h3 class="meal-name">${esc(m.recipeName)} <span class="flag flag-${esc(m.recipeFlag)}">${esc(m.recipeFlag)}</span></h3>
-      <p class="meal-use">내 재료 ${m.matched.map(x => `<span class="chip">${esc(x)}</span>`).join('')}</p>
-      <details class="meal-more"><summary>자세히</summary>
+    const card = (m, i, no) => { const done = m.status === 'completed', can = !done && plan.people === 1, now = i === open;
+      if (!m.recipeId) return `<article class="card meal"><p class="meal-when">${no}번째 끼니 · ${dayKo(m.date)}</p><p class="mu">${esc(m.reason)}</p></article>`;
+      // v0.9.54: 카드를 한 줄로 — 사진 · (몇 번째·날짜 / 요리 이름 / 내 재료 n종) · 다른 요리 아이콘. 진한 「조리하기」는 지금 만들 끼니에만, 나머지 정보는 「재료·계산 보기」 안으로
+      const r = recipes.find(x => x.id === Number(m.recipeId));
+      return `<article class="card meal${done ? ' done' : now ? ' now' : ''}"><div class="meal-row"><div class="meal-top" data-go="detail" data-id="${Number(m.recipeId)}" role="button" tabindex="0" aria-label="${esc(m.recipeName)} 레시피 보기">${r && typeof imgBox === 'function' ? imgBox(r, '', '요리 사진', typeof thumbOf === 'function' ? thumbOf(r) : undefined) : ''}
+        <div><p class="meal-when">${done ? '' : `${no}번째 끼니 · `}${dayKo(m.date)}${done ? ' · 조리 완료' : ''}</p><b>${esc(m.recipeName)}</b><p class="meal-count">내 재료 ${m.matched.length}종</p></div></div>
+        ${can ? `<button class="btn ib meal-swap" type="button" data-plan-replace="${i}" aria-label="다른 요리로 바꾸기" title="다른 요리로 바꾸기">${uiIcon('refresh')}</button>` : ''}</div>
+      <details class="meal-more"><summary>재료·계산 보기</summary>
+        <p class="meal-use">${m.matched.map(x => `<span class="chip">${esc(x)}</span>`).join('')}</p>
         ${m.urgent.length ? `<p>기한이 가까운 재료: ${m.urgent.map(s => `${esc(s.name)} (${esc(s.exp)})`).join(' · ')}</p>` : ''}
         ${m.linked.length ? `<p>앞 끼니에서 이어 쓰는 재료: ${m.linked.map(esc).join(' · ')}</p>` : ''}
         ${m.predictedUse?.length ? `<p>쓸 양: ${m.predictedUse.map(q=>`${esc(q.name)} ${q.amount}${esc(q.unit)}`).join(' · ')}</p><p>예상 남은 양: ${m.remainingQuantity.length ? m.remainingQuantity.map(q=>`${esc(q.name)} ${esc(q.qty)}`).join(' · ') : '내 재료 모두 사용'}</p>` : ''}
         ${m.missingNames?.length ? `<p>더 필요한 재료: ${m.missingNames.map(esc).join(' · ')}</p>` : ''}
         <p>전체 재료: ${esc(m.ingredientsText)}</p>
         <p class="mu">${done ? '실제 사용량이 냉장고에 반영됐어요.' : m.quantityStatus === 'verified' ? '1인분 수량 기준으로 계산했어요.' : '기준 인분·수량을 확인해야 하는 레시피예요.'} ${typeof typeTag === 'function' ? typeTag('calc') : ''}</p></details>
-      <div class="plan-acts">${can ? `<button class="btn${i === open ? ' dk' : ' later'}" type="button" data-plan-cook="${i}">조리하기</button>` : ''}<button class="btn sm pa-ico" type="button" data-go="detail" data-id="${Number(m.recipeId)}" aria-label="레시피 보기" title="레시피 보기">${uiIcon('book')}</button>${can ? `<button class="btn sm pa-ico" type="button" data-plan-replace="${i}" aria-label="다른 요리로 바꾸기" title="다른 요리로 바꾸기">${uiIcon('refresh')}</button>` : ''}</div></article>`; }).join('');
-    $('#plan-rebuild').hidden = !plan || plan.people !== 1;
+      ${can && now ? `<button class="btn dk meal-cook" type="button" data-plan-cook="${i}">조리하기</button>` : ''}</article>`; };
+    const rows = plan.meals.map((m, i) => ({ m, i })), todo = rows.filter(x => x.m.status !== 'completed'), doneRows = rows.filter(x => x.m.status === 'completed');
+    $('#plan-results').innerHTML = todo.map((x, k) => card(x.m, x.i, k + 1)).join('')
+      + (doneRows.length ? `<details class="plan-done"><summary>조리 완료 ${doneRows.length}끼</summary>${doneRows.map(x => card(x.m, x.i, 0)).join('')}</details>` : '');
+    $('#plan-rebuild').hidden = !plan || plan.people !== 1 || !doneRows.length; // 조리한 끼니가 있을 때만: 남은 끼니를 지금 냉장고에 맞춰 다시 추천
   }
   function refresh() {
     const key = ownerKey();
@@ -81,7 +89,7 @@
     $('#plan-start').min = dateKey(new Date());
     if (!$('#plan-start').value) $('#plan-start').value = dateKey(new Date());
     $('#plan-generate').disabled = !recipes.length;
-    status(loadFailed ? '레시피를 불러오지 못했어요. 새로고침 후 다시 시도해 주세요.' : !recipes.length ? '레시피를 불러오는 중이에요. 잠시 후 다시 열어 주세요.' : plan && (JSON.stringify(plan.stockSnapshot) !== snapshot() || plan.start < dateKey(new Date())) ? (plan.meals.some(m => m.status === 'completed') ? '조리한 만큼 냉장고가 바뀌었어요. 필요하면 남은 끼니를 다시 추천받으세요.' : '냉장고나 날짜가 바뀌었어요. 계획을 다시 만들어 주세요.') : '실제 레시피와 직접 등록한 재료를 사용해요. 예시 레시피·예시 냉장고는 제외해요.');
+    status(loadFailed ? '레시피를 불러오지 못했어요. 새로고침 후 다시 시도해 주세요.' : !recipes.length ? '레시피를 불러오는 중이에요. 잠시 후 다시 열어 주세요.' : plan && (JSON.stringify(plan.stockSnapshot) !== snapshot() || plan.start < dateKey(new Date())) ? (plan.meals.some(m => m.status === 'completed') ? '' : '냉장고나 날짜가 바뀌었어요. 계획을 다시 만들어 주세요.') : '실제 레시피와 직접 등록한 재료를 사용해요. 예시 레시피·예시 냉장고는 제외해요.');
     if (plan && plan.people !== 1) status('이전 여러 인분 계획은 보관했어요. 혼자 먹는 한 끼 기준으로 새 계획을 만들어 주세요.');
     render();
   }
