@@ -67,7 +67,7 @@
     <section class="hero" id="hero">
       <div class="hero-top">
         <div class="hero-text">
-          <h2>보유 재료로 찾는<br>오늘의 레시피</h2>
+          <h2>내 재료로 찾는<br>오늘의 레시피</h2>
           <p class="mu">등록한 재료로 만들 수 있는 레시피를 찾아보세요.</p>
         </div>
         <svg class="hero-img" aria-hidden="true"><use href="#hero-art"></use></svg>
@@ -143,7 +143,7 @@
       <ul class="ing-list" id="d-ing-list"></ul>
       <p class="mu" id="d-ing" hidden></p>
       <p class="q-status" id="quantity-status" role="status"></p>
-      <details><summary>필요량·보유량 비교</summary><ul id="quantity-rows"></ul></details>
+      <details><summary>필요한 양·남은 양 비교</summary><ul id="quantity-rows"></ul></details>
       <details><summary>레시피 수량 기준 확인·수정</summary>
         <p class="mu">원문에 기준 인분이 없으면 직접 확인해 입력해 주세요.</p>
         <label>원본 레시피의 기준 인분<input class="in" id="quantity-servings" type="number" min="0.1" max="100" step="any" placeholder="확인한 기준 인분"></label>
@@ -241,7 +241,7 @@
     <div class="img sq-img" id="p-img">요리 사진 (1:1)</div>
     <!-- 위계: 작성자(14) → 요리 이름(20) → 후기(16) → 반응 → 털이 인증(카드 제목 16 / 항목 14) → 다음 행동 -->
     <div class="post-author"><span class="avatar" aria-hidden="true"></span><div><b id="p-author"></b><p class="mu" id="p-sub"></p></div></div>
-    <h2 class="post-title" id="p-title">요리 게시물</h2>
+    <h2 class="post-title" id="p-title">요리 자랑</h2>
     <p class="post-text" id="p-text"></p>
     <div class="post-react"><button class="chip vote-btn" id="p-vote" type="button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-trophy"></use></svg>랭킹 투표 0표</button><button class="chip" id="p-del" type="button" hidden>내 요리 게시물 삭제</button></div>
     <!-- 활용한 재료: 조리 완료 기록에서 가져온 재료·양 (게시물의 한 섹션) -->
@@ -270,7 +270,7 @@
       <div class="box"><span class="mu">요리 후기 (<span id="w-len">0</span>/100)</span><input class="in" id="w-text" aria-label="요리 후기" maxlength="100" placeholder="후기를 입력하세요"></div>
       <p class="mu" id="w-author" style="margin-top:10px">작성자: 익명</p>
       <p class="err-msg" id="w-msg" hidden></p>
-      <div class="row"><button class="btn" type="button" style="flex:1" data-go="detail">취소</button><button class="btn dk" type="submit" style="flex:2" id="w-go" disabled>자랑하기</button></div>
+      <div class="row"><button class="btn" type="button" style="flex:1" data-go="detail">취소</button><button class="btn dk" type="submit" style="flex:2" id="w-go" disabled>요리 자랑하기</button></div>
     </form>
   </section>
 
@@ -334,24 +334,23 @@
   </section>
 
   <section class="screen" id="plan">
-    <h2>남은 재료를 이어 쓰는 식사 계획</h2>
-    <p>하루 한 끼씩, 냉장고 재료를 함께 활용하는 요리를 제안해요.</p>
-    <div class="box">
-      <form id="plan-form">
-        <div class="plan-controls">
-          
-          <label>끼니 수<input class="in" id="plan-count" type="number" min="1" max="7" value="3" required></label>
-          <label>시작일<input class="in" id="plan-start" type="date" required></label>
-        </div>
-        <p class="mu">혼자 먹는 한 끼, 1인분 기준으로 필요한 양과 남는 양을 계산해요.</p><details><summary>수량 계산 기준 보기</summary><p>기준 인분이나 단위가 없는 레시피는 확인 필요로 표시해요. 계획 생성만으로 실제 냉장고를 차감하지 않아요.</p></details>
-        <button class="btn dk" type="submit" id="plan-generate">현재 냉장고로 계획 만들기</button>
-      </form>
-      <button class="btn" type="button" data-open-fridge>냉장고 재료 확인·수정</button>
-    </div>
+    <!-- v0.9.49 식사 계획 간단히: 제목 → 몇 끼(−/+) → 계획 만들기 → 끼니 카드(요리 이름·쓰는 재료·버튼, 나머지는 「자세히」) -->
+    <header class="page-heading"><h2>식사 계획</h2><p class="mu">남은 재료로 하루 한 끼씩 추천해요.</p></header>
+    <form id="plan-form" class="box plan-form">
+      <div class="plan-row">
+        <span class="plan-lb" id="plan-count-lb">몇 끼</span>
+        <div class="plan-step" role="group" aria-labelledby="plan-count-lb"><button type="button" id="plan-minus" aria-label="한 끼 줄이기">−</button><input class="in" id="plan-count" type="number" inputmode="numeric" min="1" max="7" value="3" required aria-label="끼니 수 (1~7)"><button type="button" id="plan-plus" aria-label="한 끼 늘리기">+</button></div>
+        <button class="btn dk" type="submit" id="plan-generate">계획 만들기</button>
+      </div>
+      <details class="plan-opt"><summary>시작일 · 계산 기준</summary>
+        <label class="plan-date">시작일<input class="in" id="plan-start" type="date" required></label>
+        <p class="mu">1인분 기준으로 계산해요. 계획을 만들어도 냉장고 재료는 줄지 않고, 「조리하기」를 끝내야 줄어요. 기준 인분이나 단위가 없는 레시피는 확인이 필요해요.</p>
+      </details>
+    </form>
     <p id="plan-status" role="status" aria-live="polite"></p>
     <div id="plan-results"></div>
-    <button class="btn" id="plan-rebuild" type="button" hidden>완료한 끼니를 남기고 다시 계획</button>
-    <button class="btn" id="plan-export" type="button" hidden>계획 JSON 내려받기</button>
+    <div class="plan-foot"><button class="btn" id="plan-rebuild" type="button" hidden>남은 끼니 다시 추천</button>
+      <button class="link-btn" type="button" data-open-fridge>냉장고 재료 확인</button><button class="link-btn" id="plan-export" type="button" hidden>계획 파일 내려받기</button></div>
   </section>
   <!-- 11 데이터 명세 (마이페이지 · 서브 페이지): 출처·플래그·필드·API 규격·예외 표시 규칙. 건수는 실제 데이터에서 계산 -->
   <!-- 요리하기: ① 사용량 확인(기본값 1인분, 수정 가능) → ② 조리하러 가기(조리 순서) → ③ 조리 완료(냉장고에서 빼기) → 요리 자랑하기 -->

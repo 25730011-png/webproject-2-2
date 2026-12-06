@@ -434,7 +434,7 @@ function applyDemo() {
   if (!demoData || !demoOn()) return;
   // 가상 사용자가 '직접 등록한 레시피'(U): 다른 사용자의 등록 레시피처럼 목록에 보이고, 그 사용자로 로그인하면 '내 레시피'
   const gone = new Set(store.get('deleted_recipe_ids', []));
-  const nickOf = id => (demoData.personas || []).find(x => x.id === id)?.nick || '가상 사용자';
+  const nickOf = id => (demoData.personas || []).find(x => x.id === id)?.nick || '예시 사용자';
   recipes = [...recipes, ...(demoData.recipes || []).filter(r => !gone.has(r.id) && !recipes.some(x => x.id === r.id)).map(r => ({ ...r, flag: 'U', demo: true, author: nickOf(r.authorId),
     weight: null, calories: null, carb: null, protein: null, fat: null, sodium: null, hashtag: '사용자등록', image: null, imageStep: null,
     steps: r.steps.map((t, i) => ({ text: `${i + 1}. ${t}`, image: null })), createdAt: new Date(Date.now() - 10 * 86400000).toISOString(),
@@ -647,7 +647,7 @@ const FLAG_LABEL = { J: '기존 JSON 원본', A: '외부 API (조회·응답 상
 const apiApplied = p => !!(apiCache.get(p.id)?.ok || store.get('api_responses', []).some(r => r.recipeId === p.id && r.status === 'success'));
 const flagChip = p => `<span class="flag flag-${p.flag || 'C'}" title="${FLAG_LABEL[p.flag] || '출처 미확인'}">${p.flag || '?'}</span>${apiApplied(p) ? `<span class="flag flag-A" title="${FLAG_LABEL.A}">A</span>` : ''}`;
 const originChip = p => isUser(p) ? `<span class="src-chip team">${esc(p.author || '사용자')}</span>${flagChip(p)}`
-  : p.flag === 'D' ? `<span class="src-chip team">AI 가상</span>${flagChip(p)}`
+  : p.flag === 'D' ? `<span class="src-chip team">예시</span>${flagChip(p)}`
   : isTeam(p) ? `<span class="src-chip team">팀 작성</span>${flagChip(p)}`
   : `<span class="src-chip">식약처</span>${flagChip(p)}`;
 // 작성자 표시: 식약처(제공 기관) / 팀 / 사용자 닉네임 — null이면 '작성자 정보 없음'
@@ -835,8 +835,8 @@ function renderList() {
 }
 function card(p, hit, total, t) {
   const urg = fridgeHits(p).filter(isUrgent);
-  const badge = (hit && hit === total ? '<span class="bg a">보유 재료 모두 포함</span>'
-              : hit ? `<span class="bg">보유 재료 ${hit}종 포함</span>` : '');
+  const badge = (hit && hit === total ? '<span class="bg a">내 재료 모두 포함</span>'
+              : hit ? `<span class="bg">내 재료 ${hit}종 포함</span>` : '');
   return `<div class="card" data-go="detail" data-id="${p.id}">
     ${imgBox(p, '', '요리 사진', t)}
     <div>
@@ -866,11 +866,11 @@ function emptyState({ title, hint, actions = [] }) {
 }
 function emptyList(mine, raw) {
   const anyF = FILTER_DEF.some(f => flt[f.key]) || flt.allMine;
-  const title = raw ? `"${esc(raw)}"에 맞는 레시피가 없어요` : flt.mineOnly && mine.length ? `보유 재료(${mine.map(esc).join(' · ')})를 포함한 레시피가 없어요` : '조건에 맞는 레시피가 없어요';
+  const title = raw ? `"${esc(raw)}"에 맞는 레시피가 없어요` : flt.mineOnly && mine.length ? `내 재료(${mine.map(esc).join(' · ')})를 포함한 레시피가 없어요` : '조건에 맞는 레시피가 없어요';
   const hint = raw ? '다른 재료나 요리 이름으로 찾아보세요.' : flt.mineOnly ? '다른 재료를 등록해 보세요.' : '조건을 하나 풀어 보세요.';
   const actions = [];
   if (anyF) actions.push({ label: '검색 조건 초기화', id: 'flt-reset', dark: true });
-  if (flt.mineOnly) actions.push({ label: `보유 재료 상관없이 전체 보기`, id: 'show-all', dark: !anyF });
+  if (flt.mineOnly) actions.push({ label: `내 재료 상관없이 전체 보기`, id: 'show-all', dark: !anyF });
   if (raw) actions.push({ label: '검색어 지우기', id: 'q-clear', dark: !anyF && !flt.mineOnly });
   return emptyState({ title, hint, actions }).replace(/<\/div>$/, suggestChips('rec-q', topIngredients()) + '</div>');
 }
@@ -1478,7 +1478,7 @@ function postImg(post, cls, label) { return imgBox({ image: post.image, name: po
 // 게시물 카드가 '내 냉장고로 만들 수 있는' 글인지: 연결 레시피의 재료에 보유 재료가 들어 있는지
 const postMakeable = post => { const r = recipeOf(post); return r ? matchCount(r, myIngredients()) : 0; };
 const postBadge = post => { const r = recipeOf(post), hit = postMakeable(post), total = myIngredients().length;
-  return !r ? '<span class="chip gr">레시피 삭제됨</span>' : hit && hit === total ? '<span class="bg a">내 냉장고로 바로 가능</span>' : hit ? `<span class="bg">보유 재료 ${hit}종 포함</span>` : '<span class="chip gr">보유 재료 없음</span>'; };
+  return !r ? '<span class="chip gr">레시피 삭제됨</span>' : hit && hit === total ? '<span class="bg a">내 냉장고로 바로 가능</span>' : hit ? `<span class="bg">내 재료 ${hit}종 포함</span>` : '<span class="chip gr">내 재료 없음</span>'; };
 
 // ---------- 홈: 추천 재료 칩 · 인기 게시물 · 이번 주 많이 활용한 레시피 ----------
 function renderSuggest() {} // 홈에 추천 재료 칩을 띄우지 않음
@@ -1602,7 +1602,7 @@ function openPost(id) {
   $('#p-ing-box').innerHTML = u.length ? `<b class="box-title">활용한 재료 ${u.length}종</b><ul class="p-ing-list">${u.map(x => `<li><span class="chip ing${x.urgent ? ' urgent' : ''}">${esc(x.name)}</span>${x.amount != null ? `<span class="mu">${x.amount}${esc(x.unit || '')}</span>` : ''}</li>`).join('')}</ul><p class="mu">조리 완료 기록에서 가져왔어요 ${typeTag('calc')}</p>` : '';
   if (p.actualLevel || p.actualTime) rows.push(['실제로 해 보니', `${[p.actualLevel ? esc(p.actualLevel) : '', p.actualTime ? `${p.actualTime}분` : ''].filter(Boolean).join(' · ')}${typeTag('user')}`]);
   $('#p-used').hidden = !rows.length;
-  $('#p-used').innerHTML = `<b class="box-title">털이 인증</b><dl class="kv">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
+  $('#p-used').innerHTML = `<b class="box-title">조리 기록</b><dl class="kv">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
   renderNext(p);
   $('#p-vote').innerHTML = `${uiIcon('trophy', postVotedByMe(id))}랭킹 투표 ${postVotes(id)}표`;
   $('#p-vote').setAttribute('aria-pressed', String(postVotedByMe(id))); $('#p-vote').classList.toggle('on-vote', postVotedByMe(id));

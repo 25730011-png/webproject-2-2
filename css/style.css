@@ -1036,3 +1036,35 @@ html.snap{scroll-snap-type:none}
 /* v0.9.48: 마이페이지 현황판 타일에 아이콘 (아래 탭과 같은 아이콘) */
 .my-board .rd-lb{display:inline-flex;align-items:center;gap:5px}
 .my-board .rd-lb .ui-icon{width:16px;height:16px;flex:none;color:var(--dk)}
+
+/* v0.9.49: 식사 계획 화면 간단히 */
+#plan .plan-form{padding:12px}
+.plan-row{display:flex;align-items:center;gap:10px}
+.plan-lb{font-weight:700;font-size:var(--fs-sm);flex:none}
+.plan-step{display:inline-flex;align-items:center;border:1px solid var(--ln2);border-radius:999px;overflow:hidden;flex:none;background:var(--pn)}
+.plan-step button{width:36px;height:40px;border:0;background:none;font:inherit;font-size:20px;line-height:1;color:var(--dk);cursor:pointer}
+.plan-step .in{width:34px;height:40px;margin:0;padding:0;border:0;border-radius:0;text-align:center;font-weight:700;background:none;-moz-appearance:textfield;appearance:textfield}
+.plan-step .in::-webkit-outer-spin-button,.plan-step .in::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+#plan .plan-row .btn{flex:1;width:auto;margin:0;padding:11px 10px}
+#plan .plan-opt{margin-top:10px;font-size:var(--fs-xs)}
+#plan .plan-opt summary{font-weight:500;color:var(--mu)}
+.plan-date{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:var(--fs-sm)}
+.plan-date .in{flex:1;margin:0}
+#plan-status{margin:10px 2px;font-size:var(--fs-sm);color:var(--mu)}
+#plan-status:empty{display:none}
+#plan .meal{padding:14px;margin-top:10px}
+#plan .meal p{margin:0}
+#plan .meal.now{border-color:var(--dk)}
+#plan .meal.done{opacity:.7}
+.meal-when{font-size:var(--fs-xs);color:var(--mu);display:flex;align-items:center;gap:6px}
+.meal-done{padding:1px 8px;border-radius:999px;background:var(--dk);color:#fff;font-weight:700}
+.meal-name{margin:4px 0 8px;font-size:var(--fs-lg);line-height:1.3}
+.meal-use{display:flex;flex-wrap:wrap;align-items:center;gap:5px;font-size:var(--fs-xs);color:var(--mu)}
+.meal-use .chip{padding:2px 9px;font-size:var(--fs-xs);cursor:default}
+#plan .meal-more{margin-top:8px;font-size:var(--fs-xs)}
+#plan .meal-more summary{font-weight:500;color:var(--mu)}
+#plan .meal-more p{margin:6px 0 0;line-height:1.5;overflow-wrap:anywhere}
+.plan-foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:12px}
+.plan-foot .btn{flex-basis:100%;margin:0}
+.plan-foot .link-btn{padding:6px 2px;font-size:var(--fs-xs)}
+.plan-acts .btn.later{flex:1;color:var(--mu)}

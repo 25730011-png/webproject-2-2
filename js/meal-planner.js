@@ -52,17 +52,22 @@
     $('#plan-export').hidden = !plan;
     $('#plan-rebuild').hidden = !plan || plan.people !== 1;
     if (!plan) { $('#plan-results').innerHTML = ''; return; }
-    $('#plan-results').innerHTML = `<p>${esc(plan.start)}부터 ${plan.people === 1 ? '혼자 먹는 한 끼' : '이전 '+plan.people+'인분 계획'} · ${plan.count}끼 <span class="chip">C 계산</span></p>` + plan.meals.map((m, i) => !m.recipeId
-      ? `<article class="box"><h3>${i + 1}번째 끼니 · ${esc(m.date)}</h3><p>${esc(m.reason)}</p></article>`
-      : `<article class="box"><h3>${i + 1}번째 끼니 · ${esc(m.date)}</h3><h3>${esc(m.recipeName)} <span class="chip">${esc(m.recipeFlag)}</span></h3>
-      <p>활용할 보유 재료: ${m.matched.map(esc).join(' · ')}</p>
-      ${m.urgent.length ? `<p class="t-urgent">기한 우선: ${m.urgent.map(s => `${esc(s.name)} (${esc(s.exp)})`).join(' · ')}</p>` : ''}
-      ${m.linked.length ? `<p>앞 끼니와 이어 쓰는 재료: ${m.linked.map(esc).join(' · ')} — 실제 남은 양 확인 필요</p>` : ''}
-      <details><summary>전체 필요 재료 확인</summary><p>${esc(m.ingredientsText)}</p><p class="mu">미보유 재료와 양념, 실제 보유량을 확인해 주세요.</p></details>
-      <p class="mu">${m.status === 'completed' ? '조리 완료 · 실제 사용량 반영됨' : m.quantityStatus === 'verified' ? '1인분 수량 기준으로 계산한 계획' : '기준 인분·수량 확인 필요 · 조건부 추천'}</p>
-      ${m.predictedUse?.length ? `<details><summary>예상 사용량·남은 양 보기</summary><p>사용 예정: ${m.predictedUse.map(q=>`${esc(q.name)} ${q.amount}${esc(q.unit)}`).join(' · ')}</p><p>예상 잔여량: ${m.remainingQuantity.length ? m.remainingQuantity.map(q=>`${esc(q.name)} ${esc(q.qty)}`).join(' · ') : '보유 재료 모두 사용 예정'}</p></details>` : ''}
-      ${m.missingNames?.length ? `<p class="mu">추가 확인할 재료: ${m.missingNames.map(esc).join(' · ')}</p>` : ''}
-      <div class="plan-acts">${m.status !== 'completed' && plan.people === 1 ? `<button class="btn dk" type="button" data-plan-cook="${i}">조리하기</button>` : ''}<button class="btn sm" data-go="detail" data-id="${Number(m.recipeId)}">레시피</button>${m.status !== 'completed' && plan.people === 1 ? `<button class="btn sm" type="button" data-plan-replace="${i}" aria-label="이 요리 제외하고 다시 추천">다른 요리</button>` : ''}</div></article>`).join('');
+    // 끼니 카드: 날짜·요리 이름·쓰는 재료·버튼만 먼저 보이고, 나머지 계산 내용은 「자세히」 안에
+    const dayKo = d => { const x = new Date(d + 'T12:00:00'); return isNaN(x) ? esc(d) : `${x.getMonth() + 1}/${x.getDate()}(${'일월화수목금토'.charAt(x.getDay())})`; };
+    const open = plan.meals.findIndex(x => x.recipeId && x.status !== 'completed');
+    $('#plan-results').innerHTML = plan.meals.map((m, i) => { const done = m.status === 'completed', can = !done && plan.people === 1;
+      if (!m.recipeId) return `<article class="box meal"><p class="meal-when">${i + 1}번째 끼니 · ${dayKo(m.date)}</p><p class="mu">${esc(m.reason)}</p></article>`;
+      return `<article class="box meal${done ? ' done' : i === open ? ' now' : ''}"><p class="meal-when">${i + 1}번째 끼니 · ${dayKo(m.date)}${done ? ' <span class="meal-done">조리 완료</span>' : ''}</p>
+      <h3 class="meal-name">${esc(m.recipeName)} <span class="flag flag-${esc(m.recipeFlag)}">${esc(m.recipeFlag)}</span></h3>
+      <p class="meal-use">내 재료 ${m.matched.map(x => `<span class="chip">${esc(x)}</span>`).join('')}</p>
+      <details class="meal-more"><summary>자세히</summary>
+        ${m.urgent.length ? `<p>기한이 가까운 재료: ${m.urgent.map(s => `${esc(s.name)} (${esc(s.exp)})`).join(' · ')}</p>` : ''}
+        ${m.linked.length ? `<p>앞 끼니에서 이어 쓰는 재료: ${m.linked.map(esc).join(' · ')}</p>` : ''}
+        ${m.predictedUse?.length ? `<p>쓸 양: ${m.predictedUse.map(q=>`${esc(q.name)} ${q.amount}${esc(q.unit)}`).join(' · ')}</p><p>예상 남은 양: ${m.remainingQuantity.length ? m.remainingQuantity.map(q=>`${esc(q.name)} ${esc(q.qty)}`).join(' · ') : '내 재료 모두 사용'}</p>` : ''}
+        ${m.missingNames?.length ? `<p>더 필요한 재료: ${m.missingNames.map(esc).join(' · ')}</p>` : ''}
+        <p>전체 재료: ${esc(m.ingredientsText)}</p>
+        <p class="mu">${done ? '실제 사용량이 냉장고에 반영됐어요.' : m.quantityStatus === 'verified' ? '1인분 수량 기준으로 계산했어요.' : '기준 인분·수량을 확인해야 하는 레시피예요.'} ${typeof typeTag === 'function' ? typeTag('calc') : ''}</p></details>
+      <div class="plan-acts">${can ? `<button class="btn${i === open ? ' dk' : ' later'}" type="button" data-plan-cook="${i}">조리하기</button>` : ''}<button class="btn sm" data-go="detail" data-id="${Number(m.recipeId)}">레시피</button>${can ? `<button class="btn sm" type="button" data-plan-replace="${i}" aria-label="이 요리 제외하고 다시 추천">다른 요리</button>` : ''}</div></article>`; }).join('');
     $('#plan-rebuild').hidden = !plan || plan.people !== 1;
   }
   function refresh() {
@@ -76,7 +81,7 @@
     $('#plan-start').min = dateKey(new Date());
     if (!$('#plan-start').value) $('#plan-start').value = dateKey(new Date());
     $('#plan-generate').disabled = !recipes.length;
-    status(loadFailed ? '레시피를 불러오지 못했어요. 새로고침 후 다시 시도해 주세요.' : !recipes.length ? '레시피를 불러오는 중이에요. 잠시 후 다시 열어 주세요.' : plan && (JSON.stringify(plan.stockSnapshot) !== snapshot() || plan.start < dateKey(new Date())) ? '냉장고 또는 날짜가 바뀌었어요. 현재 냉장고로 계획을 다시 만들어 주세요.' : '실제 레시피와 직접 등록한 재료를 사용해요. 가상 레시피·예시 냉장고는 제외해요.');
+    status(loadFailed ? '레시피를 불러오지 못했어요. 새로고침 후 다시 시도해 주세요.' : !recipes.length ? '레시피를 불러오는 중이에요. 잠시 후 다시 열어 주세요.' : plan && (JSON.stringify(plan.stockSnapshot) !== snapshot() || plan.start < dateKey(new Date())) ? (plan.meals.some(m => m.status === 'completed') ? '조리한 만큼 냉장고가 바뀌었어요. 필요하면 남은 끼니를 다시 추천받으세요.' : '냉장고나 날짜가 바뀌었어요. 계획을 다시 만들어 주세요.') : '실제 레시피와 직접 등록한 재료를 사용해요. 예시 레시피·예시 냉장고는 제외해요.');
     if (plan && plan.people !== 1) status('이전 여러 인분 계획은 보관했어요. 혼자 먹는 한 끼 기준으로 새 계획을 만들어 주세요.');
     render();
   }
@@ -100,17 +105,20 @@
       store.set(ownerKey(), plan);
       const persisted = store.get(ownerKey(), null)?.createdAt === plan.createdAt;
       render();
-      status(`${plan.meals.filter(m => m.recipeId).length}/${plan.count}끼를 제안했어요. ${persisted ? '이 브라우저에 저장했어요.' : '저장 공간 문제로 보관하지 못했어요. JSON을 내려받아 주세요.'} 냉장고 수량은 변경하지 않았어요.`);
+      status(`${plan.meals.filter(m => m.recipeId).length}끼를 추천했어요.${persisted ? '' : ' 저장 공간 문제로 보관하지 못했어요. 계획 파일을 내려받아 주세요.'}`);
     } catch (e) { status(e.message); }
   }
   $('#plan-form').addEventListener('submit', e => { e.preventDefault(); generate(); });
+  const stepCount = d => { const el = $('#plan-count'); el.value = String(Math.min(7, Math.max(1, (Number(el.value) || 3) + d))); };
+  $('#plan-minus').addEventListener('click', () => stepCount(-1));
+  $('#plan-plus').addEventListener('click', () => stepCount(1));
   $('#plan-results').addEventListener('click', e => {
     const cook = e.target.closest('[data-plan-cook]');
     if (cook && plan) {
       if (plan.people !== 1) { status('1인분 기준으로 새 계획을 만들어 주세요.'); return; }
       const index = Number(cook.dataset.planCook);
       const first = plan.meals.findIndex(m => m.recipeId && m.status !== 'completed');
-      if (index !== first) { status('앞 끼니의 조리 완료를 먼저 기록해 주세요.'); return; }
+      if (index !== first) { status('앞 끼니를 먼저 조리해 주세요.'); return; }
       root.inventoryUI.openCook(plan.meals[index].recipeId, {key:ownerKey(), index, createdAt:plan.createdAt, people:plan.people});
       return;
     }
