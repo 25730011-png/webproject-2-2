@@ -941,9 +941,10 @@ function renderBoard() {
   const wk = weekRange(0);
   const cur = scorePosts(posts.filter(p => inWeek(p, wk)));
   const mine = u ? cur.chefs.findIndex(c => c.id === u.id) : -1;
-  const tile = (label, val, tab) => `<button class="rd-tile" type="button" data-board="${tab}"><span class="rd-lb">${label}</span><b>${val}</b></button>`;
-  box.innerHTML = tile('냉장고 재료', st.left + '종', 'fr') + tile(`${st.month}월 비움률`, st.rate === null ? '—' : st.rate + '%', 'fr') + tile('내 레시피', myRecipes.length + '개', 'mine') + tile('내 자랑', myPosts.length + '건', 'posts')
-    + `<div class="rd-tile rd-me"><span class="rd-lb">이번 주 내 순위</span>${u ? (mine >= 0 ? `<b>${mine + 1}위</b>${scoreTip(cur.chefs[mine].pts, cur.chefs[mine].likes, cur.chefs[mine].used, 'rd-score', cur.chefs[mine].posts)}` : '<b>-</b><span class="rd-sub">이번 주 자랑 없음</span>') : '<b>-</b><span class="rd-sub">로그인하면 보여요</span>'}</div>`;
+  // 아이콘은 아래 탭과 같은 것: 냉장고 = fridge, 내 레시피 = book, 내 자랑 = feed
+  const tile = (icon, label, val, tab) => `<button class="rd-tile" type="button" data-board="${tab}"><span class="rd-lb">${uiIcon(icon)}${label}</span><b>${val}</b></button>`;
+  box.innerHTML = tile('fridge', '냉장고 재료', st.left + '종', 'fr') + tile('chart', `${st.month}월 비움률`, st.rate === null ? '—' : st.rate + '%', 'fr') + tile('book', '내 레시피', myRecipes.length + '개', 'mine') + tile('feed', '내 자랑', myPosts.length + '건', 'posts')
+    + `<div class="rd-tile rd-me"><span class="rd-lb">${uiIcon('trophy')}이번 주 내 순위</span>${u ? (mine >= 0 ? `<b>${mine + 1}위</b>${scoreTip(cur.chefs[mine].pts, cur.chefs[mine].likes, cur.chefs[mine].used, 'rd-score', cur.chefs[mine].posts)}` : '<b>-</b><span class="rd-sub">이번 주 자랑 없음</span>') : '<b>-</b><span class="rd-sub">로그인하면 보여요</span>'}</div>`;
 }
 document.addEventListener('click', e => { const d = e.target.closest('[data-board]'); if (d) $(`#my .tabs [data-tab="${d.dataset.board}"]`)?.click(); });
 function renderMy() {

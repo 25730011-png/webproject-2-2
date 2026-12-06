@@ -1033,3 +1033,6 @@ html.snap{scroll-snap-type:none}
 .rank-row .score .pod-n{white-space:nowrap}
 .rank-month select{max-width:190px}
 .pod .pod-n,.rank-row .score .pod-n{font-size:var(--fs-sm);font-weight:700;color:var(--dk)}
+/* v0.9.48: 마이페이지 현황판 타일에 아이콘 (아래 탭과 같은 아이콘) */
+.my-board .rd-lb{display:inline-flex;align-items:center;gap:5px}
+.my-board .rd-lb .ui-icon{width:16px;height:16px;flex:none;color:var(--dk)}
