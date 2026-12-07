@@ -208,8 +208,8 @@ async def main():
         if banner: await banner.click(); await wait(300)
         check('T28', '홈 식사 계획 카드형 배너(설명 포함) → 식사 계획', banner and '끼' in desc and await E("curScreen") == 'plan', desc)
         await E("go('home')"); await wait(200)
-        flow = await E("[...document.querySelectorAll('#home-flow button')].map(b=>b.textContent.trim())")
-        check('T29', '홈 서비스 흐름(재료 등록→레시피→조리 완료→요리 자랑) 표시', len(flow) == 4 and '요리 자랑' in flow[3], flow)
+        sel = await E("(() => { const s = document.querySelector('#rank-week'), w = s.closest('.sel'); return [!!w, w ? w.querySelector('.sel-lb').textContent : '', s.options.length]; })()")
+        check('T29', '홈 이용 순서 띠 없음 · 고르기 상자는 앱 디자인(버튼+목록)', not await E("!!document.querySelector('#home-flow')") and sel[0], sel)
 
         # T30 재료가 없는 레시피에서 요리 자랑 → 두 가지 선택
         none_id = await E("recipes.find(r=>r.flag==='J' && !/두부|계란|양파|달걀/.test(r.ingredientsText)).id")

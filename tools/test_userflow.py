@@ -45,12 +45,11 @@ async def main():
         await pg.goto(URL); await E("localStorage.clear()"); await pg.reload(); await wait(2000)
 
         # ───────── A. 시작 → 홈 (로그인 전) ─────────
-        steps = await E("[...document.querySelectorAll('#home-flow button')].map(b => b.innerText.replace(/\\s+/g,' ').trim() + (b.classList.contains('next') ? ' [다음]' : '') + (b.classList.contains('done') ? ' [완료]' : ''))")
-        check('F01', '시작 → 홈: 로그인 전 화면, 이용 순서 4단계 표시(1단계가 다음 할 일)', await scr() == 'home' and await E("store.get('user',null)") is None and len(steps) == 4 and '[다음]' in steps[0], steps)
+        check('F01', '시작 → 홈: 로그인 전 화면 (이용 순서 띠 없음, 「인기 요리」 섹션)', await scr() == 'home' and await E("store.get('user',null)") is None and not await E("!!document.querySelector('#home-flow')") and await E("[...document.querySelectorAll('#home h3')].some(x => x.textContent.trim() === '인기 요리')"))
 
         # 판단: 냉장고에 재료 있음? — 아니오 → 재료 등록
-        await pg.click('#home-flow button >> nth=0'); await wait(500)
-        check('F02', '홈 1단계(냉장고 재료 등록) → 마이페이지 냉장고 탭 + 등록 칸 열림', await scr() == 'my' and await E("document.querySelector('#my .tabs .on').dataset.tab") == 'fr' and not await E("document.querySelector('#fr-form').hidden"))
+        await pg.click('#home [data-open-fridge] >> nth=0'); await wait(500)
+        check('F02', '홈 재료 등록 → 마이페이지 냉장고 탭 + 등록 칸 열림', await scr() == 'my' and await E("document.querySelector('#my .tabs .on').dataset.tab") == 'fr' and not await E("document.querySelector('#fr-form').hidden"))
         await add_ing('두부', 1); await add_ing('김치', 300); await add_ing('계란', 4)
         fr = await E("fridge().map(x => x.name + ' ' + x.qty)")
         check('F03', '재료 등록(로그인 없이): 두부·김치·계란 → 단위 자동, 냉장고 타일 표시', len(fr) == 3 and await E("document.querySelectorAll('#fr-list .fr-tile:not(.add)').length") == 3, fr)
@@ -58,8 +57,7 @@ async def main():
         # 홈으로 → 예 분기
         await pg.click('.tabbar [data-go="home"]'); await wait(500)
         chips = await E("document.querySelectorAll('#mine [data-ing]').length"); reco = await E("document.querySelectorAll('#home-reco [data-go=\"detail\"]').length")
-        steps = await E("[...document.querySelectorAll('#home-flow button')].map(b => (b.classList.contains('done') ? '완료' : b.classList.contains('next') ? '다음' : '-'))")
-        check('F04', '홈으로 복귀: 재료 칩 3개 · 만들 수 있는 레시피 추천 · 1~2단계 완료/3단계가 다음', chips == 3 and reco > 0 and steps[:3] == ['완료', '완료', '다음'], f'chips={chips} reco={reco} steps={steps}')
+        check('F04', '홈으로 복귀: 재료 칩 3개 · 만들 수 있는 레시피 추천', chips == 3 and reco > 0, f'chips={chips} reco={reco}')
 
         # 홈 → 레시피 목록 (검색)
         await pg.fill('#ing-q', '두부'); await pg.click('#ing-search'); await wait(500)
@@ -193,8 +191,8 @@ async def main():
 
         # 홈 이용 순서 4단계 모두 완료
         await pg.click('.tabbar [data-go="home"]'); await wait(500)
-        steps = await E("[...document.querySelectorAll('#home-flow button')].map(b => b.classList.contains('done'))")
-        check('F26', '홈 이용 순서: 재료 등록 · 레시피 고르기 · 조리 완료 · 요리 자랑 4단계 모두 완료 표시', steps == [True] * 4, steps)
+        pop = await E("document.querySelectorAll('#pop-track .pop').length")
+        check('F26', '홈 「인기 요리」: 방금 올린 자랑을 포함해 카드 표시', pop >= 1, pop)
 
         # ───────── C. 식사 계획 곁가지 ─────────
         await pg.click('.plan-banner'); await wait(500)
@@ -290,7 +288,7 @@ async def main():
         # 홈 히어로 전체 삭제
         await E("scrollTo(0,0)"); await pg.click('#mine-clear'); await wait(150); armed = await pg.inner_text('#mine-clear')
         await pg.click('#mine-clear'); await wait(500)
-        check('F38', '홈 히어로 「전체 삭제」: 한 번 누르면 확인 문구, 두 번 누르면 냉장고 비움 → 1단계가 다시 다음 할 일', '한 번 더' in armed and await E("fridge().length") == 0 and await E("document.querySelector('#home-flow button').classList.contains('next')"), armed)
+        check('F38', '홈 히어로 「전체 삭제」: 한 번 누르면 확인 문구, 두 번 누르면 냉장고 비움', '한 번 더' in armed and await E("fridge().length") == 0, armed)
 
         # 관리자
         await E("go('my')"); await wait(200); await pg.click('#my-logout'); await wait(800)

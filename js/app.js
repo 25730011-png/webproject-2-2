@@ -111,7 +111,7 @@ function syncTopUrgent() { // 상단 임박 재료 아이콘: 개수 배지 (0�
   const n = fridge().filter(isUrgent).length, b = $('#top-urgent-n'); if (!b) return;
   b.hidden = !n; b.textContent = n; $('#top-urgent').setAttribute('aria-label', `보관 기한 임박 재료 ${n}개`); $('#top-urgent').classList.toggle('has', !!n);
 }
-function fridgeChanged() { syncTopUrgent(); window.inventoryUI?.refresh(); renderMine(); syncFind(); renderHomeReco(); renderSuggest(); if (curScreen === 'home') renderFlow(); /* v0.9.45: 홈에서 재료를 지우거나 전체 삭제하면 이용 순서(1~4단계)도 바로 갱신 */ if ($('#my').classList.contains('on')) renderMy(); }
+function fridgeChanged() { syncTopUrgent(); window.inventoryUI?.refresh(); renderMine(); syncFind(); renderHomeReco(); renderSuggest(); /* v0.9.45: 홈에서 재료를 지우거나 전체 삭제하면 이용 순서(1~4단계)도 바로 갱신 */ if ($('#my').classList.contains('on')) renderMy(); }
 // 재료 등록 (중복·빈값 무시). 보관 기한·양은 마이페이지 · 냉장고에서 넣거나 고침
 $('#mine').addEventListener('click', e => {
   const c = e.target.closest('[data-ing]'); if (!c) return;
@@ -1483,17 +1483,7 @@ const postBadge = post => { const r = recipeOf(post), hit = postMakeable(post), 
 
 // ---------- 홈: 추천 재료 칩 · 인기 게시물 · 이번 주 많이 활용한 레시피 ----------
 function renderSuggest() {} // 홈에 추천 재료 칩을 띄우지 않음
-function renderFlow() {
-  const el = $('#home-flow'); if (!el) return;
-  const u = store.get('user', null), myLogs = store.get('cooking_logs', []).length, myPosts = posts.filter(isMyPost).length;
-  const steps = [['냉장고 재료 등록', fridge().length > 0, 'data-open-fridge'], ['레시피 고르기', fridge().length > 0 && recipes.length > 0, 'data-go="list"'],
-                 ['조리 완료', myLogs > 0, 'data-go="list"'], ['요리 자랑', !!u && myPosts > 0, 'data-go="feed"']];
-  const next = steps.findIndex(s => !s[1]);
-  const icons = ['fridge', 'book', 'check', 'camera'];
-  el.innerHTML = steps.map(([t, done, act], i) => `<li><button type="button" class="${done ? 'done' : ''}${i === next ? ' next' : ''}" ${act} aria-label="${i + 1}단계 ${t}${done ? ' (완료)' : i === next ? ' (다음 할 일)' : ''}" title="${t}"><span class="fs-ico">${uiIcon(icons[i])}${done ? `<i class="fs-ok">${uiIcon('check')}</i>` : ''}</span><span class="fs-lb">${t}</span></button></li>`).join('');
-}
 function renderHome() {
-  renderFlow();
   renderSuggest(); renderHomeReco(); homeCount();
   syncTopLogin(store.get('user', null));
   const top = [...posts].sort((a, b) => postVotes(b.id) - postVotes(a.id) || b.createdAt.localeCompare(a.createdAt)).slice(0, 3); // 대표 3개
@@ -1827,3 +1817,81 @@ function syncDetailBar() {
 }
 window.addEventListener('scroll', syncDetailBar, { passive: true });
 window.addEventListener('resize', syncDetailBar);
+
+// ---------- v0.9.56 고르기 상자(select)를 앱 디자인으로 ----------
+// 원래 <select>는 그대로 두고(값·change 이벤트·폼 검사 그대로) 그 위에 버튼 + 목록을 얹는다. 나중에 그려지는 select도 자동 적용.
+(function () {
+  if (typeof MutationObserver === 'undefined' || typeof HTMLSelectElement === 'undefined') return;
+  const P = HTMLSelectElement.prototype, dV = Object.getOwnPropertyDescriptor(P, 'value'), dI = Object.getOwnPropertyDescriptor(P, 'selectedIndex');
+  if (!dV || !dI) return;
+  let opened = null;
+  const parts = w => [w.querySelector('select'), w.querySelector('.sel-btn'), w.querySelector('.sel-menu')];
+  function sync(w) {
+    const [s, btn] = parts(w); if (!s) return;
+    const o = s.options[s.selectedIndex];
+    btn.querySelector('.sel-lb').textContent = o ? o.textContent : '';
+    btn.classList.toggle('empty', !o || o.value === '');
+    btn.disabled = s.disabled;
+  }
+  function close() {
+    if (!opened) return;
+    const [, btn, menu] = parts(opened);
+    opened.classList.remove('open', 'up'); btn.setAttribute('aria-expanded', 'false'); menu.hidden = true; opened = null;
+  }
+  function pick(w, i) {
+    const [s] = parts(w);
+    if (i < 0 || i >= s.options.length || s.options[i].disabled) return;
+    if (i !== s.selectedIndex) { s.selectedIndex = i; s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true })); }
+    sync(w);
+  }
+  function open(w) {
+    close();
+    const [s, btn, menu] = parts(w);
+    menu.innerHTML = [...s.options].map((o, i) => `<li role="option" data-i="${i}" aria-selected="${i === s.selectedIndex}" class="${i === s.selectedIndex ? 'on' : ''}${o.disabled ? ' dis' : ''}"><span>${esc(o.textContent)}</span>${i === s.selectedIndex ? uiIcon('check') : ''}</li>`).join('');
+    menu.hidden = false; w.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); opened = w;
+    const r = menu.getBoundingClientRect(), tab = document.querySelector('.tabbar'), limit = tab ? tab.getBoundingClientRect().top : window.innerHeight;
+    if (r.bottom > limit - 8 && btn.getBoundingClientRect().top - r.height > 60) w.classList.add('up'); // 아래 자리가 모자라면 위로 펼침
+    menu.querySelector('.on')?.scrollIntoView({ block: 'nearest' });
+  }
+  function enhance(s) {
+    if (s.dataset.sel || s.multiple || !s.parentNode) return;
+    s.dataset.sel = '1';
+    const w = document.createElement('span');
+    w.className = ['sel', ...[...s.classList].filter(c => c !== 'in')].join(' ');
+    s.parentNode.insertBefore(w, s); w.appendChild(s); s.tabIndex = -1;
+    const label = s.getAttribute('aria-label') || (s.id && document.querySelector(`label[for="${s.id}"]`)?.textContent.trim()) || '고르기';
+    w.insertAdjacentHTML('beforeend', `<button type="button" class="sel-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="${esc(label)}"><span class="sel-lb"></span>${uiIcon('chevron-down')}</button><ul class="sel-menu" role="listbox" hidden></ul>`);
+    // 코드에서 select.value = … 로 바꿔도 버튼 글자가 따라가게
+    Object.defineProperty(s, 'value', { configurable: true, get() { return dV.get.call(this); }, set(v) { dV.set.call(this, v); sync(w); } });
+    Object.defineProperty(s, 'selectedIndex', { configurable: true, get() { return dI.get.call(this); }, set(v) { dI.set.call(this, v); sync(w); } });
+    sync(w);
+  }
+  document.addEventListener('click', e => {
+    const li = e.target.closest('.sel-menu li');
+    if (li) { const w = li.closest('.sel'); pick(w, Number(li.dataset.i)); close(); w.querySelector('.sel-btn').focus(); return; }
+    const btn = e.target.closest('.sel-btn');
+    if (btn) { const w = btn.closest('.sel'); if (opened === w) close(); else open(w); return; }
+    close();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && opened) { const b = opened.querySelector('.sel-btn'); close(); b.focus(); return; }
+    const btn = e.target.closest?.('.sel-btn'); if (!btn || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;
+    e.preventDefault();
+    const w = btn.closest('.sel'), [s] = parts(w);
+    pick(w, s.selectedIndex + (e.key === 'ArrowDown' ? 1 : -1));
+    if (opened === w) open(w);
+  });
+  document.addEventListener('change', e => { const w = e.target.closest?.('.sel'); if (w) sync(w); });
+  document.addEventListener('reset', e => setTimeout(() => e.target.querySelectorAll('.sel').forEach(sync)));
+  const scan = root => { if (root.matches?.('select')) enhance(root); root.querySelectorAll?.('select').forEach(enhance); };
+  new MutationObserver(list => {
+    const dirty = new Set();
+    for (const m of list) {
+      m.addedNodes.forEach(n => { if (n.nodeType === 1) scan(n); });
+      const s = m.target.nodeType === 1 ? m.target.closest('select') : m.target.parentElement?.closest('select');
+      if (s && s.dataset.sel) dirty.add(s.closest('.sel'));
+    }
+    dirty.forEach(w => w && sync(w));
+  }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'selected'] });
+  scan(document.body);
+})();
