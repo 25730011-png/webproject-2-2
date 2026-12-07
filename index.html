@@ -317,6 +317,8 @@
   <section class="screen" id="login">
     <!-- v0.9.45: 로그인하지 않고 돌아갈 수 있게 뒤로 가기 (이 화면에는 하단 탭이 없음) -->
     <div class="back-bar"><button class="back-btn icon-only" type="button" data-back aria-label="돌아가기"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#ui-chevron-left"></use></svg></button></div>
+    <!-- v0.9.61: 로그인 화면 위쪽 서비스 표시 -->
+    <div class="auth-brand"><span class="ab-logo" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#ui-fridge"></use></svg></span><b>냉장고 털이</b><p>내 재료로 만들 수 있는 요리 찾기</p></div>
     <div class="box">
       <h2 id="auth-title">로그인</h2>
       <p class="mu" id="auth-sub">로그인하고 요리를 자랑해 보세요.</p>
@@ -423,9 +425,10 @@
 
 <button class="totop" aria-label="맨 위로"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-chevron-up"></use></svg></button>
 <nav class="tabbar">
-  <button data-go="home"><i><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-home"></use></svg></i>홈</button>
+<!-- v0.9.61: 홈을 가운데 강조 버튼으로 (레시피 · 요리 피드 · 홈 · 랭킹 · 마이페이지) -->
   <button data-go="list" data-mode="all"><i><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-book"></use></svg></i>레시피</button>
   <button data-go="feed"><i><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-feed"></use></svg></i>요리 피드</button>
+  <button data-go="home" class="tab-home" aria-label="홈"><i><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-home"></use></svg></i>홈</button>
   <button data-go="rank"><i><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-trophy"></use></svg></i>랭킹</button>
   <button data-go="my"><i><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-user"></use></svg></i>마이페이지</button>
 </nav>

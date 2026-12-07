@@ -1484,3 +1484,94 @@ html.snap{scroll-snap-type:none}
 #my .fr-form #fr-add,#my .my-tools .btn.my-new,#plan #plan-generate{font-size:var(--fs-sm)}
 /* v0.9.60: 내 재료 줄은 제목과 추천 레시피 사이 */
 .mine-line{margin:-4px 0 10px}
+
+/* =====================================================================
+   v0.9.61 피그마 디자인 반영 — 밝은 바탕 · 불투명한 흰 카드 · 알약 버튼 · 가운데 홈 버튼
+   · 색(브랜드 초록·테라코타·호박색·잉크)은 그대로. 바탕은 #FBFAF6에 모서리 쪽 은은한 테마 색
+   · 카드: 흰색 + 옅은 테두리 + 부드러운 그림자, 모서리 24px / 입력칸 16px / 버튼·칩은 알약
+   · 하단 탭: 떠 있는 알약 바, 순서는 레시피 · 요리 피드 · 홈 · 랭킹 · 마이페이지, 홈은 가운데 초록 원 버튼
+     (.tabbar 자체는 화면 아래에 붙은 투명 영역이고 바 모양은 ::before로 그림 → 기기 점검 기준 유지)
+   · 이 구역만 지우면 이전 모양(탭 순서·로그인 위 서비스 표시는 index.html)
+   ===================================================================== */
+:root{
+  --bg:#FBFAF6;--pn:rgba(255,255,255,.94);--ph:rgba(28,27,24,.055);--ln2:rgba(28,27,24,.08);--mu:#6A665D;
+  --r:24px;--r-s:16px;--r-xs:10px;
+  --sh:0 8px 24px rgba(28,27,24,.07),0 1px 2px rgba(28,27,24,.04);
+  --sh2:0 10px 30px rgba(28,27,24,.13);
+  --tab:88px;
+}
+/* ---------- 바탕 ---------- */
+body{background:#F2EFE7}
+body::before{content:"";position:fixed;top:0;bottom:0;left:50%;width:min(100%,430px);transform:translateX(-50%);z-index:-1;pointer-events:none;background:
+  radial-gradient(58% 36% at 0% 0%,rgba(31,107,74,.16),transparent 72%),
+  radial-gradient(52% 32% at 100% 30%,rgba(226,101,58,.11),transparent 72%),
+  radial-gradient(56% 34% at 0% 64%,rgba(184,115,27,.12),transparent 72%),
+  radial-gradient(62% 38% at 100% 100%,rgba(31,107,74,.15),transparent 72%),
+  #FBFAF6}
+.app{background:transparent;box-shadow:none}
+.top-bar{background:rgba(251,250,246,.78);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:0;height:56px}
+.top-bar b{font-size:20px}
+.feed-head,.feed-bar,.feed-top{background:rgba(251,250,246,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.ic{background:#fff;border-color:rgba(28,27,24,.07);box-shadow:0 3px 10px rgba(28,27,24,.07)}
+
+/* ---------- 버튼 · 칩 · 입력 ---------- */
+.btn{border-radius:999px}
+.btn.dk{box-shadow:0 3px 10px rgba(28,27,24,.12)}
+.btn.dk:not(.sm):not(.ib){min-height:48px;font-size:15px}
+.btn.ib,.chip.ichip,.profile .my-out,.fav-bar .fav-edit,.fcard-act .more{border-radius:50%}
+.chip.ichip{padding:0;width:36px;min-width:36px}
+.chip{padding:6px 13px}
+.chip.on,.feed-bar .chip.on{background:var(--dk);border-color:var(--dk);color:#fff}
+.in,.sel-btn{background:rgba(255,255,255,.9);border-color:rgba(28,27,24,.10)}
+.in:focus,.sel-btn:focus-visible,.sel.open .sel-btn{background:#fff}
+.in::placeholder{color:#8E897F}
+.back-btn.icon-only{margin-left:0;background:#fff;border:1px solid rgba(28,27,24,.07);box-shadow:0 3px 10px rgba(28,27,24,.07)}
+.back-btn.icon-only .ui-icon{width:20px;height:20px}
+.box.empty,.mini-empty{background:rgba(255,255,255,.5)}
+
+/* ---------- 홈 히어로: 초록 카드 + 알약 검색 ---------- */
+.hero{margin:0;border-radius:32px;padding:22px 18px 18px;background:radial-gradient(90% 70% at 100% 0%,rgba(255,255,255,.14),transparent 60%),var(--dk);box-shadow:0 14px 30px -14px rgba(21,77,53,.5)}
+.hero-top{min-height:120px}
+.hero-find{background:none;box-shadow:none;border:0;padding:0;margin-top:12px;border-radius:0}
+.hero-find-h{display:none}
+.hero-find .in{margin-top:0;height:48px;border-radius:999px;border:0;background:rgba(255,255,255,.94);padding-left:18px}
+.fridge-cta{border-radius:var(--r)}
+.fridge-cta .fc-ico{border-radius:50%}
+
+/* ---------- 레시피 상세: 위로 올라오는 흰 시트 + 알약 액션 바 ---------- */
+.d-sheet{border-radius:36px 36px 0 0;margin-top:-36px;background:#FDFCFA;box-shadow:0 -10px 30px -18px rgba(28,27,24,.25)}
+.d-actions{border-radius:34px;padding:8px;background:rgba(255,255,255,.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-color:rgba(28,27,24,.07);box-shadow:var(--sh2)}
+.d-arrow,.fav-btn{box-shadow:0 3px 10px rgba(28,27,24,.10)}
+.sheet{border-radius:32px 32px 0 0}
+
+/* ---------- 초록 카드(랭킹 머리 · 비움률) ---------- */
+#rank .rank-top,#my .report-mini{background:radial-gradient(90% 80% at 100% 0%,rgba(255,255,255,.14),transparent 60%),var(--dk);border-radius:28px}
+
+/* ---------- 로그인: 위쪽 서비스 표시 ---------- */
+.auth-brand{display:flex;flex-direction:column;align-items:center;gap:4px;margin:18px 0 20px;text-align:center}
+.auth-brand .ab-logo{display:flex;align-items:center;justify-content:center;width:72px;height:72px;border-radius:50%;background:var(--dk);color:#fff;margin-bottom:8px;box-shadow:0 10px 20px -8px rgba(31,107,74,.5)}
+.auth-brand .ab-logo .ui-icon{width:34px;height:34px;margin:0}
+.auth-brand b{font-size:26px;line-height:1.3;letter-spacing:-.02em}
+.auth-brand p{margin:0;font-size:var(--fs-xs);color:var(--mu)}
+#login .box{border-radius:28px;padding:20px 16px}
+
+/* ---------- 조리 완료: 큰 체크 ---------- */
+#cook .cook-ok{flex-direction:column;text-align:center;gap:14px;margin:18px 0 14px}
+#cook .cook-ok-ico{width:88px;height:88px;box-shadow:0 0 0 14px rgba(31,107,74,.13)}
+#cook .cook-ok-ico .ui-icon{width:42px;height:42px}
+#cook .cook-ok b{font-size:26px;margin-top:8px}
+
+/* ---------- 하단 탭: 떠 있는 알약 바 + 가운데 홈 ---------- */
+.tabbar{background:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;overflow:visible;align-items:flex-end;
+  height:calc(var(--tab) + var(--safe-b));padding:0 22px calc(var(--safe-b) + 12px);pointer-events:none}
+.tabbar::before{content:"";position:absolute;left:16px;right:16px;bottom:calc(var(--safe-b) + 12px);height:64px;border-radius:32px;
+  background:rgba(255,255,255,.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(28,27,24,.07);box-shadow:var(--sh2)}
+.tabbar button{position:relative;z-index:1;height:64px;padding:0;gap:3px;pointer-events:auto;font-size:11px}
+.tabbar button i{width:44px;height:26px}
+.tabbar button.on i{background:rgba(31,107,74,.12)}
+.tabbar .tab-home{flex:0 0 66px;font-size:0;line-height:0;gap:0;justify-content:flex-start}
+.tabbar .tab-home i,.tabbar .tab-home.on i{width:56px;height:56px;border-radius:50%;background:var(--dk);color:#fff;transform:translateY(-12px);
+  box-shadow:0 0 0 4px #FBFAF6,0 10px 18px rgba(31,107,74,.38)}
+.tabbar .tab-home .ui-icon{width:26px;height:26px}
+.tabbar .tab-home:active i{transform:translateY(-12px) scale(.96)}
+.totop{background:rgba(28,27,24,.72)}
