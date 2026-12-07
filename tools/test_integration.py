@@ -94,7 +94,7 @@ async def main():
 
         # T07 냉장고 재료 등록 → 비공개 저장
         await E("go('my')"); await pg.click('#my .tabs [data-tab=\"fr\"]'); await wait(200)
-        await pg.click('[data-fr-add]'); await pg.fill('#fr-name', '두부'); await pg.fill('#fr-qty', '1'); await pg.click('#fr-add'); await wait(900)
+        await pg.fill('#fr-name', '두부'); await pg.fill('#fr-qty', '1'); await pg.click('#fr-add'); await wait(900)
         db = await E("JSON.parse(localStorage.MOCKDB)")
         fr = json.loads(db['private'].get('fb_yujin', {}).get('fridge', {}).get('json', '[]'))
         check('T07', '냉장고 재료 등록 → 본인 비공개 저장', any(x['name'] == '두부' for x in fr), fr)
@@ -164,7 +164,7 @@ async def main():
         check('T15', '관리자(시연용) admin/1234 → 체험 사용자(냉털자취생) 화면', u and u.get('via') == 'demo' and await E("fridge().length") > 0, u)
         check('T16', '관리자(시연용) 로그인은 DB에 쓰지 않음', await E("localStorage.MOCKDB") == db_before)
         await E("go('my')"); await wait(300)
-        check('T17', '마이페이지: 요약(비움률 + 전체 누적)이 탭 위 · 탭마다 개수 · 냉장고 「+ 등록」 버튼 (7회차 요청)', await E("(() => { const r=document.querySelector('#my #report'), tabs=document.querySelector('#my .tabs'); return !!r.querySelector('.report-mini') && r.querySelectorAll('.rm-nums').length === 2 && (r.compareDocumentPosition(tabs) & 4) > 0 && [...tabs.querySelectorAll('.tab-n')].length === 4 && $('#fr-n').textContent === String(fridge().length) && !!document.querySelector('#my [data-pane=fr] .my-tools [data-fr-add]') && !document.querySelector('#fr-list .fr-tile.add'); })()"))
+        check('T17', '마이페이지: 요약(비움률 + 이번 주 내 순위)이 탭 위 · 탭마다 개수 · 냉장고 등록 칸이 바로 보임 (8회차 요청)', await E("(() => { const r=document.querySelector('#my #report'), tabs=document.querySelector('#my .tabs'); return !!r.querySelector('.report-mini') && !r.querySelector('.rm-nums') && !!r.querySelector('.my-rank') && (r.compareDocumentPosition(tabs) & 4) > 0 && [...tabs.querySelectorAll('.tab-n')].length === 4 && $('#fr-n').textContent === String(fridge().length) && !document.querySelector('#my [data-fr-add]') && !$('#fr-form').hidden && !document.querySelector('#fr-list .fr-tile.add'); })()"))
         await E("go('my')"); await wait(200); await pg.click('#my-logout'); await wait(600)
 
         # T18 식사 계획 화면에 「홈으로」 버튼 없음 (교수님 피드백)

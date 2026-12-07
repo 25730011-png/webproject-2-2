@@ -97,7 +97,9 @@ const loggedIn = () => !!store.get('user', null);
 function renderMine() {
   const f = loggedIn() ? [...fridge()].sort((a, b) => (dday(a.exp) ?? 999) - (dday(b.exp) ?? 999)) : [];
   $('#home-mine-sec').hidden = !f.length; // v0.9.58: 히어로 밖 「내 냉장고 재료」 섹션
-  $('#mine').innerHTML = f.length ? f.map(it => `<button type="button" class="chip ing${isUrgent(it) ? ' urgent' : ''}" data-ing="${esc(it.name)}" aria-label="${esc(it.name)}이(가) 들어간 레시피 보기">${esc(it.name)}</button>`).join('') : '';
+  const TOP = 5; // 홈에는 대표 재료만: 기한이 가까운 순 5개 + 나머지 개수
+  $('#mine-more').hidden = f.length <= TOP; $('#mine-more').textContent = '+' + (f.length - TOP);
+  $('#mine').innerHTML = f.length ? f.slice(0, TOP).map(it => `<button type="button" class="chip ing${isUrgent(it) ? ' urgent' : ''}" data-ing="${esc(it.name)}" aria-label="${esc(it.name)}이(가) 들어간 레시피 보기">${esc(it.name)}</button>`).join('') : '';
 }
 function syncTopUrgent() { // 상단 임박 재료 아이콘: 개수 배지 (0이면 숨김)
   const n = fridge().filter(isUrgent).length, b = $('#top-urgent-n'); if (!b) return;
@@ -1102,7 +1104,7 @@ function renderFridge() {
       <div class="ff-2"><div class="ff-f"><span>남은 양</span><input class="in fr-qty" value="${esc(it.qty || '')}" placeholder="예: 300g" aria-label="${esc(it.name)} 남은 양"></div>
         <div class="ff-f"><span>보관 기한</span><input class="in fr-exp" type="date" value="${it.exp || ''}" aria-label="${esc(it.name)} 보관 기한"></div></div>
       <div class="fr-act"><button class="btn sm fr-ok" type="button" data-fx="eaten">${uiIcon('check')}사용 완료</button><button class="btn sm fr-bin" type="button" data-fx="discard">${uiIcon('trash')}폐기</button></div></div>` : '';
-  $('#fr-count').textContent = `재료 ${all.length}종`; $('#fr-n').textContent = all.length;
+  $('#fr-n').textContent = all.length;
   $('#fr-list').innerHTML = edit + (all.length ? `<div class="fr-grid">${tiles}</div>` : '<p class="mu my-none">등록한 재료가 없어요. 「등록」을 눌러 추가해 보세요.</p>');
 }
 // 재료 등록의 단위: 사용자가 쓰지 않고 재료 이름에 맞춰 자동 선택 (숫자만 입력). 필요하면 목록에서 바꿀 수 있음
@@ -1131,28 +1133,20 @@ $('#fr-list').addEventListener('change', e => {
 });
 $('#fr-list').addEventListener('click', e => {
   const tl = e.target.closest('[data-frt]');
-  if (tl) { frOpen = frOpen === tl.dataset.frt ? null : tl.dataset.frt; if (frOpen) $('#fr-form').hidden = true; renderFridge();
+  if (tl) { frOpen = frOpen === tl.dataset.frt ? null : tl.dataset.frt; renderFridge();
     if (frOpen) $('#fr-list .fr-row')?.scrollIntoView?.({ block: 'center', behavior: 'smooth' }); return; }
   const b = e.target.closest('[data-fx]'); if (!b) return;
   const name = b.closest('[data-fr]').dataset.fr, it = fridge().find(x => x.name === name);
   flog(name, b.dataset.fx, { urgent: it ? isUrgent(it) : false, expired: it ? isExpired(it) : false });
   setFridge(fridge().filter(x => x.name !== name)); fridgeChanged();
 });
-// 「+ 등록」(위 오른쪽) · 닫기: 재료 등록 칸 열고 닫기 — 열면 재료 현황은 닫음
-document.addEventListener('click', e => {
-  if (e.target.closest('#fr-form-x')) { $('#fr-form').hidden = true; return; }
-  if (!e.target.closest('#my [data-fr-add]')) return;
-  const fm = $('#fr-form'); fm.hidden = !fm.hidden;
-  if (!fm.hidden) { if (frOpen) { frOpen = null; renderFridge(); } $('#fr-name').focus(); }
-});
 // ---------- 마이페이지 · 5. 털이 리포트: 이번 달 냉장고 기록에서 계산 ----------
-function renderReport() { // v0.9.58: 마이페이지 요약(탭 위) — 이번 달 비움률 + 전체 누적
-  const st = fridgeStats(), all = store.get('flog', []);
-  const tUsed = all.filter(x => x.kind === 'used').length, tDis = all.filter(x => x.kind === 'discard').length;
+function renderReport() { // v0.9.59: 마이페이지 요약(탭 위) — 이번 달 비움률 한 줄 + 이번 주 내 순위·점수(누르면 계산식)
+  const st = fridgeStats(), u = store.get('user', null);
+  const cur = scorePosts(posts.filter(p => inWeek(p, weekRange(0)))), mine = u ? cur.chefs.findIndex(c => c.id === u.id) : -1, me = cur.chefs[mine];
   $('#report').innerHTML = `<div class="report-mini" title="(활용 + 그냥 먹음) ÷ (활용 + 그냥 먹음 + 버림 + 지금 남은 재료) · 이번 달 냉장고 기록 기준">
-      <div class="rm-top"><span class="rm-lb">${st.month}월 비움률 ${typeTag('calc')}</span><b class="rm-rate">${st.rate === null ? '—' : st.rate + '%'}</b></div>
-      <span class="rm-bar"><i style="width:${st.rate || 0}%"></i></span>
-      <div class="rm-stats"><span class="rm-nums"><em>이번 달</em><span>활용 <b>${st.used}</b> · 버림 <b>${st.discard}</b></span></span><span class="rm-nums"><em>전체 누적</em><span>활용 <b>${tUsed}</b> · 버림 <b>${tDis}</b></span></span></div></div>`;
+      <span class="rm-lb">${st.month}월 비움률 ${typeTag('calc')}</span><span class="rm-bar"><i style="width:${st.rate || 0}%"></i></span><b class="rm-rate">${st.rate === null ? '—' : st.rate + '%'}</b></div>
+    <div class="my-rank"><span class="rd-lb">${uiIcon('trophy')}이번 주 내 순위</span>${u ? (me ? `<b>${mine + 1}위</b>${scoreTip(me.pts, me.likes, me.used, 'rd-score', me.posts)}` : '<b>-</b><span class="rd-sub">이번 주 자랑 없음</span>') : '<b>-</b><span class="rd-sub">로그인하면 보여요</span>'}</div>`;
 }
 document.addEventListener('click', e => { if (e.target.closest('#rep-go')) { $('#rec-q').value = ''; flt.mineOnly = true; flt.sort = 'made'; listShown = PAGE; go('list'); } });
 
@@ -1171,8 +1165,8 @@ function deleteUserRecipe(id) {
 let newPhoto = null;
 function setNewPhoto(data) {
   newPhoto = data; const box = $('#n-preview');
-  box.classList.toggle('has-photo', !!data);
-  box.innerHTML = data ? `<img src="${data}" alt="등록할 요리 사진">` : `<span class="photo-plus">${uiIcon('plus')}</span><span>사진 추가</span>`;
+  box.classList.toggle('has-img', !!data); // 요리 자랑하기와 같은 사진 상자
+  box.innerHTML = data ? `<img src="${data}" alt="등록할 요리 사진">` : '';
   $('#n-photo-del').hidden = !data;
 }
 $('#n-photo').addEventListener('change', e => {

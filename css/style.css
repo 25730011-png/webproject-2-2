@@ -1388,3 +1388,97 @@ html.snap{scroll-snap-type:none}
 #my .report-mini .rm-nums{grid-column:auto}
 #my .my-tools .btn.my-new{display:inline-flex;align-items:center;justify-content:center;gap:4px;line-height:1}
 #my .my-tools .btn.my-new .ui-icon{width:16px;height:16px;margin:0}
+
+/* ===== v0.9.59 ===== */
+/* 홈: 내 재료 대표 몇 개를 추천 레시피 아래 한 줄로 (작은 보조 정보) */
+.mine-line{display:flex;align-items:center;gap:8px;margin:10px 0 0}
+.mine-line .mine-lb{flex:none;width:auto;margin:0;font-size:var(--fs-xs);font-weight:700;color:var(--mu)}
+.mine-line .mine-row{flex:1;min-width:0;padding:0}
+.mine-line .mine-row .chip{padding:3px 10px;font-size:var(--fs-xs)}
+.mine-more{flex:none;height:26px;padding:0 9px;border:1px solid var(--ln2);border-radius:999px;background:var(--pn);color:var(--mu);font:inherit;font-size:var(--fs-xs);font-weight:700;cursor:pointer}
+/* 마이 요약: 비움률 한 줄 + 이번 주 내 순위 */
+#my .report-mini{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px 16px;border-radius:var(--r-s) var(--r-s) 0 0}
+#my .report-mini .rm-lb{flex:none;font-size:var(--fs-sm);white-space:nowrap}
+#my .report-mini .rm-bar{flex:1;min-width:30px;height:6px;margin:0}
+#my .report-mini .rm-rate{flex:none;font-size:var(--fs-xl);line-height:1}
+#my .my-rank{display:flex;align-items:center;gap:8px;padding:9px 16px;border-radius:0 0 var(--r-s) var(--r-s);background:var(--ing-bg);font-size:var(--fs-sm)}
+#my .my-rank .rd-lb{display:inline-flex;align-items:center;gap:6px;margin-right:auto;color:var(--ln);font-weight:600}
+#my .my-rank .rd-lb .ui-icon{width:16px;height:16px;color:var(--dk)}
+#my .my-rank b{font-size:var(--fs-md)}
+#my .my-rank .rd-sub{font-size:var(--fs-xs);color:var(--mu)}
+/* 냉장고: 재료 등록 칸 — 항상 보이는 작은 두 줄 (이름 + 등록 / 남은 양 · 단위 · 기한) */
+#my .fr-form{margin-top:12px;padding:10px;border-radius:var(--r-s);box-shadow:none}
+#my .ff-row{display:flex;align-items:center;gap:6px}
+#my .ff-row+.ff-row{margin-top:6px}
+#my .ff-row .in{flex:1;min-width:0;margin:0;padding:8px 10px;font-size:var(--fs-md)}
+#my .ff-row #fr-add{flex:none;display:inline-flex;align-items:center;gap:4px;margin:0;min-height:40px;padding:0 14px;width:auto}
+#my .ff-row #fr-add .ui-icon{width:15px;height:15px;margin:0}
+#my .ff-row #fr-qty{flex:0 0 84px}
+#my .ff-row .sel.fr-unit{flex:0 0 68px;width:68px;margin:0}
+#my .ff-row .sel.fr-unit .sel-btn{padding:8px 6px 8px 10px}
+#my .ff-date{flex:1;min-width:0;display:flex;align-items:center;gap:6px;padding-left:10px;border:1px solid var(--ln2);border-radius:var(--r-s);background:#FAF8F3}
+#my .ff-date span{flex:none;font-size:var(--fs-xs);font-weight:700;color:var(--mu)}
+#my .ff-date .in{border:0;background:none;box-shadow:none;padding:8px 6px 8px 0;font-size:var(--fs-sm)}
+#my .ff-date:focus-within{border-color:var(--dk);background:#fff}
+#my .fr-unit-hint{margin:6px 2px 0;font-size:var(--fs-xs)}
+/* 재료 현황도 같은 크기로 작게 */
+#my .fr-row{margin-top:8px;padding:10px 12px;border-radius:var(--r-s);box-shadow:none}
+#my .fr-row .ff-h{margin-bottom:8px}
+#my .fr-row .ff-h .fr-ico{width:30px;height:30px;font-size:16px}
+#my .fr-row .ff-2{margin-top:0;gap:6px}
+#my .fr-row .ff-f>span{display:none}
+#my .fr-row .ff-f .in{padding:8px 10px}
+#my .fr-row .fr-act{margin-top:8px;gap:6px}
+#my .fr-row .fr-act .btn{min-height:36px}
+
+/* 레시피 등록 = 요리 자랑하기와 같은 틀 (위 #write .w-* 규칙을 그대로) */
+#new .w-photo{position:relative;display:block;margin-top:8px;cursor:pointer}
+#new .w-photo .img{display:flex;align-items:center;justify-content:center;width:100%;height:180px;margin:0;border:1.5px dashed var(--ing-ln);border-radius:var(--r);background:var(--ing-bg);color:transparent;overflow:hidden}
+#new .w-photo .img.has-img{border-style:solid;border-color:var(--ln2)}
+#new .w-photo .img img{width:100%;height:100%;object-fit:cover}
+#new .w-photo-add{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--dk);pointer-events:none}
+#new .w-photo-add .ui-icon{width:30px;height:30px}
+#new .w-photo-add b{font-size:var(--fs-sm)}
+#new .w-photo-add i{font-style:normal;font-size:var(--fs-xs);color:var(--ac)}
+#new .w-photo .img.has-img+.w-photo-add{inset:auto 10px 10px auto;flex-direction:row;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.92);box-shadow:var(--sh)}
+#new .w-photo .img.has-img+.w-photo-add .ui-icon{width:16px;height:16px}
+#new .w-photo .img.has-img+.w-photo-add i{display:none}
+#new .w-field{margin-top:14px}
+#new .w-lb{flex:none;font-size:var(--fs-sm);font-weight:700}
+#new .w-field .w-lb{display:flex;justify-content:space-between;align-items:baseline}
+#new .w-field .in{margin-top:6px}
+#new .w-info{margin-top:12px;padding:4px 14px}
+#new .w-line{display:flex;align-items:center;gap:12px;padding:10px 0}
+#new .w-line+.w-line{border-top:1px solid var(--ln2)}
+#new .w-line .w-lb{width:78px}
+#new .w-line .in{flex:1;min-width:0;margin:0;padding:8px 10px;font-size:var(--fs-sm)}
+#new .w-used-wrap{flex:1;min-width:0}
+#new .w-used-list{display:flex;flex-wrap:wrap;gap:5px;margin:0;padding:0;list-style:none}
+#new .w-used-list:empty{display:none}
+#new .w-used-list .chip{padding:3px 9px;font-size:var(--fs-xs);cursor:default}
+#new .w-used-list .chip i{font-style:normal;color:var(--mu);font-weight:500}
+#new .w-rec{margin-top:6px}
+#new .w-rec.one{display:none}
+#new .w-more{margin-top:12px;font-size:var(--fs-sm)}
+#new .w-more summary{font-weight:700;color:var(--ln)}
+#new .w-more summary .mu{font-weight:400;margin-left:4px;font-size:var(--fs-xs)}
+#new .w-more .row{margin-top:10px}
+#new .w-line .sel{flex:1;margin:0}
+#new .w-line .sel-btn{padding:8px 10px;font-size:var(--fs-sm)}
+#new .w-photo-add i.opt{color:var(--mu)}
+#new .w-field textarea.in{resize:vertical;line-height:1.5}
+#new .w-field .w-lb .req{font-size:var(--fs-xs);font-weight:500;color:var(--ac)}
+#new .w-field .w-lb .mu{font-size:var(--fs-xs);font-weight:400}
+#new .w-more .w-info{margin-top:8px}
+#new #n-photo-del{display:block;margin:6px 0 0 auto;font-size:var(--fs-xs)}
+#new #n-photo-del[hidden]{display:none}
+#new .note{margin-top:10px;font-size:var(--fs-xs)}
+/* ── 글자·버튼 하이어라키 (홈 화면 기준, README 「디자인 기준」) ──
+   화면 제목 h2 = xl/700 · 섹션 제목 h3 = lg/700 · 항목 이름 = md/700 · 필드 이름 = sm/700 · 보조 글 = xs/회색
+   버튼: 화면(카드)마다 진한 초록 1개 → 흰 버튼 → 글자 링크 */
+#write>h2,#new>h2,#cook>h2,#plan .page-heading h2{font-size:var(--fs-xl);font-weight:700;line-height:1.35}
+#write .w-lb,#new .w-lb,#plan .plan-lb,#cook .box-title,#my .fr-form .ff-date span{font-size:var(--fs-sm);font-weight:700;color:var(--ln)}
+#my .fr-form .ff-date span{font-size:var(--fs-xs);color:var(--mu)}
+#write .w-more summary,#new .w-more summary,#plan .meal-more summary{font-size:var(--fs-sm);font-weight:600;color:var(--mu)}
+#write .btn.dk,#new .btn.dk,#cook #cook-go,#cook #cook-submit,#plan .meal-cook{min-height:46px;font-size:var(--fs-md)}
+#my .fr-form #fr-add,#my .my-tools .btn.my-new,#plan #plan-generate{font-size:var(--fs-sm)}

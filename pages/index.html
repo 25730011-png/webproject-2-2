@@ -84,11 +84,6 @@
     <!-- 섹션 1: 내 재료 활용 — 만들 수 있는 레시피(가로 스크롤) + 식사 계획 바로가기를 한 섹션으로 묶음 -->
     <section class="home-group plain" aria-label="내 재료 활용">
     <!-- v0.9.57: 로그인 안 했거나 냉장고가 비었으면 추천 대신 「냉장고 재료 등록」 카드 (재료 등록은 마이페이지 › 냉장고 한 곳에서만) -->
-    <!-- v0.9.58: 내 냉장고 재료 칩은 히어로 밖 (로그인 + 재료가 있을 때만). 누르면 그 재료가 들어간 레시피 -->
-    <div id="home-mine-sec" hidden>
-      <div class="sec-head"><h3>내 냉장고 재료</h3><button class="more-link arrow-only" type="button" data-open-fridge aria-label="냉장고로 가기"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-chevron-right"></use></svg></button></div>
-      <div class="mine-row" id="mine"></div>
-    </div>
     <div class="fridge-cta" id="home-fridge-cta" hidden>
       <span class="fc-ico" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#ui-fridge"></use></svg></span>
       <div class="fc-txt"><b>냉장고 재료 등록</b><span id="home-fridge-cta-sub">냉장고에 있는 재료를 등록하면 내 재료로 만들 수 있는 레시피를 보여 드려요</span></div>
@@ -97,6 +92,8 @@
     <div id="home-reco-sec">
     <div class="sec-head"><h3>내 재료로 만들 수 있는 레시피</h3><button class="more-link arrow-only" data-go="list" aria-label="더보기"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-chevron-right"></use></svg></button></div>
     <div class="hscroll" id="home-reco-wrap" aria-label="내 재료로 만들 수 있는 레시피 (옆으로 넘겨 보기)"><div class="hscroll-track" id="home-reco"></div></div>
+    <!-- v0.9.59: 내 재료는 따로 섹션을 만들지 않고 추천 레시피 아래 한 줄 — 기한이 가까운 순으로 대표 몇 개 + 나머지 개수(누르면 냉장고) -->
+    <div class="mine-line" id="home-mine-sec" hidden><span class="mine-lb">내 재료</span><div class="mine-row" id="mine"></div><button class="mine-more" type="button" id="mine-more" data-open-fridge aria-label="냉장고 재료 모두 보기"></button></div>
     </div>
 
     <!-- 식사 계획: 카드형 배너 (v0.9.43) -->
@@ -184,35 +181,31 @@
   <section class="screen" id="new">
     <div class="back-bar"><button class="back-btn icon-only" type="button" data-back aria-label="돌아가기"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-chevron-left"></use></svg></button></div>
     <h2>레시피 등록</h2>
-    <p class="mu">내가 아는 레시피를 추가해요. 등록한 레시피는 <span class="flag flag-U">U</span> 표식으로 목록·검색에 함께 나와요.</p>
-    <form id="new-form" class="box" novalidate>
-      <label class="lb" for="n-name" style="margin-top:0">레시피 이름 <span class="req">*</span></label>
-      <input class="in" id="n-name" maxlength="30" placeholder="예: 두부김치" required>
-      <div class="grid2">
-        <div><label class="lb" for="n-category">분류 <span class="req">*</span></label>
-          <select class="in" id="n-category" required><option value="">선택</option><option>밥</option><option value="일품">일품요리</option><option value="국&amp;찌개">국·찌개</option><option>반찬</option></select></div>
-        <div><label class="lb" for="n-method">조리 방법 <span class="req">*</span></label>
-          <select class="in" id="n-method" required><option value="">선택</option><option>볶기</option><option>끓이기</option><option>굽기</option><option>찌기</option><option>기타</option></select></div>
-        <div><label class="lb" for="n-servings">원본 레시피의 기준 인분 (선택)</label><input class="in" id="n-servings" type="number" min="0.1" max="100" step="any" placeholder="확인한 경우 입력"></div>
-        <div><label class="lb" for="n-time">조리 시간 (분)</label><input class="in" id="n-time" type="number" min="1" max="600" placeholder="예: 20"></div>
-        <div><label class="lb" for="n-level">난이도</label>
-          <select class="in" id="n-level"><option value="">선택</option><option>쉬움</option><option>보통</option><option>어려움</option></select></div>
-      </div>
-      <label class="lb" for="n-ing">재료 <span class="req">*</span> <span class="mu" style="font-weight:400">쉼표로 구분</span></label>
-      <textarea class="in" id="n-ing" rows="2" placeholder="두부 1모, 김치 1컵, 돼지고기 100g, 대파 1/2대" required></textarea>
-      <label class="lb" for="n-steps">조리 순서 <span class="req">*</span> <span class="mu" style="font-weight:400">한 줄에 한 단계</span></label>
-      <textarea class="in" id="n-steps" rows="4" placeholder="김치와 돼지고기를 볶는다&#10;두부를 데친다&#10;접시에 담는다" required></textarea>
-      <label class="lb" for="n-tip">조리 팁 <span class="mu" style="font-weight:400">선택</span></label>
-      <input class="in" id="n-tip" maxlength="200" placeholder="예: 묵은지를 쓰면 더 맛있어요">
-      <span class="lb">요리 사진 <span class="mu" style="font-weight:400">선택 · 직접 찍거나 앨범에서</span></span>
-      <label class="photo-add" for="n-photo" id="n-preview"><span class="photo-plus"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#ui-plus"></use></svg></span><span>사진 추가</span></label>
-      <input id="n-photo" type="file" accept="image/*" capture="environment" hidden>
+    <!-- v0.9.59: 요리 자랑하기와 같은 틀 — ① 사진 ② 이름 ③ 분류·조리 방법 ④ 재료 ⑤ 조리 순서, 나머지(시간·난이도·인분·팁)는 「더 적기」 안 -->
+    <form id="new-form" novalidate>
+      <label class="w-photo" for="n-photo"><span class="img" id="n-preview"></span><span class="w-photo-add"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-camera"></use></svg><b>요리 사진</b><i class="opt">선택</i></span></label>
+      <input id="n-photo" aria-label="요리 사진" type="file" accept="image/*" hidden>
       <button class="link-btn" type="button" id="n-photo-del" hidden>사진 지우기</button>
-      <p class="mu" id="n-author" style="margin-top:10px">작성자: 익명</p>
+      <div class="w-field"><label class="w-lb" for="n-name">이름 <span class="req">필수</span></label><input class="in" id="n-name" maxlength="30" placeholder="예: 두부김치" required></div>
+      <div class="box w-info">
+        <div class="w-line"><span class="w-lb">분류</span><select class="in" id="n-category" aria-label="분류" required><option value="">선택</option><option>밥</option><option value="일품">일품요리</option><option value="국&amp;찌개">국·찌개</option><option>반찬</option></select></div>
+        <div class="w-line"><span class="w-lb">조리 방법</span><select class="in" id="n-method" aria-label="조리 방법" required><option value="">선택</option><option>볶기</option><option>끓이기</option><option>굽기</option><option>찌기</option><option>기타</option></select></div>
+      </div>
+      <div class="w-field"><label class="w-lb" for="n-ing">재료 <span class="mu">쉼표로 구분</span></label><textarea class="in" id="n-ing" rows="2" placeholder="두부 1모, 김치 1컵, 돼지고기 100g" required></textarea></div>
+      <div class="w-field"><label class="w-lb" for="n-steps">조리 순서 <span class="mu">한 줄에 한 단계</span></label><textarea class="in" id="n-steps" rows="4" placeholder="김치와 돼지고기를 볶는다&#10;두부를 데친다&#10;접시에 담는다" required></textarea></div>
+      <details class="w-more" id="n-more"><summary>더 적기 <span class="mu">시간 · 난이도 · 인분 · 팁 (선택)</span></summary>
+        <div class="box w-info">
+          <div class="w-line"><label class="w-lb" for="n-time">조리 시간</label><input class="in" id="n-time" type="number" min="1" max="600" placeholder="분"></div>
+          <div class="w-line"><span class="w-lb">난이도</span><select class="in" id="n-level" aria-label="난이도"><option value="">선택</option><option>쉬움</option><option>보통</option><option>어려움</option></select></div>
+          <div class="w-line"><label class="w-lb" for="n-servings">기준 인분</label><input class="in" id="n-servings" type="number" min="0.1" max="100" step="any" placeholder="확인한 경우만"></div>
+          <div class="w-line"><label class="w-lb" for="n-tip">조리 팁</label><input class="in" id="n-tip" maxlength="200" placeholder="예: 묵은지를 쓰면 더 맛있어요"></div>
+        </div>
+      </details>
+      <p class="mu" id="n-author" hidden>작성자: 익명</p>
       <p class="err-msg" id="n-msg" hidden></p>
       <button class="btn dk" type="submit">레시피 등록</button>
     </form>
-    <p class="note">영양 정보는 입력받지 않으며, ‘정보 없음’으로 표시해요. 등록한 레시피는 이 브라우저에 저장돼요.</p>
+    <p class="note">영양 정보는 ‘정보 없음’으로 표시해요.</p>
   </section>
 
   
@@ -294,7 +287,7 @@
       <button class="btn dk sm" type="button" data-go="login" id="my-login">로그인</button>
       <button class="icon-btn my-out" type="button" id="my-logout" aria-label="로그아웃" title="로그아웃" hidden><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-logout"></use></svg></button>
     </div>
-    <!-- v0.9.58 요약: 이번 달 비움률 + 전체 누적 (탭 위, 항상 보임) -->
+    <!-- v0.9.59 요약: 이번 달 비움률 + 이번 주 내 순위·점수 (탭 위) -->
     <div id="report"></div>
     <div class="tabs icon-tabs"><button class="on" data-tab="fr"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-fridge"></use></svg><span>냉장고 <b class="tab-n" id="fr-n">0</b></span></button><button data-tab="mine"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-book"></use></svg><span>내 레시피 <b class="tab-n" id="mine-n">0</b></span></button><button data-tab="posts"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-feed"></use></svg><span>내 자랑 <b class="tab-n" id="posts-n">0</b></span></button><button data-tab="fav"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-star"></use></svg><span>즐겨찾기 <b class="tab-n" id="fav-n">0</b></span></button></div>
     <div class="pane" data-pane="fav"><div id="fav-list"></div></div>
@@ -306,17 +299,11 @@
       <div class="my-tools"><div class="in-search my-search"><input class="in" id="posts-q" type="search" placeholder="내 자랑 검색" aria-label="내 자랑 검색" autocomplete="off"><span class="in-search-btn" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-search"></use></svg></span></div></div>
       <div id="posts-list"></div>
     </div>
-    <!-- v0.9.58 냉장고 탭: [재료 n종 · + 등록] → 재료 등록 칸 / 재료 현황(고른 재료)이 바로 위에 → 재료 타일 -->
+    <!-- v0.9.59 냉장고 탭: 재료 등록 칸(항상 보임, 작게) → 재료 현황(고른 재료) → 재료 타일 -->
     <div class="pane on" data-pane="fr">
-      <div class="my-tools"><span class="my-count" id="fr-count">재료 0종</span><button class="btn dk sm my-new" type="button" data-fr-add aria-label="재료 등록"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-plus"></use></svg>등록</button></div>
-      <div class="box fr-form" id="fr-form" hidden>
-        <div class="ff-h"><b>재료 등록</b><button class="ff-x" type="button" id="fr-form-x" aria-label="재료 등록 닫기"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-close"></use></svg></button></div>
-        <div class="ff-f"><span>이름</span><input class="in" id="fr-name" placeholder="예: 두부" aria-label="재료 이름" autocomplete="off"></div>
-        <div class="ff-2">
-          <div class="ff-f"><span>남은 양</span><div class="ff-qty"><input class="in" id="fr-qty" inputmode="decimal" aria-label="남은 양 (숫자)" placeholder="숫자"><select class="in fr-unit" id="fr-unit" aria-label="단위 (재료에 맞춰 자동 선택)"></select></div></div>
-          <div class="ff-f"><span>보관 기한</span><input class="in" id="fr-exp" type="date" aria-label="보관 기한"></div>
-        </div>
-        <button class="btn dk" id="fr-add" type="button">등록</button>
+      <div class="box fr-form" id="fr-form">
+        <div class="ff-row"><input class="in" id="fr-name" placeholder="재료 이름 (예: 두부)" aria-label="재료 이름" autocomplete="off"><button class="btn dk sm" id="fr-add" type="button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-plus"></use></svg>등록</button></div>
+        <div class="ff-row"><input class="in" id="fr-qty" inputmode="decimal" aria-label="남은 양 (숫자)" placeholder="남은 양"><select class="in fr-unit" id="fr-unit" aria-label="단위 (재료에 맞춰 자동 선택)"></select><label class="ff-date"><span>기한</span><input class="in" id="fr-exp" type="date" aria-label="보관 기한"></label></div>
         <p class="mu fr-unit-hint" id="fr-unit-hint" hidden>단위는 재료 이름에 맞춰 자동으로 골라요.</p></div>
       <div id="fr-list"></div>
     </div>
