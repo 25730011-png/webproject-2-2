@@ -1256,3 +1256,135 @@ html.snap{scroll-snap-type:none}
 .plan-day.on{border-color:var(--dk);background:var(--dk);color:#fff}
 .plan-day.on b{color:#fff}
 .plan-links:empty,.plan-links:not(:has(button:not([hidden]))){display:none}
+
+/* ===== v0.9.58 ===== */
+/* 홈: 히어로는 검색만, 내 냉장고 재료는 아래 섹션 (한 줄, 옆으로 넘김) */
+.mine-row{display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
+.mine-row::-webkit-scrollbar{display:none}
+.mine-row .chip{flex:none;background:var(--pn)}
+#home-mine-sec{margin-bottom:6px}
+/* 식사 계획 */
+#plan .plan-note{margin:12px 0 0;font-size:var(--fs-xs);color:var(--mu)}
+#plan .meal-nav{border:0;background:none;gap:6px;overflow:visible}
+#plan .meal-nav button{width:34px;height:34px;border-radius:50%;background:var(--ing-bg);color:var(--dk);transition:background .15s}
+#plan .meal-nav button+button{border-left:0}
+#plan .meal-nav button:hover:not(:disabled){background:#D5EBDD}
+#plan .meal-nav button .ui-icon{width:18px;height:18px}
+#plan .meal-nav button:disabled{opacity:1;background:var(--ph);color:#C9C4B8}
+#plan .meal-ing{margin:8px 0 0;padding:10px 12px;border-radius:var(--r-s);background:#FAF8F3;display:grid;gap:8px}
+#plan .meal-ing>div{display:grid;grid-template-columns:58px minmax(0,1fr);gap:8px;align-items:start}
+#plan .meal-ing dt{padding-top:3px;font-size:var(--fs-xs);font-weight:700;color:var(--mu)}
+#plan .meal-ing dd{margin:0;display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+#plan .meal-ing .chip{padding:3px 9px;font-size:var(--fs-xs);cursor:default}
+/* 요리하기 ①②③ */
+#cook .cook-steps{position:relative;display:flex;gap:0;margin:10px 0 14px;padding:0;counter-reset:cs}
+#cook .cook-steps li{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;padding:0;background:none;border-radius:0;color:var(--mu);font-size:var(--fs-xs);font-weight:600;counter-increment:cs}
+#cook .cook-steps li::before{content:counter(cs);position:relative;z-index:1;display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--ph);color:var(--mu);font-weight:700;font-size:var(--fs-sm)}
+#cook .cook-steps li+li::after{content:"";position:absolute;top:13px;right:calc(50% + 18px);left:calc(-50% + 18px);height:2px;background:var(--ln2)}
+#cook .cook-steps li.on{background:none;color:var(--ln);font-weight:700}
+#cook .cook-steps li.on::before{background:var(--dk);color:#fff;box-shadow:0 0 0 4px var(--ing-bg)}
+#cook .cook-steps li.done{background:none;color:var(--dk)}
+#cook .cook-steps li.done::before{content:"✓";background:var(--ing-bg);color:var(--dk)}
+#cook .cook-steps li.on::after,#cook .cook-steps li.done::after{background:var(--dk)}
+#cook #cook-form,#cook .cook-done{padding:16px}
+#cook .cook-hint{margin:0 0 6px;font-size:var(--fs-xs);color:var(--mu)}
+#cook .cook-row{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--ln2)}
+#cook .cook-row:last-child{border-bottom:0}
+#cook .cr-ico{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:var(--ing-bg);font-size:20px;line-height:1}
+#cook .cr-ico .fr-letter{font-style:normal;font-size:15px;font-weight:700;color:var(--dk)}
+#cook .cr-name{display:flex;flex-direction:column;min-width:0}
+#cook .cr-name b{font-size:var(--fs-md);line-height:1.3}
+#cook .cr-name .mu{font-size:var(--fs-xs)}
+#cook .cr-in{display:flex;align-items:center;gap:0;height:40px;padding:0 2px;border:1px solid var(--ln2);border-radius:999px;background:#FAF8F3}
+#cook .cr-b{width:32px;height:34px;border:0;border-radius:50%;background:none;color:var(--dk);font:inherit;font-size:18px;font-weight:700;cursor:pointer}
+#cook .cr-in .cook-amount{width:46px;margin:0;padding:0;border:0;background:none;box-shadow:none;text-align:right;font-weight:700;font-size:var(--fs-md);-moz-appearance:textfield}
+#cook .cr-in .cook-amount::-webkit-outer-spin-button,#cook .cr-in .cook-amount::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+#cook .cr-in:focus-within{border-color:var(--dk);background:#fff}
+#cook .cr-unit{min-width:0;padding:0 2px 0 3px;font-size:var(--fs-xs);font-weight:600;color:var(--mu);text-align:left}
+#cook .cr-fix{font-size:var(--fs-xs)}
+#cook .cook-miss{display:grid;grid-template-columns:58px minmax(0,1fr);gap:8px;align-items:start;margin-top:12px;padding:10px 12px;border-radius:var(--r-s);background:#FAF8F3}
+#cook .cm-lb{padding-top:3px;font-size:var(--fs-xs);font-weight:700;color:var(--mu)}
+#cook .cm-chips{display:flex;flex-wrap:wrap;gap:5px}
+#cook .cm-chips .chip{padding:3px 9px;font-size:var(--fs-xs);cursor:default}
+#cook .cook-miss .link-btn{grid-column:2;justify-self:start;font-size:var(--fs-xs)}
+#cook .box-title{display:block;font-size:var(--fs-sm);color:var(--mu);font-weight:700}
+#cook .cook-summary{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 18px}
+#cook .cook-summary li{display:inline-flex;gap:5px;padding:5px 12px;border:0;border-radius:999px;background:var(--ing-bg);color:var(--dk);font-size:var(--fs-sm)}
+#cook .cook-summary li b{font-weight:700}
+#cook .steps{counter-reset:st;margin-top:8px}
+#cook .steps li{position:relative;padding:0 0 14px 38px;border:0;font-size:var(--fs-sm);line-height:1.6;counter-increment:st;min-height:28px}
+#cook .steps li:not(.mu)::before{content:counter(st);position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--ph);color:var(--ln);font-size:var(--fs-xs);font-weight:700}
+#cook .steps li:not(:last-child)::after{content:"";position:absolute;left:12.5px;top:30px;bottom:4px;width:1px;background:var(--ln2)}
+#cook .cook-ok{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+#cook .cook-ok-ico{flex:none;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:var(--dk);color:#fff}
+#cook .cook-ok-ico .ui-icon{width:24px;height:24px}
+#cook .cook-ok b{display:block;font-size:var(--fs-lg);line-height:1.3}
+#cook .cook-ok span:not(.cook-ok-ico){font-size:var(--fs-xs);color:var(--mu)}
+#cook .cook-diff{margin:10px 0 4px;padding:2px 12px;border-radius:var(--r-s);background:#FAF8F3}
+#cook .cook-diff li{align-items:center;padding:10px 0;font-size:var(--fs-sm)}
+#cook .cook-diff li:last-child{border-bottom:0}
+#cook .cook-diff li span{color:var(--mu)}
+#cook .cook-diff li span i{font-style:normal;margin:0 2px;color:#C9C4B8}
+#cook .cook-diff li span strong{color:var(--ln);font-weight:700}
+#cook .cook-diff li em{min-width:0;padding:2px 9px;border-radius:999px;background:#FFF1EA;font-size:var(--fs-xs)}
+#cook .next-row{margin-top:14px}
+/* 랭킹 머리: 크게, 아래 목록과 구분되는 초록 카드 */
+#rank .rank-top{margin:6px 0 18px;padding:22px 18px 16px;border-radius:var(--r);background:linear-gradient(160deg,#236F4F,#17513A);color:#fff;box-shadow:var(--sh2)}
+#rank .rank-head{min-height:0;align-items:flex-start}
+#rank .rank-head h2{color:#fff;font-size:26px;line-height:1.25;letter-spacing:-.02em}
+#rank .rank-top p.mu{margin-top:8px;color:rgba(255,255,255,.82);font-size:var(--fs-sm)}
+#rank .rank-month .sel-btn{background:#fff;border-color:#fff;color:var(--ln)}
+#rank .rank-top .rank-guide{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.18);color:rgba(255,255,255,.9)}
+#rank .rank-top .rank-guide summary{color:#fff}
+#rank .rank-top .rank-guide p.mu{color:rgba(255,255,255,.75);font-size:var(--fs-xs)}
+#rank .rank-top .score-table{color:var(--ln)}
+#rank .filter-chips{margin-bottom:6px}
+/* 마이페이지: 요약(비움률 + 누적) · 탭 숫자 · 검색/등록 줄 */
+#my .report-mini{display:block;margin-top:14px;padding:14px 16px;border-radius:var(--r);background:linear-gradient(160deg,#236F4F,#17513A);color:#fff}
+#my .rm-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+#my .report-mini .rm-lb{font-size:var(--fs-sm);opacity:.95}
+#my .report-mini .rm-rate{font-size:28px;line-height:1.1;letter-spacing:-.02em}
+#my .report-mini .rm-bar{display:block;height:6px;margin:10px 0 12px}
+#my .rm-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#my .report-mini .rm-nums{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:var(--r-s);background:rgba(255,255,255,.12);font-size:var(--fs-sm);opacity:1}
+#my .report-mini .rm-nums em{font-style:normal;font-size:var(--fs-xs);opacity:.8}
+#my .tabs.icon-tabs{margin-top:12px}
+#my .tabs.icon-tabs .tab-n{margin-left:1px;font-weight:700;color:var(--dk)}
+#my .tabs.icon-tabs button:not(.on) .tab-n{color:var(--mu)}
+#my .my-tools{display:flex;align-items:center;gap:8px;margin-top:12px}
+#my .my-tools .my-search{flex:1;min-width:0;margin:0}
+#my .my-tools .my-search .in{margin:0;padding-top:9px;padding-bottom:9px;font-size:var(--fs-sm)}
+#my .my-tools .my-search .in-search-btn{pointer-events:none}
+#my .my-tools .my-search .ui-icon{width:18px;height:18px}
+#my .my-tools .btn.my-new{flex:none;margin:0 0 0 auto;min-height:40px;padding:6px 16px}
+#my .my-count{font-size:var(--fs-sm);font-weight:700;color:var(--ln)}
+#my .my-none{margin:18px 2px;text-align:center}
+/* 냉장고: 재료 등록 칸 · 재료 현황 (같은 카드 모양) */
+#my .fr-form,#my .fr-row{display:block;margin-top:10px;padding:14px;border:1px solid var(--ln2);border-radius:var(--r);background:var(--pn);box-shadow:var(--sh)}
+#my .fr-row.urgent{border-color:#F1C3B0;background:var(--pn)}
+#my .fr-row.over{background:var(--pn)}
+#my .ff-h{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+#my .ff-h b{font-size:var(--fs-md)}
+#my .ff-h .fr-ico{flex:none;display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:var(--ing-bg);font-size:19px;line-height:1}
+#my .ff-h .fr-letter{font-style:normal;font-size:15px;font-weight:700;color:var(--dk)}
+#my .ff-x{margin-left:auto;display:flex;align-items:center;justify-content:center;width:32px;height:32px;border:0;border-radius:50%;background:none;color:var(--mu);cursor:pointer}
+#my .ff-x .ui-icon{width:18px;height:18px}
+#my .ff-f{display:flex;flex-direction:column;gap:5px;min-width:0}
+#my .ff-f>span{font-size:var(--fs-xs);font-weight:700;color:var(--mu)}
+#my .ff-f .in{width:100%;margin:0;padding:10px 12px;font-size:var(--fs-md)}
+#my .ff-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:10px}
+#my .ff-qty{display:flex;gap:6px}
+#my .ff-qty .in{flex:1;min-width:0}
+#my .ff-qty .sel.fr-unit{width:72px}
+#my .ff-qty .sel.fr-unit .sel-btn{padding:10px 8px 10px 10px}
+#my .fr-form .btn.dk{margin-top:14px}
+#my .fr-unit-hint{margin:8px 0 0}
+#my .fr-act{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+#my .fr-act .btn{margin:0;display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;font-size:var(--fs-sm)}
+#my .fr-act .btn .ui-icon{width:16px;height:16px}
+#my .fr-act .fr-ok{border-color:var(--dk);color:var(--dk)}
+#my .fr-act .fr-bin{border-color:#E7B4A5;color:#B8432A}
+#my .fr-grid{margin-top:12px}
+#my .report-mini .rm-nums{grid-column:auto}
+#my .my-tools .btn.my-new{display:inline-flex;align-items:center;justify-content:center;gap:4px;line-height:1}
+#my .my-tools .btn.my-new .ui-icon{width:16px;height:16px;margin:0}

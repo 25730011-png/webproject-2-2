@@ -61,17 +61,13 @@
       if (!m.recipeId) return `<article class="card meal"><p class="meal-when">${no}번째 끼니 · ${dayKo(m.date)}</p><p class="mu">${esc(m.reason)}</p></article>`;
       // v0.9.54: 카드를 한 줄로 — 사진 · (몇 번째·날짜 / 요리 이름 / 내 재료 n종) · 다른 요리 아이콘. 진한 「조리하기」는 지금 만들 끼니에만, 나머지 정보는 「재료·계산 보기」 안으로
       const r = recipes.find(x => x.id === Number(m.recipeId));
+      const miss = (typeof cleanIngNames === 'function' ? cleanIngNames(m.missingNames) : (m.missingNames || [])).filter(x => !m.matched.includes(x)); // 있는 재료와 겹치는 이름은 뺌
       return `<article class="card meal${done ? ' done' : now ? ' now' : ''}"><div class="meal-row"><div class="meal-top" data-go="detail" data-id="${Number(m.recipeId)}" role="button" tabindex="0" aria-label="${esc(m.recipeName)} 레시피 보기">${r && typeof imgBox === 'function' ? imgBox(r, '', '요리 사진', typeof thumbOf === 'function' ? thumbOf(r) : undefined) : ''}
         <div><p class="meal-when">${done ? '' : `${no}번째 끼니 · `}${dayKo(m.date)}${done ? ' · 조리 완료' : ''}</p><b>${esc(m.recipeName)}</b><p class="meal-count">내 재료 ${m.matched.length}종</p></div></div>
         ${can ? `<span class="meal-nav"><button type="button" data-plan-prev="${i}" aria-label="이전 요리로" title="이전 요리로"${past.length && past[past.length - 1].i === i ? '' : ' disabled'}>${uiIcon('chevron-left')}</button><button type="button" data-plan-replace="${i}" aria-label="다른 요리로" title="다른 요리로">${uiIcon('chevron-right')}</button></span>` : ''}</div>
-      <details class="meal-more"><summary>재료·계산 보기</summary>
-        <p class="meal-use">${m.matched.map(x => `<span class="chip">${esc(x)}</span>`).join('')}</p>
-        ${m.urgent.length ? `<p>기한이 가까운 재료: ${m.urgent.map(s => `${esc(s.name)} (${esc(s.exp)})`).join(' · ')}</p>` : ''}
-        ${m.linked.length ? `<p>앞 끼니에서 이어 쓰는 재료: ${m.linked.map(esc).join(' · ')}</p>` : ''}
-        ${m.predictedUse?.length ? `<p>쓸 양: ${m.predictedUse.map(q=>`${esc(q.name)} ${q.amount}${esc(q.unit)}`).join(' · ')}</p><p>예상 남은 양: ${m.remainingQuantity.length ? m.remainingQuantity.map(q=>`${esc(q.name)} ${esc(q.qty)}`).join(' · ') : '내 재료 모두 사용'}</p>` : ''}
-        ${m.missingNames?.length ? `<p>더 필요한 재료: ${m.missingNames.map(esc).join(' · ')}</p>` : ''}
-        <p>전체 재료: ${esc(m.ingredientsText)}</p>
-        <p class="mu">${done ? '실제 사용량이 냉장고에 반영됐어요.' : m.quantityStatus === 'verified' ? '1인분 수량 기준으로 계산했어요.' : '기준 인분·수량을 확인해야 하는 레시피예요.'} ${typeof typeTag === 'function' ? typeTag('calc') : ''}</p></details>
+      <details class="meal-more"><summary>재료 보기</summary>
+        <dl class="meal-ing"><div><dt>있는 재료</dt><dd>${m.matched.map(x => `<span class="chip ing${m.urgent.some(s => s.name === x) ? ' urgent' : ''}">${esc(x)}</span>`).join('')}</dd></div>
+        ${miss.length ? `<div><dt>더 필요</dt><dd>${miss.slice(0, 8).map(x => `<span class="chip gr">${esc(x)}</span>`).join('')}${miss.length > 8 ? `<span class="mu">+${miss.length - 8}</span>` : ''}</dd></div>` : ''}</dl></details>
       ${can && now ? `<button class="btn dk meal-cook" type="button" data-plan-cook="${i}">조리하기</button>` : ''}</article>`; };
     const rows = plan.meals.map((m, i) => ({ m, i })), todo = rows.filter(x => x.m.status !== 'completed'), doneRows = rows.filter(x => x.m.status === 'completed');
     $('#plan-results').innerHTML = todo.map((x, k) => card(x.m, x.i, k + 1)).join('')
@@ -101,7 +97,7 @@
     if (!$('#plan-start').value || $('#plan-start').value < dateKey(new Date())) $('#plan-start').value = dateKey(new Date());
     renderDays();
     $('#plan-generate').disabled = !recipes.length;
-    status(loadFailed ? '레시피를 불러오지 못했어요. 새로고침 후 다시 시도해 주세요.' : !recipes.length ? '레시피를 불러오는 중이에요. 잠시 후 다시 열어 주세요.' : plan && (JSON.stringify(plan.stockSnapshot) !== snapshot() || plan.start < dateKey(new Date())) ? (plan.meals.some(m => m.status === 'completed') ? '' : '냉장고나 날짜가 바뀌었어요. 계획을 다시 만들어 주세요.') : '실제 레시피와 직접 등록한 재료를 사용해요. 예시 레시피·예시 냉장고는 제외해요.');
+    status(loadFailed ? '레시피를 불러오지 못했어요. 새로고침 후 다시 시도해 주세요.' : !recipes.length ? '레시피를 불러오는 중이에요. 잠시 후 다시 열어 주세요.' : plan && (JSON.stringify(plan.stockSnapshot) !== snapshot() || plan.start < dateKey(new Date())) ? (plan.meals.some(m => m.status === 'completed') ? '' : '냉장고나 날짜가 바뀌었어요. 계획을 다시 만들어 주세요.') : '');
     if (plan && plan.people !== 1) status('이전 여러 인분 계획은 보관했어요. 혼자 먹는 한 끼 기준으로 새 계획을 만들어 주세요.');
     render();
   }

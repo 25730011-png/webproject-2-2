@@ -54,8 +54,8 @@ async def main():
         await pg.click('#login [data-back]'); await wait(400)
         await pg.click('.tabbar [data-go="my"]'); await wait(400)
         if await E("document.querySelector('#my .tabs .on').dataset.tab") != 'fr': await pg.click('#my [data-tab="fr"]')
-        await pg.click('#fr-list .fr-tile.add'); await wait(300)
-        check('F02', '홈(로그인 전): 추천 대신 「냉장고 재료 등록」 카드 → 로그인 안내 / 마이페이지 냉장고 첫 칸 「재료 등록」 → 등록 칸', cta and to_login and await scr() == 'my' and not await E("document.querySelector('#fr-form').hidden"), f'cta={cta} login={to_login}')
+        await pg.click('#my [data-fr-add]'); await wait(300)
+        check('F02', '홈(로그인 전): 추천 대신 「냉장고 재료 등록」 카드 → 로그인 안내 / 마이페이지 냉장고 「+ 등록」 → 등록 칸', cta and to_login and await scr() == 'my' and not await E("document.querySelector('#fr-form').hidden"), f'cta={cta} login={to_login}')
         await add_ing('두부', 1); await add_ing('김치', 300); await add_ing('계란', 4)
         fr = await E("fridge().map(x => x.name + ' ' + x.qty)")
         check('F03', '재료 등록(로그인 없이): 두부·김치·계란 → 단위 자동, 냉장고 타일 표시', len(fr) == 3 and await E("document.querySelectorAll('#fr-list .fr-tile:not(.add)').length") == 3, fr)
@@ -248,7 +248,7 @@ async def main():
         # ───────── D. 보조 흐름 ─────────
         # 레시피 등록 → 내 레시피
         await pg.click('.tabbar [data-go="my"]'); await wait(400); await pg.click('#my [data-tab="mine"]'); await wait(300)
-        await pg.click('#mine-list [data-go="new"]'); await wait(400)
+        await pg.click('#my [data-pane="mine"] [data-go="new"]'); await wait(400)
         await pg.fill('#n-name', '플로우 점검 볶음밥'); await pg.fill('#n-ing', '밥 1공기, 계란 1개, 대파 1대'); await pg.fill('#n-steps', '대파를 썬다\n계란을 볶는다\n밥을 넣고 볶는다')
         if await pg.query_selector('#n-time'): await pg.fill('#n-time', '10')
         for sid in ['#n-category', '#n-method', '#n-level']:

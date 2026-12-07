@@ -60,13 +60,7 @@ document.addEventListener('click', e => {
 function syncFind() { flt.mineOnly = myIngredients().length > 0; if (!flt.mineOnly) flt.allMine = false; homeCount(); }
 // 홈 검색·조건 → 레시피 화면으로. 조건은 flt 하나를 홈·레시피 화면이 같이 씀
 // 홈 「레시피 찾기」는 재료 기반만: 보유 재료가 들어간 레시피 수를 버튼에 보여주고, 누르면 레시피 화면을 '보유 재료만' 켠 채 연다 (검색어·조건은 레시피 화면에서)
-function homeCount() {
-  if (!recipes.length) return;
-  const mine = myIngredients();
-  const n = mine.length ? recipes.filter(p => matchCount(p, mine) > 0).length : recipes.length;
-  $('#home-go').innerHTML = (mine.length ? (n ? '내 재료로 레시피 보기' : '이 재료가 들어간 레시피가 없어요') : '전체 레시피 보기') + ' ' + uiIcon('chevron-right'); // 건수는 표시하지 않음
-  $('#home-go').disabled = !n;
-}
+function homeCount() {} // v0.9.58: 히어로의 「레시피 보기」 링크 삭제 — 할 일 없음
 // 홈 「레시피 찾기」: 요리 이름·재료로 레시피 검색 → 레시피 화면 (재료 등록은 마이페이지 › 냉장고)
 function homeSearch() {
   const v = $('#ing-q').value.trim(); if (!v) { $('#ing-q').focus(); return; }
@@ -74,10 +68,6 @@ function homeSearch() {
   $('#rec-q').value = v; $('#ing-q').value = ''; listShown = PAGE; go('list');
 }
 $('#ing-search').addEventListener('click', homeSearch);
-$('#home-go').addEventListener('click', () => {
-  $('#rec-q').value = ''; Object.assign(flt, { category: null, time: null, level: null, method: null, flag: null, allMine: false });
-  flt.mineOnly = myIngredients().length > 0; listShown = PAGE; go('list');
-});
 // 캐러셀(인기 요리 3장): 좌우 스와이프 + 점
 function makeCarousel(root, track, dots) {
   const st = { i: 0, n: 0 };
@@ -106,7 +96,8 @@ const dTag = it => { const d = dday(it.exp); if (d === null) return ''; return `
 const loggedIn = () => !!store.get('user', null);
 function renderMine() {
   const f = loggedIn() ? [...fridge()].sort((a, b) => (dday(a.exp) ?? 999) - (dday(b.exp) ?? 999)) : [];
-  $('#mine').innerHTML = f.length ? `<span class="mine-lb">내 냉장고 재료</span>` + f.map(it => `<button type="button" class="chip ing${isUrgent(it) ? ' urgent' : ''}" data-ing="${esc(it.name)}" aria-label="${esc(it.name)}이(가) 들어간 레시피 보기">${esc(it.name)}</button>`).join('') : '';
+  $('#home-mine-sec').hidden = !f.length; // v0.9.58: 히어로 밖 「내 냉장고 재료」 섹션
+  $('#mine').innerHTML = f.length ? f.map(it => `<button type="button" class="chip ing${isUrgent(it) ? ' urgent' : ''}" data-ing="${esc(it.name)}" aria-label="${esc(it.name)}이(가) 들어간 레시피 보기">${esc(it.name)}</button>`).join('') : '';
 }
 function syncTopUrgent() { // 상단 임박 재료 아이콘: 개수 배지 (0이면 숨김)
   const n = fridge().filter(isUrgent).length, b = $('#top-urgent-n'); if (!b) return;
@@ -119,7 +110,7 @@ $('#mine').addEventListener('click', e => {
   $('#rec-q').value = c.dataset.ing; flt.mineOnly = false; listShown = PAGE; go('list'); // 재료 칩 → 그 재료가 들어간 레시피
 });
 // 「냉장고 재료 등록」 카드: 로그인했으면 마이페이지 › 냉장고(등록 칸 열림), 아니면 로그인 → 로그인 뒤 냉장고로
-function openFridgeTab() { go('my'); $('#my [data-tab="fr"]')?.click(); const fm = $('#fr-form'); if (fm) { fm.hidden = false; $('#fr-name').focus(); } }
+function openFridgeTab() { go('my'); $('#my [data-tab="fr"]')?.click(); const fm = $('#fr-form'); if (fm) { frOpen = null; renderFridge(); fm.hidden = false; $('#fr-name').focus(); } }
 document.addEventListener('click', e => {
   if (!e.target.closest('#home-fridge-go')) return;
   if (loggedIn()) return openFridgeTab();
@@ -629,7 +620,6 @@ function showLoadError(error) {
   $('#count').textContent = '불러오기 실패';
   $('#cards').innerHTML = '';
   $('#list-state').innerHTML = loadErrorHtml(error.message);
-  $('#home-go').disabled = true;
 }
 
 // 필드 유형 판단: meta 목록에서 찾아 api → real → dummy 순으로 확인
@@ -917,6 +907,7 @@ function renderHomeReco() {
   // v0.9.57: 로그인 안 했거나 냉장고가 비었으면 추천을 숨기고 「냉장고 재료 등록」 카드
   const showReco = loggedIn() && fridge().length > 0;
   $('#home-reco-sec').hidden = !showReco; $('#home-fridge-cta').hidden = showReco;
+  $('#home-plan').hidden = !loggedIn(); // 식사 계획은 로그인 후에만
   $('#home-fridge-cta-sub').textContent = loggedIn() ? '냉장고에 있는 재료를 등록하면 내 재료로 만들 수 있는 레시피를 보여 드려요' : '로그인하고 냉장고 재료를 등록하면 내 재료로 만들 수 있는 레시피를 보여 드려요';
   $('#home-fridge-go').textContent = loggedIn() ? '등록하기' : '로그인하고 등록';
   if (!showReco) { box.innerHTML = ''; return; }
@@ -979,6 +970,7 @@ function renderMy() {
   const myPosts = posts.filter(isMyPost).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const favs = recipes.filter(p => isFav(p.id));
   if ($('#fav-n')) $('#fav-n').textContent = favStoredCount(); // 즐겨찾기 총 개수 (LocalStorage ft_fav)
+  $('#posts-n').textContent = myPosts.length; $('#mine-n').textContent = recipes.filter(isMyRecipe).length; // v0.9.58: 탭마다 개수
   navIds = favs.map(p => p.id);
   if (favSel) { const ok = new Set(favs.map(p => p.id)); favSel = new Set([...favSel].filter(id => ok.has(id))); }
   $('#fav-list').innerHTML = favBar(favs.length) + (favs.length ? withThumbs(favs.map(p => ({ p }))).map(({ p, t }) => favSel
@@ -986,16 +978,21 @@ function renderMy() {
       : myCard(p, uiIcon('star', true), t)).join('')
     : emptyState({ title: '즐겨찾기가 없어요', hint: '', actions: [{ label: '레시피 보기', go: 'list', dark: true }] }));
   // 내 자랑: 요리 피드와 같은 카드(투표·점수). 책 아이콘 = 이 요리의 레시피로 이동 (내 레시피와 연결)
-  $('#posts-list').innerHTML = myPosts.length ? myPosts.map(p => postCard(p, { mine: true })).join('')
+  const pq = norm($('#posts-q').value), shownPosts = pq ? myPosts.filter(p => norm((recipeOf(p)?.name || '') + ' ' + (p.text || '')).includes(pq)) : myPosts; // 내 자랑 검색: 요리 이름·후기
+  $('#posts-list').innerHTML = shownPosts.length ? shownPosts.map(p => postCard(p, { mine: true })).join('')
+    : pq ? `<p class="mu my-none">"${esc($('#posts-q').value.trim())}" 검색 결과가 없어요</p>`
     : emptyState({ title: u ? '자랑한 요리가 없어요' : '로그인이 필요해요', hint: '', actions: u ? [{ label: '레시피 보기', go: 'list', dark: true }] : [] });
   renderFridge(); renderReport(); syncLsCount(); // v0.9.57: 현황판(서머리) 삭제
   // 내 레시피 = 직접 등록한 레시피만. 내 자랑처럼 등록 날짜 표시, 오른쪽은 삭제만
-  const mine = recipes.filter(isMyRecipe);
+  const mineAll = recipes.filter(isMyRecipe), mq = norm($('#mine-q').value);
+  const mine = mq ? mineAll.filter(p => norm(p.name + ' ' + (p.ingredientsText || '')).includes(mq)) : mineAll; // 내 레시피 검색: 이름·재료
   $('#mine-list').innerHTML = mine.length
-    ? `<button class="btn dk sm my-new" data-go="new" aria-label="레시피 등록">${uiIcon('plus')}등록</button>`
-      + withThumbs(mine.map(p => ({ p }))).map(({ p, t }) => myCard(p, iconChip('trash', '레시피 삭제', `data-del="${p.id}"`), t, dateKo(p.createdAt))).join('')
-    : emptyState({ title: '등록한 레시피가 없어요', hint: '', actions: [{ label: '레시피 등록', go: 'new', dark: true }] });
+    ? withThumbs(mine.map(p => ({ p }))).map(({ p, t }) => myCard(p, iconChip('trash', '레시피 삭제', `data-del="${p.id}"`), t, dateKo(p.createdAt))).join('')
+    : mq ? `<p class="mu my-none">"${esc($('#mine-q').value.trim())}" 검색 결과가 없어요</p>`
+    : emptyState({ title: '등록한 레시피가 없어요', hint: '', actions: [] });
 }
+$('#mine-q').addEventListener('input', () => renderMy());
+$('#posts-q').addEventListener('input', () => renderMy());
 document.addEventListener('click', e => {
   const d = e.target.closest('[data-del]');
   if (d) { e.stopPropagation(); deleteUserRecipe(Number(d.dataset.del)); renderMy(); }
@@ -1089,25 +1086,24 @@ function ingIcon(name) {
   return k ? ING_ICON[k] : `<i class="fr-letter">${esc(n.slice(0, 1))}</i>`;
 }
 let frOpen = null; // 펼쳐 놓은 재료 이름
-let frQ = '';
-$('#fr-q').addEventListener('input', e => { frQ = e.target.value.trim(); renderFridge(); });
+const frQ = ''; // v0.9.58: 냉장고 재료 검색 삭제
 function renderFridge() {
   const all = [...fridge()].sort((a, b) => (dday(a.exp) ?? 999) - (dday(b.exp) ?? 999));
   const f = frQ ? all.filter(it => norm(it.name).includes(norm(frQ))) : all; // 냉장고 재료 검색
   if (!f.some(it => it.name === frOpen)) frOpen = null;
   const dShort = it => { const d = dday(it.exp); return d === null ? '' : d < 0 ? '지남' : d === 0 ? '오늘' : 'D-' + d; };
-  // 첫 칸 = 재료 등록 (다른 재료 타일과 같은 모양)
-  const addTile = `<button class="fr-tile add" type="button" data-fr-add aria-label="재료 등록"><span class="fr-ico" aria-hidden="true">${uiIcon('plus')}</span><span class="fr-nm">재료 등록</span></button>`;
-  const tiles = addTile + f.map(it => { const st = isExpired(it) ? ' over' : isUrgent(it) ? ' urgent' : '';
+  // v0.9.58: 「+ 등록」은 내 레시피와 같은 버튼(위 오른쪽). 고른 재료의 현황은 타일 위에 뜸
+  const tiles = f.map(it => { const st = isExpired(it) ? ' over' : isUrgent(it) ? ' urgent' : '';
     return `<button class="fr-tile${st}${it.name === frOpen ? ' on' : ''}" type="button" data-frt="${esc(it.name)}" aria-label="${esc(it.name)} ${dShort(it)}"><span class="fr-ico" aria-hidden="true">${ingIcon(it.name)}</span><span class="fr-nm">${esc(it.name)}</span>${st ? `<em class="fr-d">${dShort(it)}</em>` : ''}</button>`; }).join('')
-    + (frQ && !f.length ? `<p class="mu fr-none">"${esc(frQ)}" 재료가 냉장고에 없어요</p>` : '')
-    + (all.length && !frQ ? `<button class="fr-clear" type="button" id="fr-clear">${uiIcon('trash')}<span>전체 삭제</span></button>` : '');
+    + (all.length ? `<button class="fr-clear" type="button" id="fr-clear">${uiIcon('trash')}<span>전체 삭제</span></button>` : '');
   const it = f.find(x => x.name === frOpen);
   const edit = it ? `<div class="fr-row${isUrgent(it) ? ' urgent' : isExpired(it) ? ' over' : ''}" data-fr="${esc(it.name)}">
-      <div class="fr-main"><b>${esc(it.name)}</b>${dTag(it)}${it.demo ? ' <span class="flag flag-D">D</span>' : ''}
-        <input class="in fr-qty" value="${esc(it.qty || '')}" placeholder="남은 양" aria-label="${esc(it.name)} 남은 양"><input class="in fr-exp" type="date" value="${it.exp || ''}" aria-label="${esc(it.name)} 보관 기한"></div>
-      <div class="fr-act"><button class="chip ichip ok" type="button" data-fx="eaten" aria-label="사용 완료" title="사용 완료">${uiIcon('check')}</button><button class="chip ichip fr-bin" type="button" data-fx="discard" aria-label="폐기" title="폐기">${uiIcon('trash')}</button></div></div>` : '';
-  $('#fr-list').innerHTML = `<div class="fr-grid">${tiles}</div>${edit}`;
+      <div class="ff-h"><span class="fr-ico" aria-hidden="true">${ingIcon(it.name)}</span><b>${esc(it.name)}</b>${dTag(it)}${it.demo ? ' <span class="flag flag-D">D</span>' : ''}<button class="ff-x" type="button" data-frt="${esc(it.name)}" aria-label="${esc(it.name)} 현황 닫기">${uiIcon('close')}</button></div>
+      <div class="ff-2"><div class="ff-f"><span>남은 양</span><input class="in fr-qty" value="${esc(it.qty || '')}" placeholder="예: 300g" aria-label="${esc(it.name)} 남은 양"></div>
+        <div class="ff-f"><span>보관 기한</span><input class="in fr-exp" type="date" value="${it.exp || ''}" aria-label="${esc(it.name)} 보관 기한"></div></div>
+      <div class="fr-act"><button class="btn sm fr-ok" type="button" data-fx="eaten">${uiIcon('check')}사용 완료</button><button class="btn sm fr-bin" type="button" data-fx="discard">${uiIcon('trash')}폐기</button></div></div>` : '';
+  $('#fr-count').textContent = `재료 ${all.length}종`; $('#fr-n').textContent = all.length;
+  $('#fr-list').innerHTML = edit + (all.length ? `<div class="fr-grid">${tiles}</div>` : '<p class="mu my-none">등록한 재료가 없어요. 「등록」을 눌러 추가해 보세요.</p>');
 }
 // 재료 등록의 단위: 사용자가 쓰지 않고 재료 이름에 맞춰 자동 선택 (숫자만 입력). 필요하면 목록에서 바꿀 수 있음
 // 규칙은 팀이 정한 기본값 — 재료 사전의 표준 이름(달걀 → 계란)으로 찾고, 없으면 g
@@ -1134,21 +1130,29 @@ $('#fr-list').addEventListener('change', e => {
   setFridge(fridge().map(it => it.name === row.dataset.fr ? { ...it, qty: row.querySelector('.fr-qty').value.trim(), quantityOrigin: 'user', exp: row.querySelector('.fr-exp').value || null } : it)); fridgeChanged();
 });
 $('#fr-list').addEventListener('click', e => {
-  if (e.target.closest('[data-fr-add]')) { const fm = $('#fr-form'); fm.hidden = !fm.hidden; if (!fm.hidden) $('#fr-name').focus(); return; }
   const tl = e.target.closest('[data-frt]');
-  if (tl) { frOpen = frOpen === tl.dataset.frt ? null : tl.dataset.frt; renderFridge(); return; }
+  if (tl) { frOpen = frOpen === tl.dataset.frt ? null : tl.dataset.frt; if (frOpen) $('#fr-form').hidden = true; renderFridge();
+    if (frOpen) $('#fr-list .fr-row')?.scrollIntoView?.({ block: 'center', behavior: 'smooth' }); return; }
   const b = e.target.closest('[data-fx]'); if (!b) return;
   const name = b.closest('[data-fr]').dataset.fr, it = fridge().find(x => x.name === name);
   flog(name, b.dataset.fx, { urgent: it ? isUrgent(it) : false, expired: it ? isExpired(it) : false });
   setFridge(fridge().filter(x => x.name !== name)); fridgeChanged();
 });
+// 「+ 등록」(위 오른쪽) · 닫기: 재료 등록 칸 열고 닫기 — 열면 재료 현황은 닫음
+document.addEventListener('click', e => {
+  if (e.target.closest('#fr-form-x')) { $('#fr-form').hidden = true; return; }
+  if (!e.target.closest('#my [data-fr-add]')) return;
+  const fm = $('#fr-form'); fm.hidden = !fm.hidden;
+  if (!fm.hidden) { if (frOpen) { frOpen = null; renderFridge(); } $('#fr-name').focus(); }
+});
 // ---------- 마이페이지 · 5. 털이 리포트: 이번 달 냉장고 기록에서 계산 ----------
-function renderReport() { // v0.9.57: 비움률을 작게 한 줄로, 냉장고 탭 맨 위
-  const st = fridgeStats();
+function renderReport() { // v0.9.58: 마이페이지 요약(탭 위) — 이번 달 비움률 + 전체 누적
+  const st = fridgeStats(), all = store.get('flog', []);
+  const tUsed = all.filter(x => x.kind === 'used').length, tDis = all.filter(x => x.kind === 'discard').length;
   $('#report').innerHTML = `<div class="report-mini" title="(활용 + 그냥 먹음) ÷ (활용 + 그냥 먹음 + 버림 + 지금 남은 재료) · 이번 달 냉장고 기록 기준">
-      <span class="rm-lb">${st.month}월 비움률 ${typeTag('calc')}</span><b class="rm-rate">${st.rate === null ? '—' : st.rate + '%'}</b>
+      <div class="rm-top"><span class="rm-lb">${st.month}월 비움률 ${typeTag('calc')}</span><b class="rm-rate">${st.rate === null ? '—' : st.rate + '%'}</b></div>
       <span class="rm-bar"><i style="width:${st.rate || 0}%"></i></span>
-      <span class="rm-nums">활용 <b>${st.used}</b> · 버림 <b>${st.discard}</b></span></div>`;
+      <div class="rm-stats"><span class="rm-nums"><em>이번 달</em><span>활용 <b>${st.used}</b> · 버림 <b>${st.discard}</b></span></span><span class="rm-nums"><em>전체 누적</em><span>활용 <b>${tUsed}</b> · 버림 <b>${tDis}</b></span></span></div></div>`;
 }
 document.addEventListener('click', e => { if (e.target.closest('#rep-go')) { $('#rec-q').value = ''; flt.mineOnly = true; flt.sort = 'made'; listShown = PAGE; go('list'); } });
 
@@ -1845,6 +1849,11 @@ function syncDetailBar() {
 window.addEventListener('scroll', syncDetailBar, { passive: true });
 window.addEventListener('resize', syncDetailBar);
 
+// 없는 재료 칩에 쓰는 이름 다듬기: 앞의 '재료 ', 괄호 속 분량을 떼고, 분량만 남은 조각('60g)')은 버림
+function cleanIngNames(list) {
+  return [...new Set((list || []).map(x => String(x).replace(/\([^)]*\)?/g, '').replace(/^(재료|주재료|부재료)\s+/, '').replace(/[)\s]+$/, '').trim())
+    .filter(x => x && !/^[\d.,\/]+\s*[a-zA-Z가-힣]{0,3}$/.test(x)))];
+}
 // ---------- v0.9.56 고르기 상자(select)를 앱 디자인으로 ----------
 // 원래 <select>는 그대로 두고(값·change 이벤트·폼 검사 그대로) 그 위에 버튼 + 목록을 얹는다. 나중에 그려지는 select도 자동 적용.
 (function () {
