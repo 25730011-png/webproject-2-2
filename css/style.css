@@ -1482,3 +1482,5 @@ html.snap{scroll-snap-type:none}
 #write .w-more summary,#new .w-more summary,#plan .meal-more summary{font-size:var(--fs-sm);font-weight:600;color:var(--mu)}
 #write .btn.dk,#new .btn.dk,#cook #cook-go,#cook #cook-submit,#plan .meal-cook{min-height:46px;font-size:var(--fs-md)}
 #my .fr-form #fr-add,#my .my-tools .btn.my-new,#plan #plan-generate{font-size:var(--fs-sm)}
+/* v0.9.60: 내 재료 줄은 제목과 추천 레시피 사이 */
+.mine-line{margin:-4px 0 10px}
