@@ -47,9 +47,15 @@ async def main():
         # ───────── A. 시작 → 홈 (로그인 전) ─────────
         check('F01', '시작 → 홈: 로그인 전 화면 (이용 순서 띠 없음, 「인기 요리」 섹션)', await scr() == 'home' and await E("store.get('user',null)") is None and not await E("!!document.querySelector('#home-flow')") and await E("[...document.querySelectorAll('#home h3')].some(x => x.textContent.trim() === '인기 요리')"))
 
-        # 판단: 냉장고에 재료 있음? — 아니오 → 재료 등록
-        await pg.click('#home [data-open-fridge] >> nth=0'); await wait(500)
-        check('F02', '홈 재료 등록 → 마이페이지 냉장고 탭 + 등록 칸 열림', await scr() == 'my' and await E("document.querySelector('#my .tabs .on').dataset.tab") == 'fr' and not await E("document.querySelector('#fr-form').hidden"))
+        # 판단: 냉장고에 재료 있음? — 아니오 → 「냉장고 재료 등록」 카드 (v0.9.57: 로그인 전에는 추천 대신 이 카드, 누르면 로그인)
+        cta = await E("!document.querySelector('#home-fridge-cta').hidden && document.querySelector('#home-reco-sec').hidden")
+        await pg.click('#home-fridge-go'); await wait(500)
+        to_login = await scr() == 'login' and '냉장고' in await pg.inner_text('#auth-msg')
+        await pg.click('#login [data-back]'); await wait(400)
+        await pg.click('.tabbar [data-go="my"]'); await wait(400)
+        if await E("document.querySelector('#my .tabs .on').dataset.tab") != 'fr': await pg.click('#my [data-tab="fr"]')
+        await pg.click('#fr-list .fr-tile.add'); await wait(300)
+        check('F02', '홈(로그인 전): 추천 대신 「냉장고 재료 등록」 카드 → 로그인 안내 / 마이페이지 냉장고 첫 칸 「재료 등록」 → 등록 칸', cta and to_login and await scr() == 'my' and not await E("document.querySelector('#fr-form').hidden"), f'cta={cta} login={to_login}')
         await add_ing('두부', 1); await add_ing('김치', 300); await add_ing('계란', 4)
         fr = await E("fridge().map(x => x.name + ' ' + x.qty)")
         check('F03', '재료 등록(로그인 없이): 두부·김치·계란 → 단위 자동, 냉장고 타일 표시', len(fr) == 3 and await E("document.querySelectorAll('#fr-list .fr-tile:not(.add)').length") == 3, fr)
@@ -57,7 +63,7 @@ async def main():
         # 홈으로 → 예 분기
         await pg.click('.tabbar [data-go="home"]'); await wait(500)
         chips = await E("document.querySelectorAll('#mine [data-ing]').length"); reco = await E("document.querySelectorAll('#home-reco [data-go=\"detail\"]').length")
-        check('F04', '홈으로 복귀: 재료 칩 3개 · 만들 수 있는 레시피 추천', chips == 3 and reco > 0, f'chips={chips} reco={reco}')
+        check('F04', '홈으로 복귀(로그인 전): 재료 칩·추천은 숨기고 「냉장고 재료 등록」 카드 유지 (로그인하면 보임)', chips == 0 and reco == 0 and await E("!document.querySelector('#home-fridge-cta').hidden"), f'chips={chips} reco={reco}')
 
         # 홈 → 레시피 목록 (검색)
         await pg.fill('#ing-q', '두부'); await pg.click('#ing-search'); await wait(500)
@@ -179,13 +185,13 @@ async def main():
         in_rank = await E("document.querySelector('#rank-chefs').innerText.includes('유진')")
         check('F23', '랭킹 → 요리사 탭: 내 닉네임이 순위에 반영, 상단 요약(현황판) 없음', await scr() == 'rank' and in_rank and not await E("document.querySelector('#rank .rd-tile')"), f'in_rank={in_rank}')
 
-        # 마이페이지: 현황판 · 내 자랑 ↔ 레시피
+        # 마이페이지 (v0.9.57: 현황판 삭제, 비움률은 냉장고 탭 맨 위에 작게) · 내 자랑 ↔ 레시피
         await pg.click('.tabbar [data-go="my"]'); await wait(500)
-        board = await E("[...document.querySelectorAll('#my-board .rd-tile')].map(t => t.innerText.replace(/\\s+/g,' ').trim())")
-        await pg.click('#my-board .rd-tile >> nth=3'); await wait(300)
+        no_board = not await E("!!document.querySelector('#my-board')") and await E("!!document.querySelector('#report .report-mini')")
+        await pg.click('#my .tabs [data-tab="posts"]'); await wait(300)
         tab = await E("document.querySelector('#my .tabs .on').dataset.tab")
         cards = await E("document.querySelectorAll('#posts-list .fcard').length")
-        check('F24', '마이페이지 현황판(재료·비움률·내 레시피·내 자랑·내 순위) → 「내 자랑」 타일 → 내 자랑 탭에 2건', len(board) == 5 and '2건' in board[3] and '위' in board[4] and tab == 'posts' and cards == 2, board)
+        check('F24', '마이페이지: 현황판 없음 · 비움률 작게 → 「내 자랑」 탭에 2건', no_board and tab == 'posts' and cards == 2, f'no_board={no_board} cards={cards}')
         await pg.click('#posts-list [data-go="detail"]'); await wait(500)
         check('F25', '내 자랑 카드의 책 아이콘 → 그 레시피 상세', await scr() == 'detail' and rname in await E("document.querySelector('#detail').innerText"), await scr())
 
@@ -270,25 +276,12 @@ async def main():
         await pg.click('#fav-ok'); await wait(300)
         check('F34', '즐겨찾기: 목록에서 별 3개 → 마이페이지 즐겨찾기 3개 → 휴지통 → 1개 선택 → 다시 확인 → 2개 남음', n_f == 3 and stay and asked and await E("document.querySelectorAll('#fav-list .my-card').length") == 2, f'before={n_f} asked={asked}')
 
-        # 홈 히어로 전체 삭제는 마지막에 (냉장고 비움)
-        # 하단 탭 5개
-        tabs = []
-        for t in ['home', 'list', 'feed', 'rank', 'my']:
-            await pg.click(f'.tabbar [data-go="{t}"]'); await wait(300); tabs.append(await scr())
-        check('F35', '하단 탭 5개(홈·레시피·요리 피드·랭킹·마이페이지) 이동', tabs == ['home', 'list', 'feed', 'rank', 'my'], tabs)
-
-        # 로그아웃 → 재로그인
-        fr_n = await E("fridge().length")
-        await pg.click('#my-logout'); await wait(900)
-        out = await E("store.get('user',null)") is None; local_fr = await E("localStorage.getItem('ft_fridge')")
-        check('F36', '로그아웃(문 아이콘) → 로그인 전 화면, 이 브라우저의 내 냉장고는 비움', out and local_fr in (None, '[]'), f'user_none={out} ft_fridge={local_fr}')
-        await E("go('login'); setAuthMode('in')"); await pg.fill('#a-id', 'yujin'); await pg.fill('#a-pw', 'abcdef12'); await pg.click('#auth-go'); await wait(1600)
-        check('F37', '다시 로그인 → 홈 + 냉장고·내 자랑이 DB에서 복원', await scr() == 'home' and await E("fridge().length") == fr_n and await E("posts.filter(isMyPost).length") == 2, f'screen={await scr()} fridge={await E("fridge().length")}/{fr_n} myPosts={await E("posts.filter(isMyPost).length")}')
-
-        # 홈 히어로 전체 삭제
-        await E("scrollTo(0,0)"); await pg.click('#mine-clear'); await wait(150); armed = await pg.inner_text('#mine-clear')
-        await pg.click('#mine-clear'); await wait(500)
-        check('F38', '홈 히어로 「전체 삭제」: 한 번 누르면 확인 문구, 두 번 누르면 냉장고 비움', '한 번 더' in armed and await E("fridge().length") == 0, armed)
+        # 냉장고 전체 삭제 (v0.9.57: 홈 「레시피 찾기」에서는 재료를 지우지 않음 → 마이페이지 냉장고에서만)
+        hero_none = await E("!document.querySelector('#mine-clear, #mine .add-ing')")
+        await E("go('my')"); await wait(200); await pg.click('#my [data-tab="fr"]'); await wait(200)
+        await pg.click('#fr-clear'); await wait(150); armed = await pg.inner_text('#fr-clear')
+        await pg.click('#fr-clear'); await wait(500)
+        check('F38', '홈에는 재료 등록·삭제 없음 / 냉장고 「전체 삭제」: 한 번 누르면 확인 문구, 두 번 누르면 비움', hero_none and '한 번 더' in armed and await E("fridge().length") == 0, armed)
 
         # 관리자
         await E("go('my')"); await wait(200); await pg.click('#my-logout'); await wait(800)

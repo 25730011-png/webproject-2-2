@@ -84,8 +84,16 @@
 
     <!-- 섹션 1: 내 재료 활용 — 만들 수 있는 레시피(가로 스크롤) + 식사 계획 바로가기를 한 섹션으로 묶음 -->
     <section class="home-group plain" aria-label="내 재료 활용">
+    <!-- v0.9.57: 로그인 안 했거나 냉장고가 비었으면 추천 대신 「냉장고 재료 등록」 카드 (재료 등록은 마이페이지 › 냉장고 한 곳에서만) -->
+    <div class="fridge-cta" id="home-fridge-cta" hidden>
+      <span class="fc-ico" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#ui-fridge"></use></svg></span>
+      <div class="fc-txt"><b>냉장고 재료 등록</b><span id="home-fridge-cta-sub">냉장고에 있는 재료를 등록하면 내 재료로 만들 수 있는 레시피를 보여 드려요</span></div>
+      <button class="btn dk sm" type="button" id="home-fridge-go">등록하기</button>
+    </div>
+    <div id="home-reco-sec">
     <div class="sec-head"><h3>내 재료로 만들 수 있는 레시피</h3><button class="more-link arrow-only" data-go="list" aria-label="더보기"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-chevron-right"></use></svg></button></div>
     <div class="hscroll" id="home-reco-wrap" aria-label="내 재료로 만들 수 있는 레시피 (옆으로 넘겨 보기)"><div class="hscroll-track" id="home-reco"></div></div>
+    </div>
 
     <!-- 식사 계획: 카드형 배너 (v0.9.43) -->
     <button class="plan-banner" type="button" data-go="plan"><span class="pb-ico" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#ui-document"></use></svg></span><span class="pb-txt"><b>식사 계획</b><span>남은 재료로 하루 한 끼씩, 최대 7끼를 이어서 계획해요</span></span><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-chevron-right"></use></svg></button>
@@ -282,8 +290,6 @@
       <button class="btn dk sm" type="button" data-go="login" id="my-login">로그인</button>
       <button class="icon-btn my-out" type="button" id="my-logout" aria-label="로그아웃" title="로그아웃" hidden><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-logout"></use></svg></button>
     </div>
-    <!-- 현황판: 냉장고 재료 · 비움률 · 내 레시피 · 내 자랑 · 이번 주 내 순위 (누르면 해당 탭) -->
-    <div class="rank-dash my-board" id="my-board" aria-label="내 현황"></div>
     <div class="tabs icon-tabs"><button class="on" data-tab="fr"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-fridge"></use></svg><span>냉장고</span></button><button data-tab="mine"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-book"></use></svg><span>내 레시피</span></button><button data-tab="posts"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-feed"></use></svg><span>내 자랑</span></button><button data-tab="fav"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-star"></use></svg><span>즐겨찾기 <b class="tab-n" id="fav-n">0</b></span></button></div>
     <div class="pane" data-pane="fav"><div id="fav-list"></div></div>
     <div class="pane" data-pane="mine">
@@ -291,13 +297,15 @@
     </div>
     <div class="pane" data-pane="posts"><div id="posts-list"></div></div>
     <!-- 내 냉장고: 재료(아이콘 타일) 먼저 → 재료 등록(「추가」 타일을 누르면 열림) → 비움률 -->
+    <!-- v0.9.57 냉장고 탭: 비움률(작게, 맨 위) → 재료 검색 → 재료 타일(첫 칸 = 재료 등록) -->
     <div class="pane on" data-pane="fr">
+      <div id="report"></div>
+      <div class="in-search fr-search"><input class="in" id="fr-q" type="search" placeholder="냉장고 재료 검색" aria-label="냉장고 재료 검색" autocomplete="off"><span class="in-search-btn" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#ui-search"></use></svg></span></div>
       <div id="fr-list"></div>
       <div class="box fr-form" id="fr-form" hidden>
         <div class="row" style="flex-wrap:nowrap"><input class="in" id="fr-name" placeholder="재료 이름" aria-label="재료 이름" style="margin-top:0;flex:1"><input class="in" id="fr-exp" type="date" style="margin-top:0;width:150px" aria-label="보관 기한"></div>
         <div class="row" style="flex-wrap:nowrap"><input class="in" id="fr-qty" inputmode="decimal" aria-label="남은 양 (숫자)" placeholder="남은 양 (숫자만)" style="margin-top:0;flex:1"><select class="in fr-unit" id="fr-unit" aria-label="단위 (재료에 맞춰 자동 선택)"></select><button class="btn dk sm" id="fr-add" type="button">등록</button></div>
         <p class="mu fr-unit-hint" id="fr-unit-hint" hidden>단위는 재료 이름에 맞춰 자동으로 골라요.</p></div>
-      <div id="report"></div>
     </div>
     <nav class="menu-list" aria-label="설정">
       <button type="button" id="ls-reset">이 브라우저 데이터 전체 초기화 <span class="menu-right"><em id="ls-count">0개</em></span></button>
@@ -343,11 +351,11 @@
         <div class="plan-step" role="group" aria-labelledby="plan-count-lb"><button type="button" id="plan-minus" aria-label="한 끼 줄이기">−</button><input class="in" id="plan-count" type="number" inputmode="numeric" min="1" max="7" value="3" required aria-label="끼니 수 (1~7)"><button type="button" id="plan-plus" aria-label="한 끼 늘리기">+</button></div>
         <button class="btn dk" type="submit" id="plan-generate">계획 만들기</button>
       </div>
-      <details class="plan-opt"><summary>더 보기</summary>
-        <label class="plan-date">시작일<input class="in" id="plan-start" type="date" required></label>
-        <p class="mu">1인분 기준으로 계산해요. 계획을 만들어도 냉장고 재료는 줄지 않고, 「조리하기」를 끝내야 줄어요.</p>
-        <p class="plan-links"><button class="link-btn" id="plan-rebuild" type="button" hidden>남은 끼니 다시 추천</button><button class="link-btn" type="button" data-open-fridge>냉장고 재료 확인</button><button class="link-btn" id="plan-export" type="button" hidden>계획 파일 내려받기</button></p>
-      </details>
+      <!-- v0.9.57: 「더 보기」 대신 시작 날짜를 바로 고름 (오늘부터 7일). 실제 값은 숨은 #plan-start -->
+      <div class="plan-days-wrap"><span class="plan-lb" id="plan-day-lb">시작 날짜</span>
+        <div class="plan-days" id="plan-days" role="radiogroup" aria-labelledby="plan-day-lb"></div></div>
+      <input id="plan-start" type="date" required hidden aria-label="시작 날짜">
+      <p class="plan-links"><button class="link-btn" id="plan-rebuild" type="button" hidden>남은 끼니 다시 추천</button><button class="link-btn" id="plan-export" type="button" hidden>계획 파일 내려받기</button></p>
     </form>
     <p id="plan-status" role="status" aria-live="polite"></p>
     <div id="plan-results"></div>

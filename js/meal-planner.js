@@ -78,6 +78,17 @@
       + (doneRows.length ? `<details class="plan-done"><summary>조리 완료 ${doneRows.length}끼</summary>${doneRows.map(x => card(x.m, x.i, 0)).join('')}</details>` : '');
     $('#plan-rebuild').hidden = !plan || plan.people !== 1 || !doneRows.length; // 조리한 끼니가 있을 때만: 남은 끼니를 지금 냉장고에 맞춰 다시 추천
   }
+  // v0.9.57: 「더 보기」 대신 시작 날짜를 칩으로 고름 (오늘부터 7일). 값은 숨은 #plan-start에 그대로 넣어 계산 코드는 같음
+  function renderDays() {
+    const box = document.querySelector('#plan-days'); if (!box) return;
+    const sel = $('#plan-start').value, W = ['일', '월', '화', '수', '목', '금', '토'];
+    box.innerHTML = Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() + i); const k = dateKey(d);
+      return `<button type="button" class="plan-day${k === sel ? ' on' : ''}" role="radio" aria-checked="${k === sel}" data-day="${k}"><span>${i === 0 ? '오늘' : i === 1 ? '내일' : W[d.getDay()]}</span><b>${d.getMonth() + 1}/${d.getDate()}</b></button>`; }).join('');
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-day]'); if (!b) return;
+    $('#plan-start').value = b.dataset.day; renderDays();
+  });
   function refresh() {
     const key = ownerKey();
     {
@@ -87,7 +98,8 @@
       if (plan) { $('#plan-count').value = plan.count; $('#plan-start').value = plan.start; }
     }
     $('#plan-start').min = dateKey(new Date());
-    if (!$('#plan-start').value) $('#plan-start').value = dateKey(new Date());
+    if (!$('#plan-start').value || $('#plan-start').value < dateKey(new Date())) $('#plan-start').value = dateKey(new Date());
+    renderDays();
     $('#plan-generate').disabled = !recipes.length;
     status(loadFailed ? '레시피를 불러오지 못했어요. 새로고침 후 다시 시도해 주세요.' : !recipes.length ? '레시피를 불러오는 중이에요. 잠시 후 다시 열어 주세요.' : plan && (JSON.stringify(plan.stockSnapshot) !== snapshot() || plan.start < dateKey(new Date())) ? (plan.meals.some(m => m.status === 'completed') ? '' : '냉장고나 날짜가 바뀌었어요. 계획을 다시 만들어 주세요.') : '실제 레시피와 직접 등록한 재료를 사용해요. 예시 레시피·예시 냉장고는 제외해요.');
     if (plan && plan.people !== 1) status('이전 여러 인분 계획은 보관했어요. 혼자 먹는 한 끼 기준으로 새 계획을 만들어 주세요.');

@@ -163,7 +163,7 @@ async def main():
         db_before = await E("localStorage.MOCKDB")
         check('T15', '관리자(시연용) admin/1234 → 체험 사용자(냉털자취생) 화면', u and u.get('via') == 'demo' and await E("fridge().length") > 0, u)
         check('T16', '관리자(시연용) 로그인은 DB에 쓰지 않음', await E("localStorage.MOCKDB") == db_before)
-        check('T17', '마이페이지 현황판(냉장고 재료·비움률·내 레시피·내 자랑·내 순위), 타일을 누르면 해당 탭', await E("(() => { const t=[...document.querySelectorAll('#my-board .rd-tile')]; if (t.length!==5 || document.querySelector('#my-board').innerText.includes('임박')) return false; t[2].click(); return document.querySelector('#my .tabs .on').dataset.tab==='mine'; })()"))
+        check('T17', '마이페이지: 현황판 없음 · 비움률은 작게 냉장고 탭 맨 위 · 첫 칸 = 재료 등록 (6회차 요청)', await E("(() => { const pane=document.querySelector('#my [data-pane=fr]'); const r=pane.querySelector('#report'), l=pane.querySelector('#fr-list'); return !document.querySelector('#my-board') && !!r.querySelector('.report-mini') && (r.compareDocumentPosition(l) & 4) > 0 && !!document.querySelector('#fr-list .fr-grid > .fr-tile.add:first-child'); })()"))
         await E("go('my')"); await wait(200); await pg.click('#my-logout'); await wait(600)
 
         # T18 식사 계획 화면에 「홈으로」 버튼 없음 (교수님 피드백)
@@ -171,12 +171,14 @@ async def main():
         home_btns = await E("[...document.querySelectorAll('#plan button')].filter(b=>b.textContent.includes('홈으로')).length")
         check('T18', '식사 계획 화면 「홈으로」 버튼 없음 (피드백: 돌아가기·홈 삭제)', home_btns == 0, f'{home_btns}개')
 
-        # T19 홈 「내 재료로 만들 수 있는 레시피」 첫 카드 = 없는 재료가 가장 적은 레시피
+        # T19 홈 「내 재료로 만들 수 있는 레시피」 첫 카드 = 없는 재료가 가장 적은 레시피 (v0.9.57부터 로그인해야 보임)
+        await E("go('login'); setAuthMode('in')"); await pg.fill('#a-id', 'admin'); await pg.fill('#a-pw', '1234'); await pg.click('#auth-go'); await wait(1200)
         await E("setFridge([{name:'두부',qty:'1모',exp:null},{name:'계란',qty:'4개',exp:null},{name:'양파',qty:'2개',exp:null},{name:'대파',qty:'1대',exp:null},{name:'김치',qty:'300g',exp:null}]); fridgeChanged(); go('home')"); await wait(500)
         miss = await E("""(() => { const ids=[...document.querySelectorAll('#home-reco [data-id]')].map(x=>+x.dataset.id);
             const m = id => { const p=recipes.find(r=>r.id===id); return typeof missingOf==='function' ? missingOf(p).length : null; };
             return ids.slice(0,3).map(m); })()""")
         check('T19', '홈 추천 첫 카드가 없는 재료가 적은 순', miss and miss[0] is not None and miss == sorted(miss), miss)
+        await E("go('my')"); await wait(200); await pg.click('#my-logout'); await wait(600)
 
         # T23 '소금적당량'·'흰 후춧가루 적당량' 같은 양념을 없는 재료로 세지 않음
         miss_names = await E("missingOf(recipes.find(r=>r.name==='감자 주먹밥')).map(r=>r.name)")
@@ -287,6 +289,46 @@ async def main():
         failbox = await E("!!document.querySelector('#api-live-fail')")
         status = await pg.inner_text('#api-live-status')
         check('T39', 'API 실시간 연동 — 연결 안 되면 실패 안내 + JSON 원본 유지', failbox and '성공 0' in status, status)
+
+
+        # ===== 6회차 추가 (v0.9.57) =====
+        await E("go('my')"); await wait(200)
+        if await E("!$('#my-logout').hidden"): await pg.click('#my-logout'); await wait(600)
+        await E("go('home')"); await wait(400)
+        # T42 비로그인: 「내 재료로 만들 수 있는 레시피」 숨김 + 「냉장고 재료 등록」 카드 → 로그인 → 냉장고(등록 칸 열림)
+        hidden = await E("$('#home-reco-sec').hidden && !$('#home-fridge-cta').hidden && $('#mine').innerHTML===''")
+        await pg.click('#home-fridge-go'); await wait(400)
+        on_login = await E("curScreen") == 'login'
+        await pg.fill('#a-id', 'admin'); await pg.fill('#a-pw', '1234'); await pg.click('#auth-go'); await wait(1500)
+        after = await E("[curScreen, document.querySelector('#my .tabs .on').dataset.tab, !$('#fr-form').hidden]")
+        check('T42', '비로그인: 홈 추천 숨김 + 「냉장고 재료 등록」 → 로그인 → 마이페이지 냉장고 등록 칸', hidden and on_login and after == ['my', 'fr', True], f'hidden={hidden} login={on_login} after={after}')
+        # T43 로그인: 레시피 찾기에 냉장고 재료 칩(등록·삭제 없음), 누르면 그 재료 레시피 + 상태 플래그
+        await E("go('home')"); await wait(400)
+        chips = await E("[...document.querySelectorAll('#mine [data-ing]')].map(b=>b.textContent.trim())")
+        extra = await E("!!document.querySelector('#mine .add-ing, #mine #mine-clear, #mine [data-open-fridge]')")
+        await pg.click('#mine [data-ing] >> nth=0'); await wait(500)
+        q = await E("[curScreen, $('#rec-q').value]")
+        flags = await E("[...document.querySelectorAll('#list .card')].slice(0,8).map(c=>{const f=c.querySelector('.sflag'); const p=recipes.find(r=>r.id===+c.dataset.id); return [f?f.textContent:'', missingOf(p).length]; })")
+        ok_flags = flags and all((f == '바로 가능' and m == 0) or (f == '1개 부족' and m == 1) or (f == f'{m}개 부족' and m >= 2) for f, m in flags)
+        check('T43', '레시피 찾기: 냉장고 재료 칩만(등록·삭제 없음) → 누르면 그 재료 레시피', chips and not extra and q == ['list', chips[0]], f'chips={chips[:4]} extra={extra} q={q}')
+        check('T44', '레시피 카드 상태 플래그 = 없는 재료 수 기준(바로 가능 / 1개 부족 / n개 부족)', ok_flags, flags[:5])
+        # T45 냉장고 재료 검색
+        await E("go('my')"); await pg.click('#my .tabs [data-tab=\"fr\"]'); await wait(200)
+        total = await E("document.querySelectorAll('#fr-list [data-frt]').length")
+        await pg.fill('#fr-q', '두'); await wait(200)
+        found = await E("[...document.querySelectorAll('#fr-list [data-frt]')].map(b=>b.dataset.frt)")
+        await pg.fill('#fr-q', ''); await wait(200)
+        check('T45', '냉장고 재료 검색 (이름으로 거르기, 등록 칸은 첫 칸 그대로)', total > len(found) >= 1 and all('두' in n for n in found) and await E("!!document.querySelector('#fr-list .fr-tile.add:first-child')"), f'{total} → {found}')
+        # T46 식사 계획: 「더 보기」 없음 → 시작 날짜 칩 7개, 고른 날짜로 계획
+        await E("go('plan')"); await wait(400)
+        no_more = await E("!document.querySelector('#plan details.plan-opt')")
+        days = await E("document.querySelectorAll('#plan-days [data-day]').length")
+        pick = await E("document.querySelectorAll('#plan-days [data-day]')[2].dataset.day")
+        await pg.click('#plan-days [data-day] >> nth=2'); await wait(200)
+        await pg.click('#plan-generate'); await wait(1200)
+        first = await E("(store.get(Object.keys(localStorage).find(k=>k.startsWith('ft_meal_plan'))?.slice(3), null)||{}).start")
+        check('T46', '식사 계획: 「더 보기」 대신 시작 날짜 7일 칩 → 고른 날짜로 계획', no_more and days == 7 and first == pick, f'more={not no_more} days={days} pick={pick} start={first}')
+        await E("go('my')"); await wait(200); await pg.click('#my-logout'); await wait(600)
 
         # T24 전 기종: 하단 바가 화면 아래에 붙어 보이고, 스크롤해도 마지막 내용이 바에 가리지 않음
         dev_bad = []

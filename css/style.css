@@ -1217,3 +1217,42 @@ html.snap{scroll-snap-type:none}
 .rank-month .sel-menu{left:auto;right:0;width:max-content;min-width:200px}
 .rank-top p.mu{margin-top:4px}
 .rank-top .rank-guide{margin-top:8px}
+
+/* =====================================================================
+   v0.9.57 — 홈 냉장고 등록 카드 · 재료 칩(누르면 레시피) · 상태 플래그 · 냉장고 검색·작은 비움률 · 식사 계획 날짜 고르기
+   ===================================================================== */
+.fridge-cta{display:flex;align-items:center;gap:12px;margin-top:14px;padding:16px;border:1px dashed var(--dk);border-radius:var(--r-m,16px);background:var(--ing-bg)}
+.fridge-cta[hidden]{display:none}
+.fridge-cta .fc-ico{flex:none;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;background:var(--dk);color:#fff}
+.fridge-cta .fc-ico .ui-icon{width:22px;height:22px}
+.fridge-cta .fc-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.fridge-cta .fc-txt b{font-size:var(--fs-md,16px)}
+.fridge-cta .fc-txt span{font-size:var(--fs-xs);color:var(--mu);line-height:1.4}
+.fridge-cta .btn{flex:none;margin:0;width:auto;white-space:nowrap}
+#home-reco-sec[hidden]{display:none}
+.mine-lb{width:100%;font-size:var(--fs-xs);color:var(--mu);margin-bottom:-2px}
+#mine .chip.ing{cursor:pointer}
+#mine .chip.ing.urgent{border-color:var(--ac);color:var(--ac)}
+.sflag{display:inline-block;margin:4px 4px 0 0;padding:2px 8px;border-radius:999px;font-size:var(--fs-xs);font-weight:700;line-height:1.5}
+.sflag.ok{background:var(--dk);color:#fff}
+.sflag.one{background:#FFF1DC;color:#9A5A00}
+.sflag.many{background:var(--ph);color:var(--mu)}
+.fr-search{margin:12px 0 10px}
+.fr-search .in{margin:0}
+.fr-search .in-search-btn{pointer-events:none}
+.fr-none{grid-column:1/-1;margin:4px 0}
+.report-mini{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:4px 10px;margin-top:12px;padding:10px 14px;border-radius:var(--r-s);background:var(--dk);color:#fff}
+.report-mini .rm-lb{font-size:var(--fs-xs);opacity:.9;white-space:nowrap}
+.report-mini .rm-rate{font-size:var(--fs-lg)}
+.report-mini .rm-bar{height:6px;border-radius:999px;background:rgba(255,255,255,.25);overflow:hidden;min-width:40px}
+.report-mini .rm-bar i{display:block;height:100%;background:#E3A93B}
+.report-mini .rm-nums{grid-column:1/-1;font-size:var(--fs-xs);opacity:.9}
+.report-mini .flag,.report-mini .tag{transform:scale(.9)}
+.plan-days-wrap{margin-top:12px}
+.plan-days{display:flex;gap:6px;overflow-x:auto;padding:6px 0 2px;scrollbar-width:none}
+.plan-days::-webkit-scrollbar{display:none}
+.plan-day{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:52px;padding:8px 6px;border:1px solid var(--ln2);border-radius:var(--r-s);background:var(--pn);color:var(--mu);font:inherit;font-size:var(--fs-xs);cursor:pointer}
+.plan-day b{font-size:var(--fs-sm);color:var(--ln)}
+.plan-day.on{border-color:var(--dk);background:var(--dk);color:#fff}
+.plan-day.on b{color:#fff}
+.plan-links:empty,.plan-links:not(:has(button:not([hidden]))){display:none}

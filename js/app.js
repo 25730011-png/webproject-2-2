@@ -101,11 +101,12 @@ function dday(exp) { // 오늘 기준 남은 날 (0 = 오늘까지, 음수 = 지
 const isUrgent = it => { const d = dday(it.exp); return d !== null && d >= 0 && d <= URGENT_D; };
 const isExpired = it => { const d = dday(it.exp); return d !== null && d < 0; };
 const dTag = it => { const d = dday(it.exp); if (d === null) return ''; return `<span class="dd${d < 0 ? ' over' : d <= URGENT_D ? ' urgent' : ''}">${d < 0 ? `${-d}일 지남` : d === 0 ? '오늘까지' : `${d}일 남음`}</span>`; };
+// v0.9.57: 홈 「레시피 찾기」에서는 재료를 등록·삭제하지 않음 (등록은 마이페이지 › 냉장고 한 곳).
+// 로그인했으면 냉장고 재료를 칩으로 띄우고, 누르면 그 재료가 들어간 레시피 목록 (카드마다 '바로 가능 / n개 부족' 표시)
+const loggedIn = () => !!store.get('user', null);
 function renderMine() {
-  const f = [...fridge()].sort((a, b) => (dday(a.exp) ?? 999) - (dday(b.exp) ?? 999));
-  $('#mine').innerHTML = f.map(it => `<button type="button" class="chip ing" data-ing="${esc(it.name)}" aria-label="${esc(it.name)} 삭제">${esc(it.name)} ${uiIcon('close')}</button>`).join('')
-    + `<button type="button" class="chip add-ing" data-open-fridge>${uiIcon('plus')}${f.length ? '재료 등록' : '냉장고에 재료 등록'}</button>`
-    + (f.length ? `<button type="button" class="mine-clear" id="mine-clear">${uiIcon('trash')}<span>전체 삭제</span></button>` : '');
+  const f = loggedIn() ? [...fridge()].sort((a, b) => (dday(a.exp) ?? 999) - (dday(b.exp) ?? 999)) : [];
+  $('#mine').innerHTML = f.length ? `<span class="mine-lb">내 냉장고 재료</span>` + f.map(it => `<button type="button" class="chip ing${isUrgent(it) ? ' urgent' : ''}" data-ing="${esc(it.name)}" aria-label="${esc(it.name)}이(가) 들어간 레시피 보기">${esc(it.name)}</button>`).join('') : '';
 }
 function syncTopUrgent() { // 상단 임박 재료 아이콘: 개수 배지 (0이면 숨김)
   const n = fridge().filter(isUrgent).length, b = $('#top-urgent-n'); if (!b) return;
@@ -115,7 +116,14 @@ function fridgeChanged() { syncTopUrgent(); window.inventoryUI?.refresh(); rende
 // 재료 등록 (중복·빈값 무시). 보관 기한·양은 마이페이지 · 냉장고에서 넣거나 고침
 $('#mine').addEventListener('click', e => {
   const c = e.target.closest('[data-ing]'); if (!c) return;
-  setFridge(fridge().filter(it => it.name !== c.dataset.ing)); fridgeChanged(); // 홈의 ✕ = 잘못 넣은 것 지우기 (기록 안 남김)
+  $('#rec-q').value = c.dataset.ing; flt.mineOnly = false; listShown = PAGE; go('list'); // 재료 칩 → 그 재료가 들어간 레시피
+});
+// 「냉장고 재료 등록」 카드: 로그인했으면 마이페이지 › 냉장고(등록 칸 열림), 아니면 로그인 → 로그인 뒤 냉장고로
+function openFridgeTab() { go('my'); $('#my [data-tab="fr"]')?.click(); const fm = $('#fr-form'); if (fm) { fm.hidden = false; $('#fr-name').focus(); } }
+document.addEventListener('click', e => {
+  if (!e.target.closest('#home-fridge-go')) return;
+  if (loggedIn()) return openFridgeTab();
+  afterLogin = { to: 'fridge' }; go('login'); authMsg('냉장고 재료를 등록하려면 먼저 로그인해 주세요.', false);
 });
 function addIngredient(name, exp = null, qty = '') {
   name = String(name).trim();
@@ -165,6 +173,7 @@ function goAfterLogin() {
   const t = afterLogin; afterLogin = null;
   if (!t || !t.to || t.to === 'login') return go('home');
   if (t.to === 'write' && t.recipeId) writeRecipeId = t.recipeId;
+  if (t.to === 'fridge') return openFridgeTab();
   go(t.to);
 }
 function finishLogin(id, loginId, nick, via) {
@@ -833,9 +842,17 @@ function renderList() {
   $('#list-state').innerHTML = results.length ? '' : emptyList(mine, raw);
   $('#list-more').innerHTML = results.length ? moreBtn(listShown, results.length) : '';
 }
+// 내 냉장고 기준 상태 플래그 (로그인 + 냉장고 재료가 있을 때): 없는 재료(양념 제외) 0개 = 바로 가능, 1개 = 1개 부족, 2개 이상 = n개 부족
+function stockFlag(p) {
+  if (!loggedIn() || !fridge().length || !p.ingredientsText) return '';
+  const m = missingOf(p).length;
+  return m === 0 ? '<span class="sflag ok" title="없는 재료 0개 (양념 제외)">바로 가능</span>'
+       : m === 1 ? '<span class="sflag one" title="없는 재료 1개 (양념 제외)">1개 부족</span>'
+       : `<span class="sflag many" title="없는 재료 ${m}개 (양념 제외)">${m}개 부족</span>`;
+}
 function card(p, hit, total, t) {
   const urg = fridgeHits(p).filter(isUrgent);
-  const badge = (hit && hit === total ? '<span class="bg a">내 재료 모두 포함</span>'
+  const badge = stockFlag(p) + (hit && hit === total ? '<span class="bg a">내 재료 모두 포함</span>'
               : hit ? `<span class="bg">내 재료 ${hit}종 포함</span>` : '');
   return `<div class="card" data-go="detail" data-id="${p.id}">
     ${imgBox(p, '', '요리 사진', t)}
@@ -897,6 +914,12 @@ $('#rec-q').addEventListener('input', () => { listShown = PAGE; renderList(); })
 function renderHomeReco() {
   const box = $('#home-reco');
   if (!box || !recipes.length) return;
+  // v0.9.57: 로그인 안 했거나 냉장고가 비었으면 추천을 숨기고 「냉장고 재료 등록」 카드
+  const showReco = loggedIn() && fridge().length > 0;
+  $('#home-reco-sec').hidden = !showReco; $('#home-fridge-cta').hidden = showReco;
+  $('#home-fridge-cta-sub').textContent = loggedIn() ? '냉장고에 있는 재료를 등록하면 내 재료로 만들 수 있는 레시피를 보여 드려요' : '로그인하고 냉장고 재료를 등록하면 내 재료로 만들 수 있는 레시피를 보여 드려요';
+  $('#home-fridge-go').textContent = loggedIn() ? '등록하기' : '로그인하고 등록';
+  if (!showReco) { box.innerHTML = ''; return; }
   const mine = myIngredients();
   // 없는 재료가 적은 순 → 임박 재료 활용 → 겹치는 재료 많은 순 (v0.9.42: 통합 테스트 T19에서 '만들 수 있는' 첫 카드가 7개 부족한 문제 수정)
   const stock = fridge();
@@ -965,7 +988,7 @@ function renderMy() {
   // 내 자랑: 요리 피드와 같은 카드(투표·점수). 책 아이콘 = 이 요리의 레시피로 이동 (내 레시피와 연결)
   $('#posts-list').innerHTML = myPosts.length ? myPosts.map(p => postCard(p, { mine: true })).join('')
     : emptyState({ title: u ? '자랑한 요리가 없어요' : '로그인이 필요해요', hint: '', actions: u ? [{ label: '레시피 보기', go: 'list', dark: true }] : [] });
-  renderFridge(); renderReport(); renderBoard(); syncLsCount();
+  renderFridge(); renderReport(); syncLsCount(); // v0.9.57: 현황판(서머리) 삭제
   // 내 레시피 = 직접 등록한 레시피만. 내 자랑처럼 등록 날짜 표시, 오른쪽은 삭제만
   const mine = recipes.filter(isMyRecipe);
   $('#mine-list').innerHTML = mine.length
@@ -1066,14 +1089,19 @@ function ingIcon(name) {
   return k ? ING_ICON[k] : `<i class="fr-letter">${esc(n.slice(0, 1))}</i>`;
 }
 let frOpen = null; // 펼쳐 놓은 재료 이름
+let frQ = '';
+$('#fr-q').addEventListener('input', e => { frQ = e.target.value.trim(); renderFridge(); });
 function renderFridge() {
-  const f = [...fridge()].sort((a, b) => (dday(a.exp) ?? 999) - (dday(b.exp) ?? 999));
+  const all = [...fridge()].sort((a, b) => (dday(a.exp) ?? 999) - (dday(b.exp) ?? 999));
+  const f = frQ ? all.filter(it => norm(it.name).includes(norm(frQ))) : all; // 냉장고 재료 검색
   if (!f.some(it => it.name === frOpen)) frOpen = null;
   const dShort = it => { const d = dday(it.exp); return d === null ? '' : d < 0 ? '지남' : d === 0 ? '오늘' : 'D-' + d; };
-  const tiles = f.map(it => { const st = isExpired(it) ? ' over' : isUrgent(it) ? ' urgent' : '';
+  // 첫 칸 = 재료 등록 (다른 재료 타일과 같은 모양)
+  const addTile = `<button class="fr-tile add" type="button" data-fr-add aria-label="재료 등록"><span class="fr-ico" aria-hidden="true">${uiIcon('plus')}</span><span class="fr-nm">재료 등록</span></button>`;
+  const tiles = addTile + f.map(it => { const st = isExpired(it) ? ' over' : isUrgent(it) ? ' urgent' : '';
     return `<button class="fr-tile${st}${it.name === frOpen ? ' on' : ''}" type="button" data-frt="${esc(it.name)}" aria-label="${esc(it.name)} ${dShort(it)}"><span class="fr-ico" aria-hidden="true">${ingIcon(it.name)}</span><span class="fr-nm">${esc(it.name)}</span>${st ? `<em class="fr-d">${dShort(it)}</em>` : ''}</button>`; }).join('')
-    + `<button class="fr-tile add" type="button" data-fr-add aria-label="재료 등록"><span class="fr-ico" aria-hidden="true">${uiIcon('plus')}</span><span class="fr-nm">추가</span></button>`
-    + (f.length ? `<button class="fr-clear" type="button" id="fr-clear">${uiIcon('trash')}<span>전체 삭제</span></button>` : '');
+    + (frQ && !f.length ? `<p class="mu fr-none">"${esc(frQ)}" 재료가 냉장고에 없어요</p>` : '')
+    + (all.length && !frQ ? `<button class="fr-clear" type="button" id="fr-clear">${uiIcon('trash')}<span>전체 삭제</span></button>` : '');
   const it = f.find(x => x.name === frOpen);
   const edit = it ? `<div class="fr-row${isUrgent(it) ? ' urgent' : isExpired(it) ? ' over' : ''}" data-fr="${esc(it.name)}">
       <div class="fr-main"><b>${esc(it.name)}</b>${dTag(it)}${it.demo ? ' <span class="flag flag-D">D</span>' : ''}
@@ -1115,13 +1143,12 @@ $('#fr-list').addEventListener('click', e => {
   setFridge(fridge().filter(x => x.name !== name)); fridgeChanged();
 });
 // ---------- 마이페이지 · 5. 털이 리포트: 이번 달 냉장고 기록에서 계산 ----------
-function renderReport() {
+function renderReport() { // v0.9.57: 비움률을 작게 한 줄로, 냉장고 탭 맨 위
   const st = fridgeStats();
-  $('#report').innerHTML = `<div class="report-hero" title="(활용 + 그냥 먹음) ÷ (활용 + 그냥 먹음 + 버림 + 지금 남은 재료) · 이번 달 냉장고 기록 기준"><p class="hero-kicker">${st.month}월 비움률 ${typeTag('calc')}</p>
-      <div class="rate"><b>${st.rate === null ? '—' : st.rate + '%'}</b></div>
-      <div class="rate-bar"><i style="width:${st.rate || 0}%"></i></div>
-      <div class="rep-nums"><span><b>${st.used}</b>활용</span><span><b>${st.discard}</b>버림</span></div>
-</div>`;
+  $('#report').innerHTML = `<div class="report-mini" title="(활용 + 그냥 먹음) ÷ (활용 + 그냥 먹음 + 버림 + 지금 남은 재료) · 이번 달 냉장고 기록 기준">
+      <span class="rm-lb">${st.month}월 비움률 ${typeTag('calc')}</span><b class="rm-rate">${st.rate === null ? '—' : st.rate + '%'}</b>
+      <span class="rm-bar"><i style="width:${st.rate || 0}%"></i></span>
+      <span class="rm-nums">활용 <b>${st.used}</b> · 버림 <b>${st.discard}</b></span></div>`;
 }
 document.addEventListener('click', e => { if (e.target.closest('#rep-go')) { $('#rec-q').value = ''; flt.mineOnly = true; flt.sort = 'made'; listShown = PAGE; go('list'); } });
 
