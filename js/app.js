@@ -1646,7 +1646,7 @@ function openWrite() {
   const u = store.get('user', null);
   if (!u) { afterLogin = { to: 'write', recipeId: writeRecipeId }; go('login'); authMsg('요리를 자랑하려면 먼저 로그인해 주세요.', false); return; }
   writePhoto=null; $('#w-photo').value=''; $('#w-text').value=''; $('#w-msg').hidden=true;
-  $('#w-preview').innerHTML='사진 미리보기'; $('#w-preview').classList.remove('has-img');
+  $('#w-preview').innerHTML='사진 미리보기'; $('#w-preview').classList.remove('has-img'); $('#w-more').open = false;
   const sel = $('#w-recipe');
   sel.innerHTML = '<option value="">레시피 선택</option>' + [...recipes].sort((a, b) => a.name.localeCompare(b.name, 'ko')).map(r => `<option value="${r.id}">${esc(r.name)} (${r.flag})</option>`).join('');
   if (writeRecipeId) sel.value = String(writeRecipeId);
@@ -1707,7 +1707,7 @@ $('#write-form').addEventListener('submit', async e => {
   }
   posts = [...posts, post];
   sheetLog('post', { id: post.id, recipeId: post.recipeId, recipeName: post.recipeName, author: post.author, text: post.text });
-  writePhoto = null; writeRecipeId = null; e.target.reset(); $('#w-preview').innerHTML = '미리보기'; $('#w-preview').classList.remove('has-img'); $('#w-msg').hidden = true;
+  writePhoto = null; writeRecipeId = null; e.target.reset(); $('#w-preview').innerHTML = '사진 미리보기'; $('#w-preview').classList.remove('has-img'); $('#w-msg').hidden = true;
   navStack.length = 0; curScreen = 'feed'; // 올린 뒤 뒤로(<)는 작성 양식·조리 화면이 아니라 요리 피드로
   openPost(post.id); go('post');
 });

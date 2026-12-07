@@ -201,10 +201,16 @@ async def main():
         await pg.click('#plan-generate'); await wait(1200)
         meals = await E("document.querySelectorAll('#plan-results [data-plan-cook]').length")
         btns = await E("[...document.querySelectorAll('#plan-results article')][0] ? [...document.querySelectorAll('#plan-results article')][0].querySelectorAll('button').length : 0")
-        check('F27', '홈 → 식사 계획 → 계획 만들기: 끼니 카드(누르면 레시피) + 「조리하기」 + 다른 요리 아이콘', await scr() == 'plan' and meals >= 1 and btns == 2, f'meals={meals} btns={btns} status={await pg.inner_text("#plan-status")}')
+        check('F27', '홈 → 식사 계획 → 계획 만들기: 끼니 카드(누르면 레시피) + 「조리하기」 + 이전·다음 화살표', await scr() == 'plan' and meals >= 1 and btns == 3, f'meals={meals} btns={btns} status={await pg.inner_text("#plan-status")}')
         cards = await E("document.querySelectorAll('#plan-results > article').length")
-        second = await E("(() => { const a = document.querySelectorAll('#plan-results > article')[1]; return a ? [!!a.querySelector('[data-plan-cook]'), a.querySelectorAll('.btn.ib').length] : null; })()")
-        check('F28', '식사 계획: 「조리하기」는 지금 만들 1번째 끼니에만 — 뒤 끼니는 다른 요리 아이콘만', cards >= 2 and second == [False, 1], f'cards={cards} second={second}')
+        nm = "document.querySelector('#plan-results > article .meal-top b').textContent"
+        n0 = await E(nm); await pg.click('#plan-results [data-plan-replace] >> nth=0'); await wait(600)
+        n1 = await E(nm); await pg.click('#plan-results [data-plan-prev] >> nth=0'); await wait(500)
+        n2 = await E(nm); await pg.click('#plan-results [data-plan-replace] >> nth=0'); await wait(500)
+        n3 = await E(nm); await pg.click('#plan-results [data-plan-prev] >> nth=0'); await wait(500)
+        check('F28b', '식사 계획: › 다른 요리 → ‹ 이전 요리로 복귀 → › 같은 요리로 다시', n1 != n0 and n2 == n0 and n3 == n1 and await E(nm) == n0, f'{n0} > {n1} < {n2} > {n3}')
+        second = await E("(() => { const a = document.querySelectorAll('#plan-results > article')[1]; return a ? [!!a.querySelector('[data-plan-cook]'), a.querySelectorAll('.meal-nav button').length] : null; })()")
+        check('F28', '식사 계획: 「조리하기」는 지금 만들 1번째 끼니에만 — 뒤 끼니는 이전·다음 화살표만', cards >= 2 and second == [False, 2], f'cards={cards} second={second}')
         if meals >= 1:
             await pg.click('#plan-results [data-plan-cook] >> nth=0'); await wait(600)
             on_cook = await scr() == 'cook'

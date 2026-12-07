@@ -259,19 +259,19 @@
     <div class="back-bar"><button class="back-btn icon-only" type="button" data-back aria-label="돌아가기"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-chevron-left"></use></svg></button></div>
     <h2>요리 자랑하기</h2>
     <form id="write-form" novalidate>
-      <div class="box"><span class="mu">사용한 레시피 <span class="mu">(상세 화면에서 넘어오면 자동)</span></span>
-        <select class="in" id="w-recipe" aria-label="사용한 레시피" required><option value="">사용한 레시피를 선택해 주세요</option></select></div>
-      
-      <div class="box" id="w-used-box"><div class="w-h"><b>활용한 재료</b></div><div id="w-used"></div><ul class="w-used-list" id="w-used-list"></ul></div>
-      
-      <div class="box"><div class="w-h"><b>실제로 해 보니</b> <span class="type-tag type-user">사용자 입력</span><span class="mu">선택</span></div>
+      <!-- v0.9.55 간단히: ① 사진(필수) ② 후기 ③ 레시피·활용한 재료(자동) — 난이도·조리 시간은 「더 적기」 안 -->
+      <label class="w-photo" for="w-photo"><span class="img" id="w-preview">사진 미리보기</span><span class="w-photo-add"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-camera"></use></svg><b>요리 사진</b><i>필수</i></span></label>
+      <input id="w-photo" aria-label="요리 사진" type="file" accept="image/*" hidden>
+      <div class="w-field"><label class="w-lb" for="w-text">후기 <span class="mu"><span id="w-len">0</span>/100</span></label><input class="in" id="w-text" maxlength="100" placeholder="한 줄 후기를 남겨 보세요"></div>
+      <div class="box w-info">
+        <div class="w-line"><span class="w-lb">레시피</span><select class="in" id="w-recipe" aria-label="사용한 레시피" required><option value="">사용한 레시피를 선택해 주세요</option></select></div>
+        <div class="w-line" id="w-used-box"><span class="w-lb">활용한 재료</span><div class="w-used-wrap"><ul class="w-used-list" id="w-used-list"></ul><div id="w-used"></div></div></div>
+      </div>
+      <details class="w-more" id="w-more"><summary>더 적기 <span class="mu">난이도 · 조리 시간 (선택)</span></summary>
         <div class="row" id="w-level"><span class="mu" style="width:56px">난이도</span><button class="chip" type="button" data-wl="쉬움">쉬움</button><button class="chip" type="button" data-wl="보통">보통</button><button class="chip" type="button" data-wl="어려움">어려움</button></div>
-        <div class="row"><span class="mu" style="width:56px">조리 시간</span><input class="in" id="w-time" aria-label="실제 조리 시간 (분)" type="number" min="1" max="600" placeholder="분" style="width:100px;margin-top:0"><span class="mu" id="w-time-hint"></span></div></div>
-      <div class="box"><span class="mu">요리 사진 (필수 1장) <span class="mu">· 이 브라우저에 저장돼요</span></span>
-        <input class="in" id="w-photo" aria-label="요리 사진" type="file" accept="image/*">
-        <div class="img" id="w-preview" style="height:120px;margin-top:6px">미리보기</div></div>
-      <div class="box"><span class="mu">요리 후기 (<span id="w-len">0</span>/100)</span><input class="in" id="w-text" aria-label="요리 후기" maxlength="100" placeholder="후기를 입력하세요"></div>
-      <p class="mu" id="w-author" style="margin-top:10px">작성자: 익명</p>
+        <div class="row"><span class="mu" style="width:56px">조리 시간</span><input class="in" id="w-time" aria-label="실제 조리 시간 (분)" type="number" min="1" max="600" placeholder="분" style="width:100px;margin-top:0"><span class="mu" id="w-time-hint"></span></div>
+      </details>
+      <p class="mu" id="w-author" hidden>작성자: 익명</p>
       <p class="err-msg" id="w-msg" hidden></p>
       <button class="btn dk" type="submit" id="w-go" disabled>요리 자랑하기</button>
     </form>
@@ -349,12 +349,11 @@
       <details class="plan-opt"><summary>더 보기</summary>
         <label class="plan-date">시작일<input class="in" id="plan-start" type="date" required></label>
         <p class="mu">1인분 기준으로 계산해요. 계획을 만들어도 냉장고 재료는 줄지 않고, 「조리하기」를 끝내야 줄어요.</p>
-        <p class="plan-links"><button class="link-btn" type="button" data-open-fridge>냉장고 재료 확인</button><button class="link-btn" id="plan-export" type="button" hidden>계획 파일 내려받기</button></p>
+        <p class="plan-links"><button class="link-btn" id="plan-rebuild" type="button" hidden>남은 끼니 다시 추천</button><button class="link-btn" type="button" data-open-fridge>냉장고 재료 확인</button><button class="link-btn" id="plan-export" type="button" hidden>계획 파일 내려받기</button></p>
       </details>
     </form>
     <p id="plan-status" role="status" aria-live="polite"></p>
     <div id="plan-results"></div>
-    <div class="plan-foot"><button class="btn sm plan-rebuild" id="plan-rebuild" type="button" hidden><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-refresh"></use></svg>남은 끼니 다시 추천</button></div>
   </section>
   <!-- 11 데이터 명세 (마이페이지 · 서브 페이지): 출처·플래그·필드·API 규격·예외 표시 규칙. 건수는 실제 데이터에서 계산 -->
   <!-- 요리하기: ① 사용량 확인(기본값 1인분, 수정 가능) → ② 조리하러 가기(조리 순서) → ③ 조리 완료(냉장고에서 빼기) → 요리 자랑하기 -->

@@ -138,14 +138,14 @@
     const rows=store.get('cooking_logs',[]).filter(r=>r.recipeId===id&&r.actorId===owner()&&!posts.some(p=>p.cookingLogId===r.id));
     // 활용한 재료 가져오기: 이 레시피의 가장 최근 조리 완료 기록을 자동으로 고르고, 무엇을 얼마나 썼는지 바로 보여 줌
     const latest=[...rows].sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)))[0];
-    $('#w-used').innerHTML=rows.length?`<label for="w-cooking-record" class="mu">조리 완료 기록에서 가져오기</label><select class="in" id="w-cooking-record"><option value="">가져오지 않음</option>${rows.map(r=>`<option value="${esc(r.id)}"${r===latest?' selected':''}>${esc(new Date(r.createdAt).toLocaleString('ko-KR'))} · 재료 ${r.uses.length}종</option>`).join('')}</select>`
-      :`<p class="mu">이 레시피로 조리 완료한 기록이 없어요. 레시피 상세에서 「조리하기」 → 사용량 확인 → 조리 완료를 하면 활용한 재료가 자동으로 붙어요.</p>`;
+    $('#w-used').innerHTML=rows.length?`<select class="in w-rec${rows.length>1?'':' one'}" id="w-cooking-record" aria-label="가져올 조리 완료 기록"><option value="">가져오지 않음</option>${rows.map(r=>`<option value="${esc(r.id)}"${r===latest?' selected':''}>${esc(new Date(r.createdAt).toLocaleString('ko-KR'))} · 재료 ${r.uses.length}종</option>`).join('')}</select>`
+      :`<p class="mu">조리 완료 기록이 없어요. 「조리하기」를 끝내면 자동으로 붙어요.</p>`;
     syncUsedPreview();
   }
   function syncUsedPreview(){
     const ul=$('#w-used-list'),sel=$$('#w-cooking-record')[0],id=sel?sel.value:'';if(!ul)return;
     const r=store.get('cooking_logs',[]).find(x=>x.id===id);
-    ul.innerHTML=r?r.uses.map(u=>`<li><span class="chip ing${u.urgent?' urgent':''}">${esc(u.name)}</span> ${u.amount}${esc(u.unit||'')}</li>`).join(''):'';
+    ul.innerHTML=r?r.uses.map(u=>`<li><span class="chip ing">${esc(u.name)} <i>${u.amount}${esc(u.unit||'')}</i></span></li>`).join(''):'';
   }
   document.addEventListener('change',e=>{if(e.target.id==='w-cooking-record')syncUsedPreview();});
   function postUsage(recipeId){

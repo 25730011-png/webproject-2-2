@@ -63,7 +63,7 @@
       const r = recipes.find(x => x.id === Number(m.recipeId));
       return `<article class="card meal${done ? ' done' : now ? ' now' : ''}"><div class="meal-row"><div class="meal-top" data-go="detail" data-id="${Number(m.recipeId)}" role="button" tabindex="0" aria-label="${esc(m.recipeName)} 레시피 보기">${r && typeof imgBox === 'function' ? imgBox(r, '', '요리 사진', typeof thumbOf === 'function' ? thumbOf(r) : undefined) : ''}
         <div><p class="meal-when">${done ? '' : `${no}번째 끼니 · `}${dayKo(m.date)}${done ? ' · 조리 완료' : ''}</p><b>${esc(m.recipeName)}</b><p class="meal-count">내 재료 ${m.matched.length}종</p></div></div>
-        ${can ? `<button class="btn ib meal-swap" type="button" data-plan-replace="${i}" aria-label="다른 요리로 바꾸기" title="다른 요리로 바꾸기">${uiIcon('refresh')}</button>` : ''}</div>
+        ${can ? `<span class="meal-nav"><button type="button" data-plan-prev="${i}" aria-label="이전 요리로" title="이전 요리로"${past.length && past[past.length - 1].i === i ? '' : ' disabled'}>${uiIcon('chevron-left')}</button><button type="button" data-plan-replace="${i}" aria-label="다른 요리로" title="다른 요리로">${uiIcon('chevron-right')}</button></span>` : ''}</div>
       <details class="meal-more"><summary>재료·계산 보기</summary>
         <p class="meal-use">${m.matched.map(x => `<span class="chip">${esc(x)}</span>`).join('')}</p>
         ${m.urgent.length ? `<p>기한이 가까운 재료: ${m.urgent.map(s => `${esc(s.name)} (${esc(s.exp)})`).join(' · ')}</p>` : ''}
@@ -93,7 +93,10 @@
     if (plan && plan.people !== 1) status('이전 여러 인분 계획은 보관했어요. 혼자 먹는 한 끼 기준으로 새 계획을 만들어 주세요.');
     render();
   }
-  function generate(excluded = [], retainCompleted = false) {
+  // 끼니를 넘긴 기록 (이 화면을 보는 동안만): past = 넘기기 전 계획들, ahead = ‹로 되돌린 뒤 다시 갈 수 있는 계획들
+  let past = [], ahead = [];
+  function restore(p) { plan = p; store.set(ownerKey(), plan); render(); status(''); }
+  function generate(excluded = [], retainCompleted = false, keepTrail = false) {
     try {
       if (!recipes.length) throw new Error('레시피를 먼저 불러와 주세요.');
       if (retainCompleted && plan?.people !== 1) throw Error('1인분 기준으로 새 계획을 만들어 주세요.');
@@ -110,6 +113,7 @@
       plan.meta.calc ||= [];
       plan.createdAt = new Date().toISOString(); plan.meta.calc.push('createdAt');
       plan = normalizeStored(ownerKey(), plan);
+      if (!keepTrail) { past = []; ahead = []; }
       store.set(ownerKey(), plan);
       const persisted = store.get(ownerKey(), null)?.createdAt === plan.createdAt;
       render();
@@ -130,9 +134,18 @@
       root.inventoryUI.openCook(plan.meals[index].recipeId, {key:ownerKey(), index, createdAt:plan.createdAt, people:plan.people});
       return;
     }
+    const pv = e.target.closest('[data-plan-prev]');
+    if (pv && plan) { // ‹ 방금 넘기기 전 계획으로
+      const i = Number(pv.dataset.planPrev), last = past[past.length - 1];
+      if (!last || last.i !== i) return;
+      past.pop(); ahead.push({ i, plan }); restore(last.plan); return;
+    }
     const b = e.target.closest('[data-plan-replace]'); if (!b || !plan) return;
-    const m = plan.meals[Number(b.dataset.planReplace)];
-    generate([...new Set([...plan.excludedRecipeIds, m.recipeId])], true);
+    const i = Number(b.dataset.planReplace), m = plan.meals[i], before = plan;
+    const fw = ahead[ahead.length - 1];
+    if (fw && fw.i === i) { ahead.pop(); past.push({ i, plan: before }); restore(fw.plan); return; } // › 되돌렸던 것을 다시 앞으로
+    generate([...new Set([...plan.excludedRecipeIds, m.recipeId])], true, true);
+    if (plan !== before) { past.push({ i, plan: before }); ahead = []; render(); }
   });
   $('#plan-rebuild').addEventListener('click', () => generate(plan?.excludedRecipeIds || [], true));
   $('#plan-export').addEventListener('click', () => {
