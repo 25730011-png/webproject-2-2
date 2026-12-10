@@ -10,7 +10,10 @@
   const message=(id,text)=>{$(id).textContent=text;};
   function openFridge(){go('my'); document.querySelector('#my [data-tab="fr"]')?.click(); const fm=document.querySelector('#fr-form'); if(fm) fm.hidden=false;}
   function refresh(){
-    if ($('#cook').classList.contains('on') && !cooking) { $('#cook-submit').disabled=true; message('#cook-status','레시피 상세에서 조리 완료를 시작해 주세요.'); }
+    if ($('#cook').classList.contains('on') && !cooking) { $('#cook-submit').disabled=true; message('#cook-status',''); }
+    // v0.9.70 예외: 레시피 없이 요리하기 화면에 오면 단계·입력 대신 안내 + 레시피 보기
+    $('#cook').classList.toggle('cook-none', !cooking);
+    const none=$('#cook-none'); if(none&&!cooking&&!none.innerHTML) none.innerHTML=emptyState({title:'요리할 레시피를 먼저 골라 주세요',hint:'레시피 상세의 「요리하기」로 시작해요.',actions:[{label:'레시피 보기',go:'list',dark:true}]});
   }
   function detail(recipe,resetEditor=true){
     const base=E.requirements(recipe,overrides(),ingredientsDict,sourceFiles.get('recipe_quantities_calculated.json')||[]);
@@ -62,6 +65,7 @@
     const recipe=recipes.find(r=>r.id===recipeId);if(!recipe)return;
     // 요리 자랑을 눌렀는데 냉장고에 이 레시피 재료가 하나도 없으면: 재료 등록하러 가기 / 재료 없이 바로 자랑하기
     if(!force&&!context&&!matchedStock(recipe).matched.length){showChoice(recipeId);return;}
+    $('#cook').classList.remove('cook-none');
     cooking={recipeId,context,token:`cook-${Date.now()}-${++sequence}`,actorId:owner(),stockSnapshot:JSON.stringify(fridge()),complete:false};
     $('#cook-title').textContent=recipe.name;
     $('#cook-submit').disabled=false;
@@ -140,7 +144,7 @@
     // 활용한 재료 가져오기: 이 레시피의 가장 최근 조리 완료 기록을 자동으로 고르고, 무엇을 얼마나 썼는지 바로 보여 줌
     const latest=[...rows].sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)))[0];
     $('#w-used').innerHTML=rows.length?`<select class="in w-rec${rows.length>1?'':' one'}" id="w-cooking-record" aria-label="가져올 조리 완료 기록"><option value="">가져오지 않음</option>${rows.map(r=>`<option value="${esc(r.id)}"${r===latest?' selected':''}>${esc(new Date(r.createdAt).toLocaleString('ko-KR'))} · 재료 ${r.uses.length}종</option>`).join('')}</select>`
-      :`<p class="mu">조리 완료 기록이 없어요. 「조리하기」를 끝내면 자동으로 붙어요.</p>`;
+      :`<p class="mu">「조리하기」를 끝내면 자동으로 붙어요.</p>`;
     syncUsedPreview();
   }
   function syncUsedPreview(){

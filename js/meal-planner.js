@@ -46,7 +46,7 @@
   let plan = null;
   const ownerKey = () => 'meal_plan_' + encodeURIComponent(store.get('user', null)?.id || 'guest');
   let activeOwner = '';
-  const status = text => { $('#plan-status').textContent = text; };
+  const status = (text, err = false) => { $('#plan-status').textContent = text; $('#plan-status').classList.toggle('err', err); }; // v0.9.70: 오류는 주황 상자
   const snapshot = () => JSON.stringify(fridge());
   function render() {
     $('#plan-export').hidden = !plan;
@@ -113,7 +113,7 @@
       if (!Number.isInteger(requested) || requested < 1 || requested > 7 || !Number.isInteger(people) || people < 1 || people > 10 || (!retainCompleted && start < dateKey(new Date()))) throw Error('끼니 수·시작일을 확인해 주세요.');
       if (completed.length > requested) throw Error('끼니 수를 완료한 끼니 수 이상으로 설정해 주세요.');
       if (!/^\d{4}-\d{2}-\d{2}$/.test(start) || !Number.isFinite(new Date(start+'T12:00:00').getTime()) || plusDay(start,0)!==start) throw Error('올바른 시작일을 입력해 주세요.');
-      if (requested > completed.length && !fridge().some(s => !s.demo && (!s.exp || s.exp >= dateKey(new Date())))) throw new Error('남은 계획에 사용할 재료가 없어요. 냉장고에 재료를 등록해 주세요.');
+      if (requested > completed.length && !fridge().some(s => !s.demo && (!s.exp || s.exp >= dateKey(new Date())))) throw new Error('냉장고가 비어 있어요. 마이페이지 › 냉장고에서 재료를 먼저 넣어 주세요.');
       const nextStart = completed.length ? [dateKey(new Date()), plusDay(start, completed.length), plusDay(completed[completed.length-1].date, 1)].sort().pop() : start;
       const exclusions = [...new Set([...excluded, ...completed.map(m => m.recipeId)])];
       const next = requested === completed.length ? {schemaVersion:1,flag:'C',people,count:requested,start,stockSnapshot:fridge(),excludedRecipeIds:exclusions,meals:[],meta:{source:'calc'}} : build({ recipes, stock: fridge(), people, count: requested - completed.length, start: nextStart, today: dateKey(new Date()), matches: usesIng, excluded: exclusions, overrides: store.get('recipe_quantities', []), dictionary: ingredientsDict, catalog:sourceFiles.get('recipe_quantities_calculated.json')||[] });
@@ -126,7 +126,7 @@
       const persisted = store.get(ownerKey(), null)?.createdAt === plan.createdAt;
       render();
       status(`${plan.meals.filter(m => m.recipeId).length}끼를 추천했어요.${persisted ? '' : ' 저장 공간 문제로 보관하지 못했어요. 계획 파일을 내려받아 주세요.'}`);
-    } catch (e) { status(e.message); }
+    } catch (e) { status(e.message, true); }
   }
   $('#plan-form').addEventListener('submit', e => { e.preventDefault(); generate(); });
   const stepCount = d => { const el = $('#plan-count'); el.value = String(Math.min(7, Math.max(1, (Number(el.value) || 3) + d))); };

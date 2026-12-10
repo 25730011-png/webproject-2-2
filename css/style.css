@@ -1698,3 +1698,16 @@ body::before{content:"";position:fixed;top:0;bottom:0;left:50%;width:min(100%,43
 #home .hero-text p.mu{font-size:16px}               /* 히어로 24 → 설명 16 (화면 제목 20 아래 설명과 같은 단계) */
 #my #my-sub{font-size:16px}                         /* 닉네임 20 → @아이디 16 */
 #login h2+p,#login h2+.mu{font-size:16px}           /* 로그인 20 → 안내 16 */
+
+/* ===== v0.9.70 홈 히어로 보조 문구 · 예외 화면 ===== */
+#home .hero-text h2{margin-bottom:8px}
+#home .hero-text p.hero-sub{margin:0;font-size:16px;line-height:1.45;color:rgba(255,255,255,.78);word-break:keep-all}
+#cook.cook-none #cook-steps,#cook.cook-none #cook-form,#cook.cook-none #cook-status,#cook.cook-none #cook-done{display:none!important}
+#cook:not(.cook-none) #cook-none{display:none}
+#my .fr-msg{margin:6px 4px 0;min-height:0;font-size:12px;font-weight:600;color:var(--dk)}
+#my .fr-msg:empty{display:none}
+#my .fr-msg.err{color:#B8432A}
+#list .list-notice{display:block;padding:10px 14px;border-radius:var(--r-s);background:#FDF1EA;color:#9A3D17;font-size:14px;font-weight:600}
+#my .my-guest{margin:14px 0 0;padding:12px 14px;border-radius:var(--r);background:rgba(31,107,74,.07);font-size:14px;color:var(--mu)}
+#my .my-stats .st-none{font-size:14px;font-weight:600;color:var(--mu)}
+#plan-status.err:not(:empty){margin:12px 0;padding:12px 14px;border-radius:var(--r-s);background:#FDF1EA;color:#9A3D17;font-size:14px;font-weight:600;line-height:1.5}

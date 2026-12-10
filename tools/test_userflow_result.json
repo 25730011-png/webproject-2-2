@@ -33,7 +33,7 @@
   "id": "F06",
   "name": "목록 카드 → 레시피 상세 → 뒤로(<) → 목록의 보던 위치로",
   "ok": true,
-  "detail": "detail=True title=배추된장국 식약처J scrollY=400"
+  "detail": "detail=True title=완자김치찌개 식약처J scrollY=400"
  },
  {
   "id": "F12",
@@ -87,13 +87,13 @@
   "id": "F14",
   "name": "회원가입 → 로그인 상태 + 하려던 화면(요리 자랑 작성)으로 돌아옴",
   "ok": true,
-  "detail": "user={'id': 'fb_yujin', 'loginId': 'yujin', 'nick': '유진', 'via': 'firebase', 'at': '2026-12-10T04:56:00.071Z'} screen=write"
+  "detail": "user={'id': 'fb_yujin', 'loginId': 'yujin', 'nick': '유진', 'via': 'firebase', 'at': '2026-12-10T05:29:29.804Z'} screen=write"
  },
  {
   "id": "F15",
   "name": "로그인 전에 넣은 냉장고·조리 기록이 로그인 후에도 이어져, 작성 화면에 활용 재료가 자동 연결",
   "ok": true,
-  "detail": "로그인 전 냉장고 2개·조리 기록 1건 → 로그인 후 냉장고 2개·내 조리 기록 1건 · 연결된 기록='cook-1796878556670-1'"
+  "detail": "로그인 전 냉장고 2개·조리 기록 1건 → 로그인 후 냉장고 2개·내 조리 기록 1건 · 연결된 기록='cook-1796880566452-1'"
  },
  {
   "id": "F15b",
@@ -117,7 +117,7 @@
   "id": "F18",
   "name": "요리 자랑하기 → 작성 화면: 레시피 선택됨 + 방금 조리 기록의 활용 재료 자동 연결",
   "ok": true,
-  "detail": "picked=cook-1796878571003-2 used='계란 1개\\n돼지고기 100g\\n대파 1대\\n양파 1개'"
+  "detail": "picked=cook-1796880580652-2 used='계란 1개\\n돼지고기 100g\\n대파 1대\\n양파 1개'"
  },
  {
   "id": "F19",
@@ -135,7 +135,7 @@
   "id": "F20",
   "name": "게시물이 DB(모의 Firestore) posts에 저장",
   "ok": true,
-  "detail": "['1796878562525', '1796878574101']"
+  "detail": "['1796880572238', '1796880583759']"
  },
  {
   "id": "F21",

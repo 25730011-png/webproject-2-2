@@ -148,7 +148,7 @@ vm.runInContext("recipes.find(r=>r.id===999999).authorId='OTHER_USER'; const bef
 assert.equal(vm.runInContext("recipes.some(r=>r.id===999999)",ctx),false);
 assert.equal(vm.runInContext("store.get('deleted_recipe_ids',[]).includes(999999)",ctx),true);
 assert.equal(vm.runInContext('openDetail(999999)',ctx),false);
-assert.match(nodes.get('#list-state').innerHTML,/연결된 레시피를 찾을 수 없어요/);
+assert.match(nodes.get('#count').innerHTML + vm.runInContext('listNotice',ctx),/찾는 레시피가 없어요/); // v0.9.70: 목록 위 안내 한 줄
 nodes.get('#n-name').value='입력값 검사 전용';nodes.get('#n-category').value='밥';nodes.get('#n-method').value='끓이기';nodes.get('#n-ing').value='두부 1g';nodes.get('#n-steps').value='조리';nodes.get('#n-time').value='-1';
 const beforeInvalidRecipe=vm.runInContext('recipes.length',ctx);
 for(const fn of nodes.get('#new-form').listeners.submit||[])fn({preventDefault(){}});

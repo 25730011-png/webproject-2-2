@@ -68,14 +68,14 @@
       <div class="hero-top">
         <div class="hero-text">
           <h2>내 재료로 찾는<br>오늘의 레시피</h2>
-          <p class="mu">등록한 재료로 만들 수 있는 레시피를 찾아보세요.</p>
+          <p class="mu hero-sub">냉장고 속 재료로<br>오늘 한 끼 해결해요</p>
         </div>
         <svg class="hero-img" aria-hidden="true"><use href="#hero-art"></use></svg>
       </div>
       <!-- 레시피 찾기: 요리 이름·재료로 레시피 검색(Enter·돋보기 → 레시피 화면) + 아래 내 냉장고 재료 칩 → 내 재료로 레시피 보기 -->
       <div class="hero-find" id="home-search">
         <div class="hero-find-h"><b>레시피 찾기</b></div>
-        <div class="in-search"><input class="in" id="ing-q" type="search" aria-label="레시피 검색" placeholder="요리 이름·재료로 검색 (예: 두부 찌개)" autocomplete="off" enterkeyhint="search">
+        <div class="in-search"><input class="in" id="ing-q" type="search" aria-label="레시피 검색" placeholder="요리 이름이나 재료 (예: 두부)" autocomplete="off" enterkeyhint="search">
           <button class="in-search-btn" id="ing-search" type="button" aria-label="레시피 검색"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#ui-search"></use></svg></button></div>
       </div>
     </section>
@@ -85,7 +85,7 @@
     <!-- v0.9.57: 로그인 안 했거나 냉장고가 비었으면 추천 대신 「냉장고 재료 등록」 카드 (재료 등록은 마이페이지 › 냉장고 한 곳에서만) -->
     <div class="fridge-cta" id="home-fridge-cta" hidden>
       <span class="fc-ico" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#ui-fridge"></use></svg></span>
-      <div class="fc-txt"><b>냉장고 재료 등록</b><span id="home-fridge-cta-sub">냉장고에 있는 재료를 등록하면 내 재료로 만들 수 있는 레시피를 보여 드려요</span></div>
+      <div class="fc-txt"><b>냉장고 재료 등록</b><span id="home-fridge-cta-sub">재료를 넣으면 만들 수 있는 레시피를 골라 드려요</span></div>
       <button class="btn dk sm" type="button" id="home-fridge-go">등록하기</button>
     </div>
     <div id="home-reco-sec">
@@ -96,7 +96,7 @@
     </div>
 
     <!-- 식사 계획: 카드형 배너 (v0.9.43) -->
-    <button class="plan-banner" id="home-plan" type="button" data-go="plan" hidden><span class="pb-ico" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#ui-document"></use></svg></span><span class="pb-txt"><b>식사 계획</b><span>남은 재료로 하루 한 끼씩, 최대 7끼를 이어서 계획해요</span></span><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-chevron-right"></use></svg></button>
+    <button class="plan-banner" id="home-plan" type="button" data-go="plan" hidden><span class="pb-ico" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#ui-document"></use></svg></span><span class="pb-txt"><b>식사 계획</b><span>남은 재료로 하루 한 끼씩, 최대 7끼</span></span><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-chevron-right"></use></svg></button>
     </section>
 
     <!-- 섹션 3: 요리 기록 -->
@@ -312,6 +312,7 @@
       <div class="fr-form" id="fr-form">
         <div class="fr-input"><svg class="ui-icon fr-lead" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-fridge"></use></svg><input class="in" id="fr-name" placeholder="재료 이름 (예: 두부)" aria-label="재료 이름" autocomplete="off" enterkeyhint="done"><button class="fr-plus" id="fr-add" type="button" aria-label="재료 등록">넣기</button></div>
         <div class="ff-row ff-extra" id="fr-extra" hidden><input class="in" id="fr-qty" inputmode="decimal" aria-label="남은 양 (숫자)" placeholder="양"><select class="in fr-unit" id="fr-unit" aria-label="단위 (재료에 맞춰 자동 선택)"></select><label class="ff-date"><span>기한</span><input class="in" id="fr-exp" type="date" aria-label="보관 기한"></label></div>
+        <p class="fr-msg" id="fr-msg" role="status" aria-live="polite"></p>
         <p class="mu fr-unit-hint" id="fr-unit-hint" hidden>단위는 재료 이름에 맞춰 자동으로 골라요.</p></div>
       <div id="fr-list"></div>
     </div>
@@ -377,6 +378,7 @@
     <!-- 뒤로(<): ②조리하기에서는 ①로, ①·③에서는 들어온 화면으로 -->
     <div class="back-bar"><button class="back-btn icon-only" type="button" data-back id="cook-back" aria-label="돌아가기"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-chevron-left"></use></svg></button></div>
     <h2 id="cook-title">요리하기</h2>
+    <div id="cook-none"></div>
     <ol class="cook-steps" id="cook-steps"><li data-cs="1">사용량 확인</li><li data-cs="2">조리하기</li><li data-cs="3">조리 완료</li></ol>
     <form id="cook-form" class="box" novalidate>
       <div id="cook-step1">
@@ -413,7 +415,7 @@
   </div>
   <section class="screen" id="spec">
     <div class="back-bar"><button class="back-btn icon-only" type="button" data-back aria-label="돌아가기"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-chevron-left"></use></svg></button></div>
-    <h2>데이터 명세</h2><p class="release-label">v0.9.68 · 교수님 검토용</p>
+    <h2>데이터 명세</h2><p class="release-label">v0.9.71 · 교수님 검토용</p>
     <p class="mu">출처·파일별 건수·실제 JSON을 확인해요. 인증정보는 내려받기에 포함되지 않아요.</p>
     <div id="spec-body"></div>
     <p id="data-export-status" role="status"></p>

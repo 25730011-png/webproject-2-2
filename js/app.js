@@ -16,6 +16,7 @@ function go(id) {
   lastScreen = navStack[navStack.length - 1] || 'home';
   curScreen = id;
   $$('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+  if (id === 'cook') globalThis.inventoryUI?.refresh?.(); // v0.9.70: 레시피 없이 들어오면 안내 화면
   $$('.tabbar button').forEach(b => { const selected=b.dataset.go===TAB_OF[id]; b.classList.toggle('on',selected); b.setAttribute('aria-current',selected?'page':'false'); });
   $('.tabbar').style.display = id === 'login' ? 'none' : 'flex';
   // (v0.9.33) 피드의 게시물 단위 스크롤 맞춤(scroll-snap)은 휴대폰에서 스크롤이 튀어서 사용하지 않음
@@ -42,7 +43,7 @@ document.addEventListener('click', e => {
   if (g) {
     if (g.disabled) return;
     if (e.target.closest('[data-pvote],[data-pdel]')) return; // 피드 카드 안의 버튼
-    if (g.dataset.mode === 'all') { flt.mineOnly = false; listShown = PAGE; }
+    if (g.dataset.mode === 'all') { flt.mineOnly = false; if (flt.sort === 'match') flt.sort = 'made'; listShown = PAGE; }
     if (g.dataset.id && openDetail(Number(g.dataset.id)) === false) return;
     if (g.dataset.post) openPost(Number(g.dataset.post)); // 게시물 카드
     return go(g.dataset.go);
@@ -57,7 +58,7 @@ document.addEventListener('click', e => {
 
 // 홈: 재료 칩 탭하면 삭제, 추천 칩 탭하면 추가, 2개 미만이면 검색 버튼 비활성
 // 보유 재료 토글(홈·레시피 화면 공용 flt.mineOnly): 재료가 없으면 자동으로 꺼짐
-function syncFind() { flt.mineOnly = myIngredients().length > 0; if (!flt.mineOnly) flt.allMine = false; homeCount(); }
+function syncFind() { flt.mineOnly = myIngredients().length > 0; flt.allMine = false; if (flt.mineOnly && flt.sort === 'made') flt.sort = 'match'; if (!flt.mineOnly && flt.sort === 'match') flt.sort = 'made'; homeCount(); }
 // 홈 검색·조건 → 레시피 화면으로. 조건은 flt 하나를 홈·레시피 화면이 같이 씀
 // 홈 「레시피 찾기」는 재료 기반만: 보유 재료가 들어간 레시피 수를 버튼에 보여주고, 누르면 레시피 화면을 '보유 재료만' 켠 채 연다 (검색어·조건은 레시피 화면에서)
 function homeCount() {} // v0.9.58: 히어로의 「레시피 보기」 링크 삭제 — 할 일 없음
@@ -137,7 +138,7 @@ function setAuthMode(m) {
   $$('[data-auth]').forEach(b => b.closest('.tabs') && b.classList.toggle('on', b.dataset.auth === m));
   $('#up-only').hidden = $('#up-only2').hidden = !up;
   $('#auth-title').textContent = up ? '회원가입' : '로그인';
-  $('#auth-sub').textContent = up ? '이메일 없이 아이디로 가입해요.' : '로그인하면 닉네임으로 레시피와 요리를 등록할 수 있어요.';
+  $('#auth-sub').textContent = up ? '이메일 없이 아이디로 가입해요.' : '닉네임으로 레시피와 요리를 올릴 수 있어요.';
   $('#a-id').placeholder = up ? '영문 소문자·숫자·_ 3~20자' : '가입할 때 만든 아이디';
   $('#a-pw').placeholder = up ? '6자 이상' : '비밀번호';
   $('#a-pw').autocomplete = up ? 'new-password' : 'current-password';
@@ -614,12 +615,12 @@ function loadData() {
 // 불러오기 실패 화면: 데이터 자체가 없는 상태 (결과 없음과 다름 — 조건이 아니라 경로·문법을 확인해야 함)
 const loadErrorHtml = msg => `<div class="err"><b>데이터를 불러오지 못했어요</b><br>
     ${location.protocol === 'file:' ? 'HTML을 직접 열면(file://) 브라우저가 JSON 읽기를 막습니다. 로컬 서버(Live Server) 또는 GitHub Pages 배포 주소에서 확인하세요.' : '파일 경로(data/recipes_existing.json)와 JSON 문법을 확인하세요.'}
-    ${msg ? `<br><span class="mu">${esc(msg)}</span>` : ''}</div>`;
+    ${msg ? `<br><span class="mu">${esc(msg)}</span>` : ''}<br><button class="btn sm" type="button" onclick="location.reload()" style="margin-top:8px">다시 시도</button></div>`;
 function showLoadError(error) {
   const box = title => `<div class="box empty" style="margin-top:0">${pic('fridge', 'empty-img', false)}<b>${title}</b><p class="mu">레시피 데이터(data/recipes_existing.json)를 불러오지 못했어요. ${location.protocol === 'file:' ? 'HTML을 직접 열면(file://) 브라우저가 JSON 읽기를 막아요 — VS Code Live Server나 GitHub Pages 주소로 열어 주세요.' : '경로와 JSON 문법을 확인해 주세요.'}</p></div>`;
   $('#home-reco').innerHTML = box('레시피를 보여줄 수 없어요');
   $('#pop-track').innerHTML = box('인기 요리를 보여줄 수 없어요');
-  $('#count').textContent = '불러오기 실패';
+  $('#count').textContent = '';
   $('#cards').innerHTML = '';
   $('#list-state').innerHTML = loadErrorHtml(error.message);
 }
@@ -699,8 +700,8 @@ const info = v => (v === null || v === undefined || v === '') ? NA : esc(v);
 const num = (v, unit) => (v === null || v === undefined) ? NA : `${v}${unit}`;
 function recipeFacts(p) {
   const facts=[];
-  if(p.time!=null)facts.push(num(p.time,'분')+tagOf(p,'time'));
-  if(p.level)facts.push(info(p.level)+tagOf(p,'level'));
+  if(p.time!=null)facts.push(num(p.time,'분')); // v0.9.69: 카드에서는 필드별 출처 태그 생략 (출처 칩 하나로 충분, 상세에서는 그대로 표시)
+  if(p.level)facts.push(info(p.level));
   return facts.length ? facts.join(' · ') : '<span class="na">조리 시간·난이도 정보 없음</span>';
 }
 
@@ -742,7 +743,7 @@ const FILTER_DEF = [
   { key: 'flag', label: '출처', opts: [['J', 'J 저장 JSON'], ['A', 'A API 반영'], ['U', 'U 사용자']] },
 ];
 // '추천순'은 기준이 보이지 않아 선택지에서 뺌 → 기본은 '많이 만든 순'(이 레시피로 올라온 자랑 수). 같으면 검색어·내 재료 일치 순으로 정렬
-const SORTS = [['made', '많이 만든 순'], ['time', '빨리 만드는 순'], ['easy', '쉬운 순'], ['name', '가나다순'], ['new', '최신 등록순']];
+const SORTS = [['match', '내 재료 많은 순'], ['made', '많이 만든 순'], ['time', '빨리 만드는 순'], ['easy', '쉬운 순'], ['name', '가나다순'], ['new', '최신 등록순']];
 const LEVEL_ORDER = { '쉬움': 0, '보통': 1, '어려움': 2 };
 // 이 레시피로 만든 요리 게시물 수 (레시피 카드의 '좋아요' 대신 보여주는 값 — 좋아요는 요리 게시물에만 있음)
 const madeCount = id => posts.filter(p => p.recipeId === id).length;
@@ -751,9 +752,10 @@ const PAGE = 30; let listShown = PAGE;
 
 const FILTER_LABEL = v => { for (const f of FILTER_DEF) { const o = f.opts.find(([k]) => k === v); if (o) return o[1]; } return v; };
 let filtersOpen = false; // 기본은 접어 둠 (검색창과 결과 먼저)
-const MINE_OPTS = [['none', '상관없음'], ['any', '하나라도 포함'], ['all', '모두 포함']];
-const mineMode = () => flt.allMine ? 'all' : flt.mineOnly ? 'any' : 'none';
-const activeLabels = () => FILTER_DEF.filter(f => flt[f.key]).map(f => FILTER_LABEL(flt[f.key])).concat(flt.allMine ? ['재료 모두 포함'] : flt.mineOnly ? ['재료 포함'] : []);
+// v0.9.69: 「모두 포함」(내 재료를 전부 쓰는 레시피)은 결과가 거의 0건이라 삭제 → 전체 / 내 재료 포함 두 가지
+const MINE_OPTS = [['none', '전체'], ['any', '내 재료 포함']];
+const mineMode = () => flt.mineOnly ? 'any' : 'none';
+const activeLabels = () => FILTER_DEF.filter(f => flt[f.key]).map(f => FILTER_LABEL(flt[f.key]));
 // 검색 패널의 ② 조건 ③ 정렬 섹션 + 적용 중 요약 한 줄. 조건은 접을 수 있고 접혀도 요약은 보임
 function filterBar() {
   const act = FILTER_DEF.filter(f => flt[f.key]).map(f => FILTER_LABEL(flt[f.key]));
@@ -763,7 +765,7 @@ function filterBar() {
   return `<div class="fsec">
       <div class="fsec-h"><b>조건·정렬</b><span class="mu">${act.length ? `${act.length}개 적용 · ` : ''}${sortLabel}</span><button class="fsec-toggle" type="button" data-f="toggle" aria-expanded="${filtersOpen}" aria-label="${filtersOpen ? '조건 닫기' : '조건 열기'}">${uiIcon(filtersOpen ? 'chevron-up' : 'chevron-down')}</button></div>
       ${filtersOpen ? rows : ''}
-      ${filtersOpen ? `<div class="frow"><span class="flabel">정렬</span><div class="fchips">${SORTS.map(([v, l]) => `<button class="chip${flt.sort === v ? ' on' : ''}" type="button" data-f="sort" data-v="${v}">${l}</button>`).join('')}</div></div>` : ''}
+      ${filtersOpen ? `<div class="frow"><span class="flabel">정렬</span><div class="fchips">${SORTS.filter(([v]) => v !== 'match' || myIngredients().length).map(([v, l]) => `<button class="chip${flt.sort === v ? ' on' : ''}" type="button" data-f="sort" data-v="${v}">${l}</button>`).join('')}</div></div>` : ''}
     </div>
     ${activeLabels().length ? `<div class="fsum">${activeLabels().map(esc).join(' · ')} <button class="chip reset" type="button" data-f="reset">초기화</button></div>` : ''}`;
 }
@@ -780,8 +782,9 @@ function sortResults(arr, q) {
   const byName = (a, b) => a.p.name.localeCompare(b.p.name, 'ko');
   const rel = (a, b) => (b.nameHit || 0) - (a.nameHit || 0) || (b.urgent || 0) - (a.urgent || 0) || b.hit - a.hit || (b.p.flag !== 'D') - (a.p.flag !== 'D') || byName(a, b);
   const f = { rel, time: (a, b) => ((a.p.time ?? 999) - (b.p.time ?? 999)) || rel(a, b), made: (a, b) => madeCount(b.p.id) - madeCount(a.p.id) || rel(a, b),
+              match: (a, b) => b.hit - a.hit || (a.miss ?? 99) - (b.miss ?? 99) || madeCount(b.p.id) - madeCount(a.p.id) || byName(a, b),
               easy: (a, b) => ((LEVEL_ORDER[a.p.level] ?? 9) - (LEVEL_ORDER[b.p.level] ?? 9)) || rel(a, b),
-              name: byName, new: (a, b) => (b.p.createdAt || '').localeCompare(a.p.createdAt || '') || rel(a, b) }[flt.sort] || rel;
+              name: byName, new: (a, b) => (b.p.createdAt || '').localeCompare(a.p.createdAt || '') || rel(a, b) }[flt.sort === 'match' && !myIngredients().length ? 'made' : flt.sort] || rel;
   return [...arr].sort(f);
 }
 document.addEventListener('click', e => {
@@ -798,7 +801,7 @@ document.addEventListener('click', e => {
 document.addEventListener('click', e => {
   if (e.target.closest('#list-more button')) { listShown += PAGE; renderList(); }
   const mm = e.target.closest('[data-mine]');
-  if (mm) { const v = mm.dataset.mine; flt.mineOnly = v !== 'none'; flt.allMine = v === 'all'; listShown = PAGE; renderList(); }
+  if (mm) { const v = mm.dataset.mine; flt.mineOnly = v === 'any'; flt.allMine = false; if (flt.mineOnly && flt.sort === 'made') flt.sort = 'match'; if (!flt.mineOnly && flt.sort === 'match') flt.sort = 'made'; listShown = PAGE; renderList(); }
 });
 const moreBtn = (shown, total) => shown < total ? `<button class="more-btn" type="button" aria-label="더 보기">${uiIcon('chevron-down')}</button>` : ''; // 건수 없이 화살표만
 let navIds = []; // 상세 좌우 스와이프에서 넘길 순서 (마지막으로 그린 목록/검색 결과)
@@ -810,25 +813,26 @@ function queryResults(raw) {
   const scored = recipes.map(p => {
     const n = norm(p.name), ing = norm(alias(p.ingredientsText));
     if (!tokens.every(t => n.includes(t) || ing.includes(t))) return null;
-    return { p, hit: matchCount(p, mine), nameHit: tokens.filter(t => n.includes(t)).length, urgent: fridgeHits(p).filter(isUrgent).length };
+    return { p, hit: matchCount(p, mine), miss: mine.length ? missingOf(p).length : null, nameHit: tokens.filter(t => n.includes(t)).length, urgent: fridgeHits(p).filter(isUrgent).length };
   }).filter(Boolean);
   return sortResults(applyFilters(flt.mineOnly ? scored.filter(r => r.hit > 0) : scored));
 }
 
+let listNotice = ''; // v0.9.70: 다른 화면에서 넘어온 한 번짜리 안내 (예: 삭제된 레시피)
 function renderList() {
   const mine = myIngredients(), raw = $('#rec-q').value.trim();
   const mode = mineMode();
   // 냉장고 재료가 있을 때만 '내 재료' 조건을 보여 줌 (설명 문구 없음)
   $('#list-mine').hidden = !mine.length;
-  $('#list-mine').innerHTML = mine.length ? `<span class="flabel">내 재료</span>`
-    + MINE_OPTS.map(([v, l]) => `<button class="chip${mode === v ? ' on' : ''}" type="button" data-mine="${v}">${l}</button>`).join('') : '';
+  $('#list-mine').innerHTML = mine.length ? MINE_OPTS.map(([v, l]) => `<button class="chip${mode === v ? ' on' : ''}" type="button" data-mine="${v}">${l}</button>`).join('') : '';
   $('#list-filters').innerHTML = filterBar();
   if (!recipes.length) { if (!loadFailed) $('#count').textContent = '불러오는 중…'; return; }
   $('#count').textContent = '';
   const results = queryResults(raw);
   navIds = results.map(r => r.p.id);
   const d = results.filter(r => r.p.flag === 'D').length;
-  $('#count').textContent = raw && results.length ? `"${raw}" 검색 결과` : ''; // 전체 건수는 표시하지 않음
+  $('#count').textContent = raw && results.length ? `"${raw}" 검색 결과` : '';
+  if (listNotice) { $('#count').innerHTML = `<span class="list-notice">${esc(listNotice)}</span>`; listNotice = ''; } // 전체 건수는 표시하지 않음
   const page = withThumbs(results.slice(0, listShown));
   $('#cards').innerHTML = page.map(({ p, hit, t }) => card(p, hit, mine.length, t)).join('');
   $('#list-state').innerHTML = results.length ? '' : emptyList(mine, raw);
@@ -844,14 +848,12 @@ function stockFlag(p) {
 }
 function card(p, hit, total, t) {
   const urg = fridgeHits(p).filter(isUrgent);
-  const badge = stockFlag(p) + (hit && hit === total ? '<span class="bg a">내 재료 모두 포함</span>'
-              : hit ? `<span class="bg">내 재료 ${hit}종 포함</span>` : '');
+  const badge = stockFlag(p) + (hit ? `<span class="bg">내 재료 ${hit}종</span>` : '');
   return `<div class="card" data-go="detail" data-id="${p.id}">
     ${imgBox(p, '', '요리 사진', t)}
     <div>
       <b>${esc(p.name)}</b>${lvlTag(p)} ${originChip(p)}
-      <p class="mu">${num(p.time, '분')}${tagOf(p, 'time')} · ${info(uiCategory(p.category))}${tagOf(p, 'category')}</p>
-      <p class="mu">${authorLine(p)}${madeCount(p.id) ? ` · 자랑 ${madeCount(p.id)}건` : ''}</p>
+      <p class="mu">${[p.time != null ? `${p.time}분` : '', p.category ? esc(uiCategory(p.category)) : '', madeCount(p.id) ? `자랑 ${madeCount(p.id)}건` : ''].filter(Boolean).join(' · ')}</p>
       ${badge}
     </div>
     <button class="fav-btn${isFav(p.id) ? ' on' : ''}" type="button" data-fav="${p.id}" aria-pressed="${isFav(p.id)}" aria-label="${isFav(p.id) ? '즐겨찾기 해제' : '즐겨찾기'}">${uiIcon('star', isFav(p.id))}</button>
@@ -874,7 +876,7 @@ function emptyState({ title, hint, actions = [] }) {
     ${actions.map(a => `<button class="btn${a.dark ? ' dk' : ''}" ${a.go ? `data-go="${a.go}"` : ''} ${a.id ? `id="${a.id}"` : ''}>${a.label}</button>`).join('')}</div>`;
 }
 function emptyList(mine, raw) {
-  const anyF = FILTER_DEF.some(f => flt[f.key]) || flt.allMine;
+  const anyF = FILTER_DEF.some(f => flt[f.key]);
   const title = raw ? `"${esc(raw)}"에 맞는 레시피가 없어요` : flt.mineOnly && mine.length ? `내 재료(${mine.map(esc).join(' · ')})를 포함한 레시피가 없어요` : '조건에 맞는 레시피가 없어요';
   const hint = raw ? '다른 재료나 요리 이름으로 찾아보세요.' : flt.mineOnly ? '다른 재료를 등록해 보세요.' : '조건을 하나 풀어 보세요.';
   const actions = [];
@@ -909,8 +911,8 @@ function renderHomeReco() {
   // v0.9.57: 로그인 안 했거나 냉장고가 비었으면 추천을 숨기고 「냉장고 재료 등록」 카드
   const showReco = loggedIn() && fridge().length > 0;
   $('#home-reco-sec').hidden = !showReco; $('#home-fridge-cta').hidden = showReco;
-  $('#home-plan').hidden = !loggedIn(); // 식사 계획은 로그인 후에만
-  $('#home-fridge-cta-sub').textContent = loggedIn() ? '냉장고에 있는 재료를 등록하면 내 재료로 만들 수 있는 레시피를 보여 드려요' : '로그인하고 냉장고 재료를 등록하면 내 재료로 만들 수 있는 레시피를 보여 드려요';
+  $('#home-plan').hidden = !loggedIn() || !myIngredients().length; // v0.9.71: 식사 계획은 로그인 + 냉장고 재료가 있을 때만 (재료가 없으면 「냉장고 재료 등록」 카드만)
+  $('#home-fridge-cta-sub').textContent = loggedIn() ? '재료를 넣으면 만들 수 있는 레시피를 골라 드려요' : '로그인하고 재료를 넣으면 레시피를 골라 드려요';
   $('#home-fridge-go').textContent = loggedIn() ? '등록하기' : '로그인하고 등록';
   if (!showReco) { box.innerHTML = ''; return; }
   const mine = myIngredients();
@@ -929,7 +931,7 @@ function renderHomeReco() {
 // ---------- 마이: 즐겨찾기 · 내 레시피 (사용자 데이터 U) ----------
 function miniCard(p, right, t) {
   return `<div class="card" data-go="detail" data-id="${p.id}">${imgBox(p, '', '요리 사진', t)}
-    <div><b>${esc(p.name)}</b> ${originChip(p)}<p class="mu">${recipeFacts(p)} · ${authorLine(p)}</p></div>
+    <div><b>${esc(p.name)}</b> ${originChip(p)}<p class="mu">${recipeFacts(p)}</p></div>
     ${right || ''}</div>`;
 }
 // 마이페이지 카드: 글은 이름 + 한 줄만, 나머지는 아이콘으로
@@ -1105,7 +1107,7 @@ function renderFridge() {
         <div class="ff-f"><span>보관 기한</span><input class="in fr-exp" type="date" value="${it.exp || ''}" aria-label="${esc(it.name)} 보관 기한"></div></div>
       <div class="fr-act"><button class="btn sm fr-ok" type="button" data-fx="eaten">${uiIcon('check')}사용 완료</button><button class="btn sm fr-bin" type="button" data-fx="discard">${uiIcon('trash')}폐기</button></div></div>` : '';
   $('#fr-n').textContent = all.length;
-  $('#fr-list').innerHTML = edit + (all.length ? `<div class="fr-grid">${tiles}</div>` : '<p class="mu my-none">등록한 재료가 없어요. 「등록」을 눌러 추가해 보세요.</p>');
+  $('#fr-list').innerHTML = edit + (all.length ? `<div class="fr-grid">${tiles}</div>` : '<p class="mu my-none">아직 재료가 없어요. 이름을 적고 「넣기」를 눌러 보세요.</p>');
 }
 // 재료 등록의 단위: 사용자가 쓰지 않고 재료 이름에 맞춰 자동 선택 (숫자만 입력). 필요하면 목록에서 바꿀 수 있음
 // 규칙은 팀이 정한 기본값 — 재료 사전의 표준 이름(달걀 → 계란)으로 찾고, 없으면 g
@@ -1128,7 +1130,11 @@ function frQty() { // 숫자만 넣으면 자동 단위를 붙임. '150g'처럼 
   const raw = $('#fr-qty').value.trim(); if (!raw) return '';
   return /^[0-9]+([.,/][0-9]+)?$/.test(raw) ? raw.replace(',', '.') + $('#fr-unit').value : raw;
 }
-$('#fr-add').addEventListener('click', () => { const n = $('#fr-name').value.trim(); if (!n) return; const q = frQty(); if (myIngredients().includes(n)) { setFridge(fridge().map(it => it.name === n ? { ...it, exp: $('#fr-exp').value || it.exp, qty: q || it.qty, quantityOrigin: 'user' } : it)); fridgeChanged(); } else addIngredient(n, $('#fr-exp').value || null, q); $('#fr-name').value = ''; $('#fr-qty').value = ''; $('#fr-exp').value = ''; syncFrUnit(false); });
+const frMsg = (t, err = false) => { const m = $('#fr-msg'); if (!m) return; m.textContent = t; m.classList.toggle('err', err); clearTimeout(frMsg.t); if (t) frMsg.t = setTimeout(() => { m.textContent = ''; }, 3500); };
+$('#fr-add').addEventListener('click', () => { const n = $('#fr-name').value.trim(); if (!n) { frMsg('재료 이름을 적어 주세요', true); $('#fr-name').focus(); return; }
+  const rawQ = $('#fr-qty').value.trim(); if (rawQ && (/^-/.test(rawQ) || (/^[0-9.,/]+$/.test(rawQ) && !(parseFloat(rawQ.replace(',', '.')) > 0)))) { frMsg('양은 0보다 큰 숫자로 적어 주세요', true); $('#fr-qty').focus(); return; }
+  const dup = myIngredients().includes(n); frMsg(dup ? `「${n}」는 이미 있어서 양·기한만 바꿨어요` : `「${n}」 넣었어요`);
+  const q = frQty(); if (myIngredients().includes(n)) { setFridge(fridge().map(it => it.name === n ? { ...it, exp: $('#fr-exp').value || it.exp, qty: q || it.qty, quantityOrigin: 'user' } : it)); fridgeChanged(); } else addIngredient(n, $('#fr-exp').value || null, q); $('#fr-name').value = ''; $('#fr-qty').value = ''; $('#fr-exp').value = ''; syncFrUnit(false); });
 $('#fr-add').addEventListener('click', () => setTimeout(syncFrExtra, 0));
 $('#fr-name').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#fr-add').click(); } });
 $('#fr-list').addEventListener('change', e => {
@@ -1149,15 +1155,16 @@ function renderReport() { // v0.9.59: 마이페이지 요약(탭 위) — 이번
   const st = fridgeStats(), u = store.get('user', null);
   const cur = scorePosts(posts.filter(p => inWeek(p, weekRange(0)))), mine = u ? cur.chefs.findIndex(c => c.id === u.id) : -1, me = cur.chefs[mine];
   // v0.9.68: 아이콘 + 값(18) + 짧은 라벨(14). 아이콘만으로는 뜻이 안 보여서 라벨을 값 아래에 다시 둠
-  const rankVal = u && me ? `${mine + 1}위 <small>${me.pts}점</small>` : '-';
+  const rankVal = u && me ? `${mine + 1}위 <small>${me.pts}점</small>` : '<span class="st-none">자랑 없음</span>';
+  if (!u) { $('#report').innerHTML = '<p class="mu my-guest">로그인하면 비움률과 이번 주 순위가 보여요.</p>'; return; } // v0.9.70 예외: 로그인 전에는 「-」 두 칸 대신 안내 한 줄
   $('#report').innerHTML = `<div class="my-stats">
     <div class="stat st-fr" title="${st.month}월 비움률 = (활용 + 그냥 먹음) ÷ (활용 + 그냥 먹음 + 버림 + 지금 남은 재료) · 이번 달 냉장고 기록으로 계산">
-      <span class="st-ico" aria-hidden="true">${uiIcon('fridge')}</span><span class="st-tx"><b class="st-val">${st.rate === null ? '-' : st.rate + '%'}</b><span class="st-lb">${st.month}월 비움률</span></span></div>
+      <span class="st-ico" aria-hidden="true">${uiIcon('fridge')}</span><span class="st-tx"><b class="st-val">${st.rate === null ? '<span class="st-none">기록 없음</span>' : st.rate + '%'}</b><span class="st-lb">${st.month}월 비움률</span></span></div>
     <div class="stat st-rk" title="이번 주 순위${u ? (me ? ' · ' : ' · ') : ' · '}${u ? (me ? `자랑 ${PT_POST}×${me.posts} + 투표 ${PT_LIKE}×${me.likes} + 재료 ${PT_USED}×${me.used}` : '이번 주 자랑 없음') : '로그인하면 보여요'}">
       <span class="st-ico" aria-hidden="true">${uiIcon('trophy')}</span><span class="st-tx"><b class="st-val">${rankVal}</b><span class="st-lb">이번 주 순위</span></span></div>
   </div>`;
 }
-document.addEventListener('click', e => { if (e.target.closest('#rep-go')) { $('#rec-q').value = ''; flt.mineOnly = true; flt.sort = 'made'; listShown = PAGE; go('list'); } });
+document.addEventListener('click', e => { if (e.target.closest('#rep-go')) { $('#rec-q').value = ''; flt.mineOnly = true; flt.sort = 'match'; listShown = PAGE; go('list'); } });
 
 function deleteUserRecipe(id) {
   if (!canDelRecipe(recipes.find(r => r.id === id))) return;
@@ -1339,11 +1346,11 @@ function renderDetailTitle(p) {
 }
 function openDetail(id) {
   const p = recipes.find(r => r.id === id);
-  if (!p) { go('list'); $('#list-state').innerHTML=emptyState({title:'연결된 레시피를 찾을 수 없어요',hint:'레시피가 삭제되었거나 아직 불러오지 못했어요. 목록에서 다른 레시피를 선택해 주세요.',actions:[]}); return false; }
+  if (!p) { listNotice = '찾는 레시피가 없어요. 삭제됐거나 아직 불러오는 중이에요.'; go('list'); return false; }
   detailId = id;
   syncDetailNav();
   renderDetailTitle(p);
-  $('#d-sub').innerHTML = `${num(p.time, '분')}${tagOf(p, 'time')} · ${info(p.method)}${tagOf(p, 'method')} · ${info(uiCategory(p.category))}${tagOf(p, 'category')}${p.level ? ` · 난이도 ${esc(p.level)}${tagOf(p, 'level')}` : ''}`;
+  $('#d-sub').innerHTML = `${p.time == null ? '<span class="na">시간 정보 없음</span>' : num(p.time, '분') + tagOf(p, 'time')} · ${info(p.method)}${tagOf(p, 'method')} · ${info(uiCategory(p.category))}${tagOf(p, 'category')}${p.level ? ` · 난이도 ${esc(p.level)}${tagOf(p, 'level')}` : ''}`;
   $('#d-author').innerHTML = `${authorLine(p)}${tagOf(p, 'author')}${p.createdAt ? ` · ${new Date(p.createdAt).toLocaleDateString('ko-KR')} 등록` : ''}`;
   $('#d-src').innerHTML = `출처 ${sourceChip(p)} ${isUser(p) ? '사용자가 등록한 레시피 (검증 없음, 이 브라우저에 저장)' : p.flag === 'D' ? 'AI(Claude)로 생성한 가상 레시피 — 실제 조리법·영양 정보가 아님' : isTeam(p) ? '팀이 직접 작성한 시연용 레시피' : '식품의약품안전처 조리식품 레시피 DB'} · ${metaSummary(p)}`;
   syncDetailActions(p);
@@ -1377,7 +1384,7 @@ function renderReal(p) {
   const parts = [st.tm ? `평균 ${st.tm}분` : '', st.lv ? `난이도 ${st.lv}` : ''].filter(Boolean);
   box.hidden = !parts.length;
   const hasDemo = posts.some(x => x.recipeId === p.id && x.demo);
-  box.innerHTML = parts.length ? `<span class="lbl">전체 사용자</span>만든 사람 ${st.n}명의 실제 기록 · ${parts.join(' · ')}${typeTag('meas')}${hasDemo ? demoTag({ demo: true }) : ''}` : '';
+  box.innerHTML = parts.length ? `<span class="lbl">만든 사람 ${st.n}명</span>${parts.join(' · ')}${hasDemo ? demoTag({ demo: true }) : ''}` : '';
   // 내 요리 기록 = 이 브라우저의 cooking_logs 중 로그인한 내가 '조리 완료'한 기록 (개인 데이터, 자랑 게시물과 별개)
   const me = store.get('user', null)?.id;
   const logs = me ? store.get('cooking_logs', []).filter(r => r.recipeId === p.id && r.actorId === me).sort((a, b) => b.createdAt.localeCompare(a.createdAt)) : [];
@@ -1459,7 +1466,7 @@ function renderDetailApiFields(p, r) {
 // 식약처 API 연결 실패 화면: 상세 위쪽에 안내 + 다시 시도. 화면은 저장 JSON 원본으로 그대로 보여 줌
 function apiFailText(reason = '') {
   if (reason.includes('타임아웃')) return '식약처 서버 응답이 너무 늦어요';
-  if (reason.includes('네트워크') || reason.includes('CORS')) return '인터넷 연결이나 식약처 서버 문제로 연결하지 못했어요';
+  if (reason.includes('네트워크') || reason.includes('CORS')) return '식약처 서버에 연결하지 못했어요';
   if (reason.includes('인증키')) return 'API 인증키가 설정되지 않았어요';
   if (reason.includes('정확히 같은') || reason.includes('결과 없음')) return '식약처 DB에서 같은 레시피를 찾지 못했어요';
   if (reason.startsWith('HTTP') || reason.startsWith('ERROR')) return '식약처 API가 오류를 보냈어요';
@@ -1469,7 +1476,7 @@ function renderApiFail(p, r) {
   const box = $('#d-api-fail'); if (!box) return;
   if (!r || r.ok) { box.hidden = true; box.innerHTML = ''; return; }
   box.hidden = false;
-  box.innerHTML = `<div><b>${apiFailText(r.reason)}</b><p class="mu">영양 정보·사진·팁은 저장된 레시피(JSON 원본)로 보여 드려요. <span class="api-why">(${esc(r.reason || '원인 모름')})</span></p></div>
+  box.innerHTML = `<div><b>${apiFailText(r.reason)}</b><p class="mu" title="${esc(r.reason || '원인 모름')}">저장된 레시피(JSON 원본)로 보여 드려요.</p></div>
     <button class="btn sm" type="button" data-api-retry="${p.id}">다시 시도</button>`;
 }
 document.addEventListener('click', e => {
