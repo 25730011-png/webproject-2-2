@@ -91,7 +91,7 @@
     <div id="home-reco-sec">
     <div class="sec-head"><h3>내 재료로 만들 수 있는 레시피</h3><button class="more-link arrow-only" data-go="list" aria-label="더보기"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-chevron-right"></use></svg></button></div>
     <!-- v0.9.59: 내 재료는 따로 섹션을 만들지 않고 섹션 제목과 추천 레시피 사이 한 줄 — 기한이 가까운 순으로 대표 몇 개 + 나머지 개수(누르면 냉장고) -->
-    <div class="mine-line" id="home-mine-sec" hidden><span class="mine-lb">내 재료</span><div class="mine-row" id="mine"></div><button class="mine-more" type="button" id="mine-more" data-open-fridge aria-label="냉장고 재료 모두 보기"></button></div>
+    <div class="mine-line" id="home-mine-sec" hidden><div class="mine-row" id="mine"></div><button class="mine-more" type="button" id="mine-more" data-open-fridge aria-label="냉장고 재료 모두 보기"></button></div>
     <div class="hscroll" id="home-reco-wrap" aria-label="내 재료로 만들 수 있는 레시피 (옆으로 넘겨 보기)"><div class="hscroll-track" id="home-reco"></div></div>
     </div>
 
@@ -228,8 +228,16 @@
         <label class="rank-month"><span class="sr-only">랭킹 주 고르기</span><select class="in" id="rank-week" aria-label="랭킹 주 고르기"></select></label></div>
       <p class="mu" id="rank-left"></p>
       <details class="rank-guide"><summary>점수 기준 보기</summary>
-        <ul class="score-table" id="score-table"><!-- app.js renderScoreGuide(): 점수 상수(PT_*)에서 그림 --></ul>
-        <p class="mu">매주 월요일 0시에 새로 시작해요. 점수를 누르면 계산식이 보여요. 냉장고 보관 기한은 사용자가 바꿀 수 있어서 임박 재료는 점수에 넣지 않아요.</p>
+        <div class="guide-card">
+          <p class="guide-lead">이번 주(월~일)에 올린 <b>요리 자랑</b>으로 점수를 매겨요.</p>
+          <table class="score-table"><thead><tr><th>점수가 쌓이는 행동</th><th>점수</th></tr></thead><tbody id="score-table"><!-- app.js renderScoreGuide(): 점수 상수(PT_*)에서 그림 --></tbody></table>
+          <dl class="guide-kinds">
+            <div><dt>레시피</dt><dd>그 레시피로 올라온 자랑 점수의 합</dd></div>
+            <div><dt>요리사</dt><dd>내가 올린 자랑 점수의 합</dd></div>
+            <div><dt>털이왕</dt><dd>조리 완료 기록으로 활용한 냉장고 재료 수의 합</dd></div>
+          </dl>
+          <ul class="guide-notes"><li>매주 월요일 0시에 새로 시작해요.</li><li>점수를 누르면 계산식이 보여요.</li><li>좋아요와 보관 기한 임박 여부는 점수에 넣지 않아요.</li></ul>
+        </div>
       </details>
     </header>
     <div class="filter-chips" role="tablist"><button class="chip on" type="button" data-rtab="rr">레시피</button><button class="chip" type="button" data-rtab="rc">요리사</button><button class="chip" type="button" data-rtab="rt">털이왕</button></div>
@@ -300,9 +308,10 @@
     </div>
     <!-- v0.9.59 냉장고 탭: 재료 등록 칸(항상 보임, 작게) → 재료 현황(고른 재료) → 재료 타일 -->
     <div class="pane on" data-pane="fr">
-      <div class="box fr-form" id="fr-form">
-        <div class="ff-row"><input class="in" id="fr-name" placeholder="재료 이름 (예: 두부)" aria-label="재료 이름" autocomplete="off"><button class="btn dk sm" id="fr-add" type="button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-plus"></use></svg>등록</button></div>
-        <div class="ff-row"><input class="in" id="fr-qty" inputmode="decimal" aria-label="남은 양 (숫자)" placeholder="남은 양"><select class="in fr-unit" id="fr-unit" aria-label="단위 (재료에 맞춰 자동 선택)"></select><label class="ff-date"><span>기한</span><input class="in" id="fr-exp" type="date" aria-label="보관 기한"></label></div>
+      <!-- v0.9.63 재료 등록: 입력창 하나 + 원형 + 버튼. 이름을 쓰면 아래에 양·단위·기한(선택)이 한 줄로 나타남 -->
+      <div class="fr-form" id="fr-form">
+        <div class="fr-input"><input class="in" id="fr-name" placeholder="냉장고에 넣을 재료 (예: 두부)" aria-label="재료 이름" autocomplete="off" enterkeyhint="done"><button class="fr-plus" id="fr-add" type="button" aria-label="재료 등록"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-plus"></use></svg></button></div>
+        <div class="ff-row ff-extra" id="fr-extra" hidden><input class="in" id="fr-qty" inputmode="decimal" aria-label="남은 양 (숫자)" placeholder="양"><select class="in fr-unit" id="fr-unit" aria-label="단위 (재료에 맞춰 자동 선택)"></select><label class="ff-date"><span>기한</span><input class="in" id="fr-exp" type="date" aria-label="보관 기한"></label></div>
         <p class="mu fr-unit-hint" id="fr-unit-hint" hidden>단위는 재료 이름에 맞춰 자동으로 골라요.</p></div>
       <div id="fr-list"></div>
     </div>
@@ -404,7 +413,7 @@
   </div>
   <section class="screen" id="spec">
     <div class="back-bar"><button class="back-btn icon-only" type="button" data-back aria-label="돌아가기"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-chevron-left"></use></svg></button></div>
-    <h2>데이터 명세</h2><p class="release-label">v0.9.31 · 교수님 검토용</p>
+    <h2>데이터 명세</h2><p class="release-label">v0.9.64 · 교수님 검토용</p>
     <p class="mu">출처·파일별 건수·실제 JSON을 확인해요. 인증정보는 내려받기에 포함되지 않아요.</p>
     <div id="spec-body"></div>
     <p id="data-export-status" role="status"></p>

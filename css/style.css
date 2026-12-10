@@ -387,7 +387,7 @@ button:focus-visible{outline:2px solid var(--dk);outline-offset:3px}
 .section-heading h2{font-size:16px;font-weight:750;margin:0 0 4px}
 .section-heading p,.page-heading p{margin:0;font-size:14px;color:var(--mu)}
 .page-heading{margin-bottom:16px}
-.source-details summary,.record-details summary{cursor:pointer;font-weight:650;font-size:14px}
+.source-details summary,.record-details summary{cursor:pointer;font-weight:600;font-size:14px}
 .source-details p{line-height:1.7;margin-top:10px!important}
 .source-api{padding-top:12px;margin-top:12px;border-top:1px solid var(--ln2)}
 .record-details .real-box{margin:10px 0 0;padding:0;border:0;background:transparent}
@@ -799,7 +799,7 @@ html.snap{scroll-snap-type:none}
 .fr-tile .fr-ico{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:var(--ing-bg);font-size:22px;line-height:1}
 .fr-tile .fr-letter{font-style:normal;font-size:16px;font-weight:700;color:var(--dk)}
 .fr-tile .fr-nm{max-width:100%;padding:0 2px;font-size:var(--fs-xs);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fr-tile .fr-d{position:absolute;top:4px;right:4px;padding:1px 5px;border-radius:999px;background:var(--ac);color:#fff;font-size:10px;font-style:normal;font-weight:700}
+.fr-tile .fr-d{position:absolute;top:4px;right:4px;padding:1px 5px;border-radius:999px;background:var(--ac);color:#fff;font-size:12px;font-style:normal;font-weight:700}
 .fr-tile.urgent{border-color:var(--ac)}
 .fr-tile.over{background:#F2F2F2}.fr-tile.over .fr-d{background:#777}
 .fr-tile.on{border-color:var(--dk);box-shadow:0 0 0 2px var(--dk) inset}
@@ -831,7 +831,7 @@ html.snap{scroll-snap-type:none}
 .dash-tile .dash-top{display:inline-flex;align-items:center;gap:4px}
 .dash-tile .ui-icon{width:15px;height:15px}
 .dash-tile b{font-size:var(--fs-md);line-height:1.2}
-.dash-tile .dash-lb{font-size:10px;color:var(--mu);line-height:1.2}
+.dash-tile .dash-lb{font-size:12px;color:var(--mu);line-height:1.2}
 .dash-tile.warn{background:#FFF8F3}
 .fcard-act .more+.more{margin-left:6px}
 
@@ -1291,7 +1291,7 @@ html.snap{scroll-snap-type:none}
 #cook .cook-row{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--ln2)}
 #cook .cook-row:last-child{border-bottom:0}
 #cook .cr-ico{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:var(--ing-bg);font-size:20px;line-height:1}
-#cook .cr-ico .fr-letter{font-style:normal;font-size:15px;font-weight:700;color:var(--dk)}
+#cook .cr-ico .fr-letter{font-style:normal;font-size:16px;font-weight:700;color:var(--dk)}
 #cook .cr-name{display:flex;flex-direction:column;min-width:0}
 #cook .cr-name b{font-size:var(--fs-md);line-height:1.3}
 #cook .cr-name .mu{font-size:var(--fs-xs)}
@@ -1331,7 +1331,7 @@ html.snap{scroll-snap-type:none}
 /* 랭킹 머리: 크게, 아래 목록과 구분되는 초록 카드 */
 #rank .rank-top{margin:6px 0 18px;padding:22px 18px 16px;border-radius:var(--r);background:linear-gradient(160deg,#236F4F,#17513A);color:#fff;box-shadow:var(--sh2)}
 #rank .rank-head{min-height:0;align-items:flex-start}
-#rank .rank-head h2{color:#fff;font-size:26px;line-height:1.25;letter-spacing:-.02em}
+#rank .rank-head h2{color:#fff;font-size:20px;line-height:1.25;letter-spacing:-.02em}
 #rank .rank-top p.mu{margin-top:8px;color:rgba(255,255,255,.82);font-size:var(--fs-sm)}
 #rank .rank-month .sel-btn{background:#fff;border-color:#fff;color:var(--ln)}
 #rank .rank-top .rank-guide{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.18);color:rgba(255,255,255,.9)}
@@ -1366,7 +1366,7 @@ html.snap{scroll-snap-type:none}
 #my .ff-h{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 #my .ff-h b{font-size:var(--fs-md)}
 #my .ff-h .fr-ico{flex:none;display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:var(--ing-bg);font-size:19px;line-height:1}
-#my .ff-h .fr-letter{font-style:normal;font-size:15px;font-weight:700;color:var(--dk)}
+#my .ff-h .fr-letter{font-style:normal;font-size:16px;font-weight:700;color:var(--dk)}
 #my .ff-x{margin-left:auto;display:flex;align-items:center;justify-content:center;width:32px;height:32px;border:0;border-radius:50%;background:none;color:var(--mu);cursor:pointer}
 #my .ff-x .ui-icon{width:18px;height:18px}
 #my .ff-f{display:flex;flex-direction:column;gap:5px;min-width:0}
@@ -1517,7 +1517,7 @@ body::before{content:"";position:fixed;top:0;bottom:0;left:50%;width:min(100%,43
 /* ---------- 버튼 · 칩 · 입력 ---------- */
 .btn{border-radius:999px}
 .btn.dk{box-shadow:0 3px 10px rgba(28,27,24,.12)}
-.btn.dk:not(.sm):not(.ib){min-height:48px;font-size:15px}
+.btn.dk:not(.sm):not(.ib){min-height:48px;font-size:16px}
 .btn.ib,.chip.ichip,.profile .my-out,.fav-bar .fav-edit,.fcard-act .more{border-radius:50%}
 .chip.ichip{padding:0;width:36px;min-width:36px}
 .chip{padding:6px 13px}
@@ -1551,7 +1551,7 @@ body::before{content:"";position:fixed;top:0;bottom:0;left:50%;width:min(100%,43
 .auth-brand{display:flex;flex-direction:column;align-items:center;gap:4px;margin:18px 0 20px;text-align:center}
 .auth-brand .ab-logo{display:flex;align-items:center;justify-content:center;width:72px;height:72px;border-radius:50%;background:var(--dk);color:#fff;margin-bottom:8px;box-shadow:0 10px 20px -8px rgba(31,107,74,.5)}
 .auth-brand .ab-logo .ui-icon{width:34px;height:34px;margin:0}
-.auth-brand b{font-size:26px;line-height:1.3;letter-spacing:-.02em}
+.auth-brand b{font-size:24px;line-height:1.3;letter-spacing:-.02em}
 .auth-brand p{margin:0;font-size:var(--fs-xs);color:var(--mu)}
 #login .box{border-radius:28px;padding:20px 16px}
 
@@ -1559,7 +1559,7 @@ body::before{content:"";position:fixed;top:0;bottom:0;left:50%;width:min(100%,43
 #cook .cook-ok{flex-direction:column;text-align:center;gap:14px;margin:18px 0 14px}
 #cook .cook-ok-ico{width:88px;height:88px;box-shadow:0 0 0 14px rgba(31,107,74,.13)}
 #cook .cook-ok-ico .ui-icon{width:42px;height:42px}
-#cook .cook-ok b{font-size:26px;margin-top:8px}
+#cook .cook-ok b{font-size:24px;margin-top:8px}
 
 /* ---------- 하단 탭: 떠 있는 알약 바 + 가운데 홈 ---------- */
 .tabbar{background:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;overflow:visible;align-items:flex-end;
@@ -1575,3 +1575,92 @@ body::before{content:"";position:fixed;top:0;bottom:0;left:50%;width:min(100%,43
 .tabbar .tab-home .ui-icon{width:26px;height:26px}
 .tabbar .tab-home:active i{transform:translateY(-12px) scale(.96)}
 .totop{background:rgba(28,27,24,.72)}
+
+/* ===== v0.9.62 (12/7 요청) ===== */
+/* 1. 홈 히어로를 조금 더 크게 */
+.hero{padding:30px 20px 22px}
+.hero-top{min-height:176px;grid-template-columns:1fr 160px}
+.hero-top h2{font-size:24px;line-height:1.35}
+.hero-top .mu{margin-top:10px}
+.hero-img{width:160px;height:140px}
+.hero-find{margin-top:20px}
+/* 2. 홈 내 재료 줄: 라벨 없이 칩만 */
+.mine-line{gap:6px}
+/* 3. 랭킹 점수 기준: 흰 카드 안 표 + 랭킹 종류 + 참고 */
+#rank .rank-top .rank-guide summary{list-style:none;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.16);font-size:var(--fs-sm)}
+#rank .rank-top .rank-guide summary::-webkit-details-marker{display:none}
+#rank .rank-top .rank-guide summary::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .15s}
+#rank .rank-top .rank-guide[open] summary::after{transform:rotate(-135deg) translateY(-1px)}
+.guide-card{margin-top:12px;padding:16px;border-radius:var(--r);background:#fff;color:var(--ln);text-align:left}
+.guide-lead{margin:0 0 10px;font-size:var(--fs-sm);color:var(--ln)}
+.guide-lead b{color:var(--dk)}
+.guide-card .score-table{width:100%;margin:0;padding:0;border:0;border-collapse:collapse;background:none;display:table}
+.guide-card .score-table th{padding:0 0 6px;font-size:var(--fs-xs);font-weight:600;color:var(--mu);text-align:left;border-bottom:1px solid var(--ln2)}
+.guide-card .score-table th:last-child,.guide-card .score-table td:last-child{text-align:right;white-space:nowrap}
+.guide-card .score-table td{padding:10px 0;border-bottom:1px solid var(--ln2);vertical-align:middle;font-size:var(--fs-sm)}
+.guide-card .score-table td b{display:block;font-size:var(--fs-sm);color:var(--ln)}
+.guide-card .score-table td span{display:block;margin-top:2px;font-size:var(--fs-xs);color:var(--mu)}
+.guide-card .score-table td:last-child{font-size:var(--fs-md);font-weight:800;color:var(--dk)}
+.guide-kinds{margin:12px 0 0;padding:10px 12px;border-radius:var(--r-s);background:var(--ing-bg)}
+.guide-kinds div{display:grid;grid-template-columns:52px 1fr;gap:8px;padding:3px 0;font-size:var(--fs-xs)}
+.guide-kinds dt{font-weight:800;color:var(--dk)}
+.guide-kinds dd{margin:0;color:var(--ln)}
+.guide-notes{margin:10px 0 0;padding-left:16px;font-size:var(--fs-xs);color:var(--mu);line-height:1.7}
+/* 4. 마이페이지 요약 두 칸: 같은 흰 카드 */
+#my .my-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+#my .stat{display:flex;flex-direction:column;gap:4px;min-width:0;padding:14px;border:1px solid var(--ln2);border-radius:var(--r);background:#fff;box-shadow:var(--sh);color:var(--ln)}
+#my .st-lb{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-sm);font-weight:700;color:var(--ln)}
+#my .st-lb .ui-icon{width:16px;height:16px;flex:none;color:var(--dk)}
+#my .st-val{font-size:var(--fs-xl);line-height:1.2;color:var(--dk)}
+#my .st-bar{display:block;height:6px;border-radius:999px;background:var(--ing-bg);overflow:hidden}
+#my .st-bar i{display:block;height:100%;border-radius:999px;background:var(--dk)}
+#my .st-sub{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:var(--fs-xs);color:var(--mu)}
+#my .st-sub .score-tip{padding:0;border:0;background:none;font:inherit;font-size:var(--fs-xs);font-weight:700;color:var(--dk)}
+/* 5. 냉장고 재료 등록: 이름 + 등록 한 줄, 양·기한은 펼쳐서 */
+#my .fr-form{padding:6px;border:1px solid var(--ln2);border-radius:var(--r);background:#fff;box-shadow:none}
+#my .fr-form>.ff-row .in{border:0;background:none;box-shadow:none;padding:8px 10px}
+#my .fr-form>.ff-row #fr-add{min-height:38px;border-radius:999px;padding:0 14px}
+#my .ff-more{margin:2px 4px 2px}
+#my .ff-more summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:4px;padding:4px 6px;font-size:var(--fs-xs);font-weight:600;color:var(--dk)}
+#my .ff-more summary::-webkit-details-marker{display:none}
+#my .ff-more summary::before{content:"+";font-size:var(--fs-sm);font-weight:800}
+#my .ff-more[open] summary::before{content:"−"}
+#my .ff-more summary span{color:var(--mu);font-weight:400}
+#my .ff-more .ff-row{margin:4px 0 6px}
+#my .ff-more .in,#my .ff-more .ff-date{background:var(--bg,#FAF8F3)}
+#my .ff-date{padding-left:10px}
+
+/* ===== v0.9.63 마이페이지 요약 · 재료 등록 단순화 ===== */
+#my .my-stats{display:flex;gap:0;margin-top:14px;padding:4px 0;border:1px solid var(--ln2);border-radius:var(--r);background:#fff;box-shadow:none}
+#my .my-stats .stat{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 8px;border:0;border-radius:0;background:none;box-shadow:none}
+#my .my-stats .stat+.stat{border-left:1px solid var(--ln2)}
+#my .my-stats .st-lb{font-size:var(--fs-xs);font-weight:600;color:var(--mu)}
+#my .my-stats .st-val{font-size:var(--fs-lg);line-height:1.3;color:var(--ln)}
+#my .my-stats .st-val small{font-size:var(--fs-xs);font-weight:600;color:var(--mu);margin-left:2px}
+#my .fr-form{margin-top:12px;padding:0;border:0;background:none;box-shadow:none}
+#my .fr-input{position:relative}
+#my .fr-input .in{width:100%;margin:0;height:48px;padding:0 56px 0 18px;border:1px solid var(--ln2);border-radius:999px;background:#fff;font-size:var(--fs-md);box-shadow:none}
+#my .fr-input .in:focus{border-color:var(--dk)}
+#my .fr-plus{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0;border-radius:50%;background:var(--dk);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#my .fr-plus .ui-icon{width:18px;height:18px;margin:0}
+#my .ff-extra{display:flex;gap:6px;margin:8px 4px 0}
+#my .ff-extra[hidden]{display:none}
+#my .ff-extra .in{height:38px;margin:0;padding:0 12px;border:1px solid var(--ln2);border-radius:999px;background:#fff;font-size:var(--fs-sm)}
+#my .ff-extra #fr-qty{flex:0 0 64px}
+#my .ff-extra .sel.fr-unit{flex:0 0 64px;width:64px;margin:0}
+#my .ff-extra .sel.fr-unit .sel-btn{height:38px;padding:0 6px 0 12px;border-radius:999px;font-size:var(--fs-sm);background:#fff}
+#my .ff-extra .ff-date{flex:1;height:38px;padding:0 0 0 12px;border:1px solid var(--ln2);border-radius:999px;background:#fff}
+#my .ff-extra .ff-date .in{height:36px;border:0;padding:0 8px 0 4px}
+#my .ff-extra .ff-date span{font-size:var(--fs-xs);font-weight:600;color:var(--mu)}
+#my .fr-form>.ff-extra .in{height:38px;padding:0 12px;border:1px solid var(--ln2);border-radius:999px;background:#fff}
+#my .fr-form>.ff-extra .ff-date .in{height:36px;border:0;padding:0 8px 0 4px;background:none}
+
+/* ===== v0.9.64 최종 하이어라키 =====
+   글자 단계(최소 12px, 2px씩): 12 표식·보조 / 14 본문·칩·탭 / 16 카드 제목·버튼 / 18 섹션 제목 / 20 화면 제목 / 22 상세 제목 / 24 홈 히어로·완료 메시지
+   제목과 바로 아래 설명은 2단계 차이: 화면 20 → 16, 섹션 18 → 14, 카드 16 → 12. 같은 역할은 모든 화면에서 같은 크기·굵기 */
+.quick b,#home .quick b{font-size:16px}
+#home .pop-body .mu,#home .pop .mu{font-size:12px}
+#detail .d-title,#detail .d-title>span:first-child{font-size:22px;line-height:1.35}
+#post .post-title{font-size:22px}
+#rank .rank-head p.mu,#rank .rank-top p.mu{font-size:16px}
+#home .plan-banner .pb-txt b{font-size:16px}

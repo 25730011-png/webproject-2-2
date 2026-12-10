@@ -164,7 +164,7 @@ async def main():
         check('T15', '관리자(시연용) admin/1234 → 체험 사용자(냉털자취생) 화면', u and u.get('via') == 'demo' and await E("fridge().length") > 0, u)
         check('T16', '관리자(시연용) 로그인은 DB에 쓰지 않음', await E("localStorage.MOCKDB") == db_before)
         await E("go('my')"); await wait(300)
-        check('T17', '마이페이지: 요약(비움률 + 이번 주 내 순위)이 탭 위 · 탭마다 개수 · 냉장고 등록 칸이 바로 보임 (8회차 요청)', await E("(() => { const r=document.querySelector('#my #report'), tabs=document.querySelector('#my .tabs'); return !!r.querySelector('.report-mini') && !r.querySelector('.rm-nums') && !!r.querySelector('.my-rank') && (r.compareDocumentPosition(tabs) & 4) > 0 && [...tabs.querySelectorAll('.tab-n')].length === 4 && $('#fr-n').textContent === String(fridge().length) && !document.querySelector('#my [data-fr-add]') && !$('#fr-form').hidden && !document.querySelector('#fr-list .fr-tile.add'); })()"))
+        check('T17', '마이페이지: 요약(비움률 + 이번 주 내 순위)이 탭 위 · 탭마다 개수 · 냉장고 등록 칸이 바로 보임 (8회차 요청)', await E("(() => { const r=document.querySelector('#my #report'), tabs=document.querySelector('#my .tabs'); return r.querySelectorAll('.my-stats .stat').length === 2 && !r.querySelector('.rm-nums') && (r.compareDocumentPosition(tabs) & 4) > 0 && [...tabs.querySelectorAll('.tab-n')].length === 4 && $('#fr-n').textContent === String(fridge().length) && !document.querySelector('#my [data-fr-add]') && !$('#fr-form').hidden && !document.querySelector('#fr-list .fr-tile.add'); })()"))
         await E("go('my')"); await wait(200); await pg.click('#my-logout'); await wait(600)
 
         # T18 식사 계획 화면에 「홈으로」 버튼 없음 (교수님 피드백)

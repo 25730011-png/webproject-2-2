@@ -1120,12 +1120,16 @@ function syncFrUnit(manual) {
   $('#fr-unit-hint').textContent = n ? `「${n}」 단위: ${sel.value}${manual ? ' (직접 바꿈)' : ' (자동 선택)'}` : '단위는 재료 이름에 맞춰 자동으로 골라요.';
 }
 $('#fr-name').addEventListener('input', () => syncFrUnit(false));
+// v0.9.63: 재료 이름을 쓰면 양·단위·기한 줄을 보여 주고, 비우면 숨김 (등록 후에도 숨김)
+const syncFrExtra = () => { const ex = $('#fr-extra'); if (ex) ex.hidden = !String($('#fr-name').value || '').trim(); };
+$('#fr-name').addEventListener('input', syncFrExtra);
 $('#fr-unit').addEventListener('change', () => syncFrUnit(true));
 function frQty() { // 숫자만 넣으면 자동 단위를 붙임. '150g'처럼 단위까지 쓴 값은 그대로 둠
   const raw = $('#fr-qty').value.trim(); if (!raw) return '';
   return /^[0-9]+([.,/][0-9]+)?$/.test(raw) ? raw.replace(',', '.') + $('#fr-unit').value : raw;
 }
 $('#fr-add').addEventListener('click', () => { const n = $('#fr-name').value.trim(); if (!n) return; const q = frQty(); if (myIngredients().includes(n)) { setFridge(fridge().map(it => it.name === n ? { ...it, exp: $('#fr-exp').value || it.exp, qty: q || it.qty, quantityOrigin: 'user' } : it)); fridgeChanged(); } else addIngredient(n, $('#fr-exp').value || null, q); $('#fr-name').value = ''; $('#fr-qty').value = ''; $('#fr-exp').value = ''; syncFrUnit(false); });
+$('#fr-add').addEventListener('click', () => setTimeout(syncFrExtra, 0));
 $('#fr-name').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#fr-add').click(); } });
 $('#fr-list').addEventListener('change', e => {
   const row = e.target.closest('[data-fr]'); if (!row) return;
@@ -1144,9 +1148,14 @@ $('#fr-list').addEventListener('click', e => {
 function renderReport() { // v0.9.59: 마이페이지 요약(탭 위) — 이번 달 비움률 한 줄 + 이번 주 내 순위·점수(누르면 계산식)
   const st = fridgeStats(), u = store.get('user', null);
   const cur = scorePosts(posts.filter(p => inWeek(p, weekRange(0)))), mine = u ? cur.chefs.findIndex(c => c.id === u.id) : -1, me = cur.chefs[mine];
-  $('#report').innerHTML = `<div class="report-mini" title="(활용 + 그냥 먹음) ÷ (활용 + 그냥 먹음 + 버림 + 지금 남은 재료) · 이번 달 냉장고 기록 기준">
-      <span class="rm-lb">${st.month}월 비움률 ${typeTag('calc')}</span><span class="rm-bar"><i style="width:${st.rate || 0}%"></i></span><b class="rm-rate">${st.rate === null ? '—' : st.rate + '%'}</b></div>
-    <div class="my-rank"><span class="rd-lb">${uiIcon('trophy')}이번 주 내 순위</span>${u ? (me ? `<b>${mine + 1}위</b>${scoreTip(me.pts, me.likes, me.used, 'rd-score', me.posts)}` : '<b>-</b><span class="rd-sub">이번 주 자랑 없음</span>') : '<b>-</b><span class="rd-sub">로그인하면 보여요</span>'}</div>`;
+  // v0.9.63: 요약은 흰 카드 한 장에 두 칸 (작은 라벨 + 값). 막대·태그·설명 없이 숫자만
+  const rankVal = u && me ? `${mine + 1}위 <small>${me.pts}점</small>` : '-';
+  $('#report').innerHTML = `<div class="my-stats">
+    <div class="stat" title="(활용 + 그냥 먹음) ÷ (활용 + 그냥 먹음 + 버림 + 지금 남은 재료) · 이번 달 냉장고 기록으로 계산">
+      <span class="st-lb">${st.month}월 비움률</span><b class="st-val">${st.rate === null ? '-' : st.rate + '%'}</b></div>
+    <div class="stat" title="${u ? (me ? `자랑 ${PT_POST}×${me.posts} + 투표 ${PT_LIKE}×${me.likes} + 재료 ${PT_USED}×${me.used}` : '이번 주 자랑 없음') : '로그인하면 보여요'}">
+      <span class="st-lb">이번 주 순위</span><b class="st-val">${rankVal}</b></div>
+  </div>`;
 }
 document.addEventListener('click', e => { if (e.target.closest('#rep-go')) { $('#rec-q').value = ''; flt.mineOnly = true; flt.sort = 'made'; listShown = PAGE; go('list'); } });
 
@@ -1736,8 +1745,8 @@ const PT_POST = 10, PT_LIKE = 3, PT_USED = 2;
 // 점수 기준표(랭킹 · 「점수 기준 보기」)는 위 상수에서 그림 → 화면 안내와 실제 계산(가상 게시물 포함 모든 게시물)이 항상 같음
 function renderScoreGuide() {
   const el = $('#score-table'); if (!el) return;
-  el.innerHTML = [['요리 자랑 1건', PT_POST], ['받은 랭킹 투표 1표', PT_LIKE], ['활용한 냉장고 재료 1종 (조리 완료 기록)', PT_USED]]
-    .map(([k, v]) => `<li><span>${k}</span><b>${v}점</b></li>`).join('');
+  el.innerHTML = [['요리 자랑 1건 올리기', '', PT_POST], ['랭킹 투표 1표 받기', '다른 사람이 누른 투표', PT_LIKE], ['냉장고 재료 1종 활용', '자랑에 조리 완료 기록을 연결했을 때', PT_USED]]
+    .map(([k, d, v]) => `<tr><td><b>${k}</b>${d ? `<span>${d}</span>` : ''}</td><td>+${v}점</td></tr>`).join('');
 }
 const postPoints = p => { const v = postVotes(p.id), u = usedOf(p).length, r = rescuedOf(p);
   return { v, u, r, total: PT_POST + PT_LIKE * v + PT_USED * u }; };
@@ -1815,7 +1824,7 @@ function renderRank() {
     pic: '<span class="avatar pod-av" aria-hidden="true"></span>', name: `@${esc(c.nick)} ${tag(c)}`, score: scoreTip(c.pts, c.likes, c.used, '', c.posts),
     row: `<span class="avatar" aria-hidden="true"></span><div class="body"><b>@${esc(c.nick)} ${tag(c)}</b><span class="mu">${sub}</span></div>` });
   $('#rank-chefs').innerHTML = rankList(cur.chefs.map(c => chefItem(c, `자랑 ${c.posts}건 · 투표 ${c.likes}표`)), emptyR);
-  $('#rank-thief').innerHTML = rankList(cur.thieves.map(c => ({ ...chefItem(c, `재료 활용 ${c.used}회`), score: `<span class="pod-n">${c.used}회</span>` })),
+  $('#rank-thief').innerHTML = rankList(cur.thieves.map(c => ({ ...chefItem(c, `자랑 ${c.posts}건`), score: `<span class="pod-n">${c.used}종</span>` })),
     emptyState({ title: '아직 활용한 재료 기록이 없어요', hint: '조리 완료 기록을 연결해 자랑하면 집계돼요.', actions: [] }));
 }
 document.addEventListener('change', e => { if (e.target.id === 'rank-week') { rankWeek = e.target.value; renderRank(); } });

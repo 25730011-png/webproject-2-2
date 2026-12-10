@@ -186,11 +186,11 @@ async def main():
 
         # 마이페이지 (v0.9.57: 현황판 삭제, 비움률은 냉장고 탭 맨 위에 작게) · 내 자랑 ↔ 레시피
         await pg.click('.tabbar [data-go="my"]'); await wait(500)
-        no_board = not await E("!!document.querySelector('#my-board')") and await E("!!document.querySelector('#report .report-mini')")
+        no_board = not await E("!!document.querySelector('#my-board')") and await E("document.querySelectorAll('#report .my-stats .stat').length === 2")
         await pg.click('#my .tabs [data-tab="posts"]'); await wait(300)
         tab = await E("document.querySelector('#my .tabs .on').dataset.tab")
         cards = await E("document.querySelectorAll('#posts-list .fcard').length")
-        check('F24', '마이페이지: 현황판 없음 · 비움률 작게 → 「내 자랑」 탭에 2건', no_board and tab == 'posts' and cards == 2, f'no_board={no_board} cards={cards}')
+        check('F24', '마이페이지: 현황판 없음 · 요약 두 칸(비움률·이번 주 내 순위) → 「내 자랑」 탭에 2건', no_board and tab == 'posts' and cards == 2, f'no_board={no_board} cards={cards}')
         await pg.click('#posts-list [data-go="detail"]'); await wait(500)
         check('F25', '내 자랑 카드의 책 아이콘 → 그 레시피 상세', await scr() == 'detail' and rname in await E("document.querySelector('#detail').innerText"), await scr())
 

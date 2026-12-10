@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-07T12:39:46",
+  "ranAt": "2026-12-10T13:25:05",
   "passed": 45,
   "total": 45,
   "results": [
@@ -37,13 +37,13 @@
       "id": "T06",
       "name": "회원가입 → DB 회원 정보 + 로그인 기록(signup)",
       "ok": true,
-      "detail": "{'id': 'fb_yujin', 'loginId': 'yujin', 'nick': '유진', 'via': 'firebase', 'at': '2026-12-07T03:37:57.237Z'}"
+      "detail": "{'id': 'fb_yujin', 'loginId': 'yujin', 'nick': '유진', 'via': 'firebase', 'at': '2026-12-10T04:23:17.234Z'}"
     },
     {
       "id": "T07",
       "name": "냉장고 재료 등록 → 본인 비공개 저장",
       "ok": true,
-      "detail": "[{'name': '두부', 'qty': '1모', 'exp': None, 'at': '2026-12-07T03:37:58.484Z', 'amount': 1, 'unit': '모', 'flag': 'U', 'meta': {'source': 'user', 'real': [], 'user': ['name', 'qty'], 'api': [], 'calc': ['at', 'amount', 'unit', 'flag'], 'empty': ['exp'], 'note': ''}}]"
+      "detail": "[{'name': '두부', 'qty': '1모', 'exp': None, 'at': '2026-12-10T04:23:18.480Z', 'amount': 1, 'unit': '모', 'flag': 'U', 'meta': {'source': 'user', 'real': [], 'user': ['name', 'qty'], 'api': [], 'calc': ['at', 'amount', 'unit', 'flag'], 'empty': ['exp'], 'note': ''}}]"
     },
     {
       "id": "T08",
@@ -55,7 +55,7 @@
       "id": "T09",
       "name": "API 응답 JSON 내려받기 — 파일 이름·내용에 날짜·시간, 화면에 마지막 시각",
       "ok": true,
-      "detail": "api_responses_20261207_123803.json total=1 / 지금 쌓인 응답 1건 (성공 0 · 실패 1) · 마지막으로 내려받은 시각 2026. 12. 07. 오후 12:38:03"
+      "detail": "api_responses_20261210_132323.json total=1 / 지금 쌓인 응답 1건 (성공 0 · 실패 1) · 마지막으로 내려받은 시각 2026. 12. 10. 오후 01:23:23"
     },
     {
       "id": "T10",
@@ -67,7 +67,7 @@
       "id": "T11",
       "name": "랭킹 투표 → DB votes (문서 이름 게시물_uid)",
       "ok": true,
-      "detail": "['1796614684835_fb_yujin']"
+      "detail": "['1796876604863_fb_yujin']"
     },
     {
       "id": "T12",
@@ -91,7 +91,7 @@
       "id": "T15",
       "name": "관리자(시연용) admin/1234 → 체험 사용자(냉털자취생) 화면",
       "ok": true,
-      "detail": "{'id': 'demo-me', 'loginId': 'demo', 'nick': '냉털자취생', 'via': 'demo', 'demo': True, 'at': '2026-12-07T03:38:12.334Z'}"
+      "detail": "{'id': 'demo-me', 'loginId': 'demo', 'nick': '냉털자취생', 'via': 'demo', 'demo': True, 'at': '2026-12-10T04:23:32.296Z'}"
     },
     {
       "id": "T16",
@@ -217,7 +217,7 @@
       "id": "T39",
       "name": "API 실시간 연동 — 연결 안 되면 실패 안내 + JSON 원본 유지",
       "ok": true,
-      "detail": "연동 완료 2026. 12. 7. 오후 12:38:39 · 76건 중 성공 0 · 실패 76 — 응답은 이 브라우저에 JSON으로 저장했어요"
+      "detail": "연동 완료 2026. 12. 10. 오후 1:23:58 · 76건 중 성공 0 · 실패 76 — 응답은 이 브라우저에 JSON으로 저장했어요"
     },
     {
       "id": "T42",
@@ -247,7 +247,7 @@
       "id": "T46",
       "name": "식사 계획: 「더 보기」 대신 시작 날짜 7일 칩 → 고른 날짜로 계획",
       "ok": true,
-      "detail": "more=False days=7 pick=2026-12-09 start=2026-12-09"
+      "detail": "more=False days=7 pick=2026-12-12 start=2026-12-12"
     },
     {
       "id": "T24",
@@ -265,7 +265,7 @@
       "id": "T41",
       "name": "API 실시간 연동 성공 → 76건 JSON 저장 → 새로고침 후 상세는 저장본에서 가져옴",
       "ok": true,
-      "detail": "saved=76 / 연동 완료 2026. 12. 7. 오후 12:39:44 · 76건 중 성공 76 · 실패 0 — 응답은 이 브라우저에 JSON으로 저장했어요 / 식약처 레시피 DB · 실시간 연동 저장본(2026. 12. 7. 오후 12:39:43)에서 가져옴 · \"감"
+      "detail": "saved=76 / 연동 완료 2026. 12. 10. 오후 1:25:02 · 76건 중 성공 76 · 실패 0 — 응답은 이 브라우저에 JSON으로 저장했어요 / 식약처 레시피 DB · 실시간 연동 저장본(2026. 12. 10. 오후 1:25:02)에서 가져옴 · \"감"
     },
     {
       "id": "T22",
