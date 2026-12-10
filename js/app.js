@@ -387,7 +387,7 @@ function toggleFav(id) { const f = favIds(); f.has(id) ? f.delete(id) : f.add(id
 const favStoredCount = () => { try { const v = JSON.parse(localStorage.getItem('ft_fav') || '[]'); return Array.isArray(v) ? v.length : 0; } catch { return 0; } };
 let favSel = null, favAsk = false; // favSel: 선택 삭제 모드에서 고른 레시피 id (null = 보통 모드), favAsk: 삭제 확인을 묻는 중
 function favBar(shown = 0) {
-  const n = favStoredCount(), info = `<span class="mu">LocalStorage <code>ft_fav</code> · <b id="fav-count">${n}</b>개</span>`;
+  const n = favStoredCount(), info = `<span class="mu" title="저장 위치: LocalStorage ft_fav">즐겨찾기 <b id="fav-count">${n}</b>개</span>`; // v0.9.80: 사용자 화면에는 저장소 이름 대신 쉬운 말 (저장 위치는 마우스 툴팁)
   if (!favSel) return `<div class="fav-bar">${info}<button class="chip ichip fav-edit" type="button" id="fav-edit" aria-label="선택 삭제" title="선택 삭제"${n ? '' : ' disabled'}>${uiIcon('trash')}</button></div>`;
   const k = favSel.size, all = shown > 0 && k === shown;
   return `<div class="fav-bar sel"><button class="chip" type="button" id="fav-all" aria-pressed="${all}">${all ? '전체 해제' : '전체 선택'}</button>
