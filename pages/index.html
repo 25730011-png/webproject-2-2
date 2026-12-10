@@ -311,7 +311,7 @@
     <div class="pane on" data-pane="fr">
       <!-- v0.9.63 재료 등록: 입력창 하나 + 원형 + 버튼. 이름을 쓰면 아래에 양·단위·기한(선택)이 한 줄로 나타남 -->
       <div class="fr-form" id="fr-form">
-        <div class="fr-input"><input class="in" id="fr-name" placeholder="냉장고에 넣을 재료 (예: 두부)" aria-label="재료 이름" autocomplete="off" enterkeyhint="done"><button class="fr-plus" id="fr-add" type="button" aria-label="재료 등록"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-plus"></use></svg></button></div>
+        <div class="fr-input"><svg class="ui-icon fr-lead" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-fridge"></use></svg><input class="in" id="fr-name" placeholder="재료 이름 (예: 두부)" aria-label="재료 이름" autocomplete="off" enterkeyhint="done"><button class="fr-plus" id="fr-add" type="button" aria-label="재료 등록">넣기</button></div>
         <div class="ff-row ff-extra" id="fr-extra" hidden><input class="in" id="fr-qty" inputmode="decimal" aria-label="남은 양 (숫자)" placeholder="양"><select class="in fr-unit" id="fr-unit" aria-label="단위 (재료에 맞춰 자동 선택)"></select><label class="ff-date"><span>기한</span><input class="in" id="fr-exp" type="date" aria-label="보관 기한"></label></div>
         <p class="mu fr-unit-hint" id="fr-unit-hint" hidden>단위는 재료 이름에 맞춰 자동으로 골라요.</p></div>
       <div id="fr-list"></div>
@@ -414,7 +414,7 @@
   </div>
   <section class="screen" id="spec">
     <div class="back-bar"><button class="back-btn icon-only" type="button" data-back aria-label="돌아가기"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ui-chevron-left"></use></svg></button></div>
-    <h2>데이터 명세</h2><p class="release-label">v0.9.64 · 교수님 검토용</p>
+    <h2>데이터 명세</h2><p class="release-label">v0.9.66 · 교수님 검토용</p>
     <p class="mu">출처·파일별 건수·실제 JSON을 확인해요. 인증정보는 내려받기에 포함되지 않아요.</p>
     <div id="spec-body"></div>
     <p id="data-export-status" role="status"></p>

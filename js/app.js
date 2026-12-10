@@ -1121,7 +1121,7 @@ function syncFrUnit(manual) {
 }
 $('#fr-name').addEventListener('input', () => syncFrUnit(false));
 // v0.9.63: 재료 이름을 쓰면 양·단위·기한 줄을 보여 주고, 비우면 숨김 (등록 후에도 숨김)
-const syncFrExtra = () => { const ex = $('#fr-extra'); if (ex) ex.hidden = !String($('#fr-name').value || '').trim(); };
+const syncFrExtra = () => { const has = !!String($('#fr-name').value || '').trim(); const ex = $('#fr-extra'); if (ex) ex.hidden = !has; $('#fr-form .fr-input')?.classList.toggle('has', has); }; // v0.9.66: 이름을 쓰면 「넣기」가 진해짐
 $('#fr-name').addEventListener('input', syncFrExtra);
 $('#fr-unit').addEventListener('change', () => syncFrUnit(true));
 function frQty() { // 숫자만 넣으면 자동 단위를 붙임. '150g'처럼 단위까지 쓴 값은 그대로 둠
@@ -1152,7 +1152,7 @@ function renderReport() { // v0.9.59: 마이페이지 요약(탭 위) — 이번
   const rankVal = u && me ? `${mine + 1}위 <small>${me.pts}점</small>` : '-';
   $('#report').innerHTML = `<div class="my-stats">
     <div class="stat" title="(활용 + 그냥 먹음) ÷ (활용 + 그냥 먹음 + 버림 + 지금 남은 재료) · 이번 달 냉장고 기록으로 계산">
-      <span class="st-lb">${st.month}월 비움률</span><b class="st-val">${st.rate === null ? '-' : st.rate + '%'}</b></div>
+      <span class="st-lb">${st.month}월 비움률</span><b class="st-val">${st.rate === null ? '-' : st.rate + '%'}</b><span class="st-bar" aria-hidden="true"><i style="width:${st.rate === null ? 0 : Math.min(100, st.rate)}%"></i></span></div>
     <div class="stat" title="${u ? (me ? `자랑 ${PT_POST}×${me.posts} + 투표 ${PT_LIKE}×${me.likes} + 재료 ${PT_USED}×${me.used}` : '이번 주 자랑 없음') : '로그인하면 보여요'}">
       <span class="st-lb">이번 주 순위</span><b class="st-val">${rankVal}</b></div>
   </div>`;

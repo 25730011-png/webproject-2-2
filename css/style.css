@@ -1664,3 +1664,17 @@ body::before{content:"";position:fixed;top:0;bottom:0;left:50%;width:min(100%,43
 #post .post-title{font-size:22px}
 #rank .rank-head p.mu,#rank .rank-top p.mu{font-size:16px}
 #home .plan-banner .pb-txt b{font-size:16px}
+
+/* ===== v0.9.66 마이페이지 요약 · 냉장고 입력칸 (v0.9.64 틀 유지) ===== */
+#my .my-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;padding:0;border:0;background:none;box-shadow:none}
+#my .my-stats .stat{align-items:flex-start;gap:2px;padding:12px 14px;border-radius:var(--r);background:rgba(31,107,74,.07);text-align:left}
+#my .my-stats .stat+.stat{border-left:0;background:rgba(224,107,58,.08)}
+#my .my-stats .st-lb{font-size:12px;font-weight:600;color:var(--mu)}
+#my .my-stats .st-val{font-size:20px;font-weight:700;line-height:1.3;color:var(--ln)}
+#my .my-stats .st-val small{margin-left:4px;font-size:12px;font-weight:600;color:var(--mu)}
+#my .my-stats .st-bar{display:block;width:100%;height:4px;margin-top:6px;border-radius:999px;background:rgba(31,107,74,.14);overflow:hidden}
+#my .my-stats .st-bar i{display:block;height:100%;border-radius:999px;background:var(--dk)}
+#my .fr-input .fr-lead{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--mu);pointer-events:none}
+#my .fr-input .in{height:48px;padding:0 72px 0 42px;border-radius:var(--r);background:#fff}
+#my .fr-input .fr-plus{right:6px;width:auto;height:36px;padding:0 14px;border-radius:10px;background:var(--ln2);color:var(--mu);font-size:14px;font-weight:700;transition:background .15s,color .15s}
+#my .fr-input.has .fr-plus{background:var(--dk);color:#fff}
