@@ -1718,3 +1718,8 @@ body::before{content:"";position:fixed;top:0;bottom:0;left:50%;width:min(100%,43
 @keyframes vshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
 #spec pre.data-json,#spec .api-code{font-size:12px} /* v0.9.72 최소 12px */
 #detail #d-sub .na:first-child::before{content:none} /* v0.9.72 줄 맨 앞 「— 」 겹침 제거 */
+/* v0.9.74 요리하기에서 넘어온 경우 돌아가기 */
+#my .fr-back-cook{display:flex;align-items:center;gap:4px;width:100%;margin:12px 0 4px;padding:10px 14px;border:0;border-radius:var(--r-s);background:#FDF1EA;color:#9A3D17;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+#my .fr-back-cook .ui-icon{width:16px;height:16px}
+/* v0.9.75 냉장고 「넣기」 버튼: 입력칸(높이 48, 둥글기 24) 안에 사방 6px 여백, 둥글기 18(=24-6)로 테두리 곡선과 나란히 */
+#my .fr-form .fr-input .fr-plus{top:6px;bottom:6px;right:6px;transform:none;height:auto;min-height:0;margin:0;padding:0 16px;border-radius:18px;line-height:1}

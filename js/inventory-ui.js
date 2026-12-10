@@ -13,6 +13,7 @@
     if ($('#cook').classList.contains('on') && !cooking) { $('#cook-submit').disabled=true; message('#cook-status',''); }
     // v0.9.70 예외: 레시피 없이 요리하기 화면에 오면 단계·입력 대신 안내 + 레시피 보기
     $('#cook').classList.toggle('cook-none', !cooking);
+    if(cooking&&!cooking.complete&&$('#cook').classList.contains('on')&&!$('#cook-step1').hidden)renderCookingRows(); // 냉장고에서 양을 고치고 돌아왔을 때
     const none=$('#cook-none'); if(none&&!cooking&&!none.innerHTML) none.innerHTML=emptyState({title:'요리할 레시피를 먼저 골라 주세요',hint:'레시피 상세의 「요리하기」로 시작해요.',actions:[{label:'레시피 보기',go:'list',dark:true}]});
   }
   function detail(recipe,resetEditor=true){
@@ -78,7 +79,7 @@
     $('#cook-rows').innerHTML=matched.length?matched.map(({s,i,q})=>{
       const need=assessment.rows.find(r=>r.name===E.canonical(s.name,ingredientsDict)&&r.unit===q?.unit)?.need;
       const stepBy=/^(g|mL)$/.test(q?.unit||'')?10:/^(kg|L)$/.test(q?.unit||'')?0.1:1;
-      return `<div class="cook-row" data-stock-index="${i}"><span class="cr-ico" aria-hidden="true">${typeof ingIcon==='function'?ingIcon(s.name):''}</span><span class="cr-name"><b>${esc(s.name)}</b><span class="mu">보유 ${esc(s.qty||'수량 없음')}</span></span>${q&&q.amount>0?`<span class="cr-in"><button type="button" class="cr-b" data-cr="-${stepBy}" aria-label="${esc(s.name)} 줄이기">−</button><input class="in cook-amount" type="number" min="0" max="${q.amount}" step="any" placeholder="0" value="${defaultUse(need,q)}" aria-label="${esc(s.name)} 사용량"><span class="cr-unit">${esc(q.unit)}</span><button type="button" class="cr-b" data-cr="${stepBy}" aria-label="${esc(s.name)} 늘리기">+</button></span>`:'<span class="mu cr-fix">수량을 먼저 고쳐 주세요</span>'}</div>`;
+      return `<div class="cook-row" data-stock-index="${i}"><span class="cr-ico" aria-hidden="true">${typeof ingIcon==='function'?ingIcon(s.name):''}</span><span class="cr-name"><b>${esc(s.name)}</b><span class="mu">보유 ${esc(s.qty||'수량 없음')}</span></span>${q&&q.amount>0?`<span class="cr-in"><button type="button" class="cr-b" data-cr="-${stepBy}" aria-label="${esc(s.name)} 줄이기">−</button><input class="in cook-amount" type="number" min="0" max="${q.amount}" step="any" placeholder="0" value="${defaultUse(need,q)}" aria-label="${esc(s.name)} 사용량"><span class="cr-unit">${esc(q.unit)}</span><button type="button" class="cr-b" data-cr="${stepBy}" aria-label="${esc(s.name)} 늘리기">+</button></span>`:`<button class="link-btn cr-fix" type="button" data-fix-qty="${esc(s.name)}">보유 양 입력</button>`}</div>`;
     }).join(''):'<p class="mu">사용량을 기록할 냉장고 재료가 없어요.</p>';
     // 냉장고에 없는 재료: 상세 「필요한 재료」와 같은 기준(양념 제외, 이름만) — v0.9.43 5회차 E8
     const missing=typeof missingOf==='function'?cleanIngNames([...new Set(missingOf(recipe).map(r=>r.name))]):[];
@@ -92,10 +93,10 @@
       const n=Number(input.value);if(!Number.isFinite(n)||n<0)throw Error('사용량은 0 이상의 숫자로 입력해 주세요.');
       if(n===0)continue;
       const item=before[Number(row.dataset.stockIndex)],q=E.stockAmount(item);
-      if(q&&n>q.amount)throw Error(`${item.name}은(는) 냉장고에 ${item.qty}만 있어요.`);
+      if(q&&n>q.amount)throw Error(`${item.name}${josa(item.name,'은','는')} 냉장고에 ${item.qty}만 있어요.`);
       uses.push(provenance({name:item.name,amount:n,unit:q.unit,urgent:isUrgent(item),dday:dday(item.exp)},'user','U','user',{urgent:'calc',dday:'calc'}));
     }
-    if(!uses.length)throw Error('실제로 사용한 재료의 양을 한 가지 이상 입력해 주세요.');
+    if(!uses.length)throw Error($$('#cook-rows .cook-amount').length?'실제로 사용한 재료의 양을 한 가지 이상 입력해 주세요.':'냉장고 재료의 보유 양을 먼저 입력해 주세요. (「보유 양 입력」)');
     return {before,uses};
   }
   function goCooking(){
@@ -161,6 +162,8 @@
     return {id,uses:record.uses.map(u=>({name:u.name,urgent:u.urgent,dday:u.dday,amount:u.amount,unit:u.unit}))};
   }
   document.addEventListener('click',e=>{
+    // v0.9.74: 보유 양이 없는 재료 → 마이페이지 냉장고에서 그 재료를 펼쳐 바로 입력, 뒤로(<) 오면 요리하기 ①을 다시 그림
+    const fixQty=e.target.closest('[data-fix-qty]');if(fixQty){openFridge();if(typeof frOpen!=='undefined'){frOpen=fixQty.dataset.fixQty;frReturnCook=true;renderFridge();}return;}
     const fridgeButton=e.target.closest('[data-open-fridge]');if(fridgeButton){hideChoice();openFridge();return;}
     const cookButton=e.target.closest('[data-cook-recipe]');if(cookButton){openCook(Number(cookButton.dataset.cookRecipe));return;}
     if(e.target.closest('#quantity-save'))saveQuantities();

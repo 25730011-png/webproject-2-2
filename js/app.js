@@ -100,7 +100,7 @@ function renderMine() {
   $('#home-mine-sec').hidden = !f.length; // v0.9.58: 히어로 밖 「내 냉장고 재료」 섹션
   const TOP = 5; // 홈에는 대표 재료만: 기한이 가까운 순 5개 + 나머지 개수
   $('#mine-more').hidden = f.length <= TOP; $('#mine-more').textContent = '+' + (f.length - TOP);
-  $('#mine').innerHTML = f.length ? f.slice(0, TOP).map(it => `<button type="button" class="chip ing${isUrgent(it) ? ' urgent' : ''}" data-ing="${esc(it.name)}" aria-label="${esc(it.name)}이(가) 들어간 레시피 보기">${esc(it.name)}</button>`).join('') : '';
+  $('#mine').innerHTML = f.length ? f.slice(0, TOP).map(it => `<button type="button" class="chip ing${isUrgent(it) ? ' urgent' : ''}" data-ing="${esc(it.name)}" aria-label="${esc(it.name)}${josa(it.name, '이', '가')} 들어간 레시피 보기">${esc(it.name)}</button>`).join('') : '';
 }
 function syncTopUrgent() { // 상단 임박 재료 아이콘: 개수 배지 (0이면 숨김)
   const n = fridge().filter(isUrgent).length, b = $('#top-urgent-n'); if (!b) return;
@@ -665,6 +665,8 @@ const metaSummary = p => {
 };
 
 // ---------- 유틸 ----------
+// 받침 있으면 a, 없으면 b (예: 두부 → 가, 돼지고기 → 가, 김치 → 가, 감자 → 가, 양파 → 가, 밥 → 이)
+const josa = (w, a, b) => { const c = String(w || '').trim().slice(-1).charCodeAt(0); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? a : b; };
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // 식약처 이미지는 http:// 링크 → https 배포 주소에서 혼합 콘텐츠로 막히므로 표시할 때만 https로 바꿈 (JSON 원본값은 그대로 유지)
 const imgUrl = u => u ? u.replace(/^http:\/\//, 'https://') : '';
@@ -1091,6 +1093,8 @@ function ingIcon(name) {
   return k ? ING_ICON[k] : `<i class="fr-letter">${esc(n.slice(0, 1))}</i>`;
 }
 let frOpen = null; // 펼쳐 놓은 재료 이름
+let frReturnCook = false; // v0.9.74: 요리하기 ①에서 「보유 양 입력」으로 왔을 때 돌아가기 버튼
+document.addEventListener('click', e => { if (e.target.closest('[data-back-cook]')) { frReturnCook = false; frOpen = null; go('cook'); } });
 const frQ = ''; // v0.9.58: 냉장고 재료 검색 삭제
 function renderFridge() {
   const all = [...fridge()].sort((a, b) => (dday(a.exp) ?? 999) - (dday(b.exp) ?? 999));
@@ -1108,7 +1112,7 @@ function renderFridge() {
         <div class="ff-f"><span>보관 기한</span><input class="in fr-exp" type="date" value="${it.exp || ''}" aria-label="${esc(it.name)} 보관 기한"></div></div>
       <div class="fr-act"><button class="btn sm fr-ok" type="button" data-fx="eaten">${uiIcon('check')}사용 완료</button><button class="btn sm fr-bin" type="button" data-fx="discard">${uiIcon('trash')}폐기</button></div></div>` : '';
   $('#fr-n').textContent = all.length;
-  $('#fr-list').innerHTML = edit + (all.length ? `<div class="fr-grid">${tiles}</div>` : '<p class="mu my-none">아직 재료가 없어요. 이름을 적고 「넣기」를 눌러 보세요.</p>');
+  $('#fr-list').innerHTML = (frReturnCook ? `<button class="fr-back-cook" type="button" data-back-cook>${uiIcon('chevron-left')}요리하기로 돌아가기</button>` : '') + edit + (all.length ? `<div class="fr-grid">${tiles}</div>` : '<p class="mu my-none">아직 재료가 없어요. 이름을 적고 「넣기」를 눌러 보세요.</p>');
 }
 // 재료 등록의 단위: 사용자가 쓰지 않고 재료 이름에 맞춰 자동 선택 (숫자만 입력). 필요하면 목록에서 바꿀 수 있음
 // 규칙은 팀이 정한 기본값 — 재료 사전의 표준 이름(달걀 → 계란)으로 찾고, 없으면 g
@@ -1134,7 +1138,7 @@ function frQty() { // 숫자만 넣으면 자동 단위를 붙임. '150g'처럼 
 const frMsg = (t, err = false) => { const m = $('#fr-msg'); if (!m) return; m.textContent = t; m.classList.toggle('err', err); clearTimeout(frMsg.t); if (t) frMsg.t = setTimeout(() => { m.textContent = ''; }, 3500); };
 $('#fr-add').addEventListener('click', () => { const n = $('#fr-name').value.trim(); if (!n) { frMsg('재료 이름을 적어 주세요', true); $('#fr-name').focus(); return; }
   const rawQ = $('#fr-qty').value.trim(); if (rawQ && (/^-/.test(rawQ) || (/^[0-9.,/]+$/.test(rawQ) && !(parseFloat(rawQ.replace(',', '.')) > 0)))) { frMsg('양은 0보다 큰 숫자로 적어 주세요', true); $('#fr-qty').focus(); return; }
-  const dup = myIngredients().includes(n); frMsg(dup ? `「${n}」는 이미 있어서 양·기한만 바꿨어요` : `「${n}」 넣었어요`);
+  const dup = myIngredients().includes(n); frMsg(dup ? `「${n}」${josa(n, '은', '는')} 이미 있어서 양·기한만 바꿨어요` : `「${n}」 넣었어요`);
   const q = frQty(); if (myIngredients().includes(n)) { setFridge(fridge().map(it => it.name === n ? { ...it, exp: $('#fr-exp').value || it.exp, qty: q || it.qty, quantityOrigin: 'user' } : it)); fridgeChanged(); } else addIngredient(n, $('#fr-exp').value || null, q); $('#fr-name').value = ''; $('#fr-qty').value = ''; $('#fr-exp').value = ''; syncFrUnit(false); });
 $('#fr-add').addEventListener('click', () => setTimeout(syncFrExtra, 0));
 $('#fr-name').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#fr-add').click(); } });
@@ -1233,9 +1237,9 @@ $('#new-form').addEventListener('submit', async e => {
     ingredientsText: v('#n-ing'), steps: steps.map((text, i) => ({ text: `${i + 1}. ${text.replace(/^\d+\.\s*/, '')}`, image: null })),
     tip, createdAt: new Date().toISOString(),
     meta: { source: 'user', real: [], dummy: [], api: [], user: userFields,
-            note: `사용자 ${nickname()}가 ${new Date().toLocaleDateString('ko-KR')} 등록 — 검증되지 않은 사용자 데이터` },
+            note: `사용자 ${nickname()}${josa(nickname(), '이', '가')} ${new Date().toLocaleDateString('ko-KR')} 등록 — 검증되지 않은 사용자 데이터` },
   };
-  if (cloudWrite()) { p.id = Date.now(); p.meta.note = `사용자 ${nickname()}가 ${new Date().toLocaleDateString('ko-KR')} 등록 — Firestore에 저장, 검증되지 않은 사용자 데이터`; }
+  if (cloudWrite()) { p.id = Date.now(); p.meta.note = `사용자 ${nickname()}${josa(nickname(), '이', '가')} ${new Date().toLocaleDateString('ko-KR')} 등록 — Firestore에 저장, 검증되지 않은 사용자 데이터`; }
   Object.assign(p, normalizeStored('recipes', [p])[0]);
   if (cloudWrite()) {
     try { await window.fb.addRecipe(p); }
