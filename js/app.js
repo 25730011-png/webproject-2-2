@@ -8,6 +8,10 @@ let curScreen = null, lastScreen = 'home', navBack = false; const navStack = [];
 let afterLogin = null;
 const scrollPos = {}; // 화면별 마지막 스크롤 위치 — 「돌아가기」로 오면 그 위치로 복원 (목록 → 상세 → 돌아가기)
 function go(id) {
+  // v0.9.76: 주소로 바로 열거나 새로고침했을 때 빈 화면이 되지 않게 — 고를 레시피·게시물이 없으면 목록으로, 로그인 전 레시피 등록은 로그인부터
+  if (id === 'detail' && typeof detailId !== 'undefined' && detailId == null) id = 'list';
+  if (id === 'post' && typeof postId !== 'undefined' && postId == null) id = 'feed';
+  if (id === 'new' && !store.get('user', null)) { afterLogin = { to: 'new' }; id = 'login'; setTimeout(() => authMsg('레시피를 등록하려면 로그인해 주세요.', false), 0); }
   const back = navBack;
   if (curScreen === 'login' && id !== 'login' && afterLogin) { let u = null; try { u = localStorage.getItem('ft_user'); } catch {} if (!u) afterLogin = null; } // 로그인하지 않고 나가면 '돌아갈 화면'은 잊음
   if (curScreen) scrollPos[curScreen] = scrollY;
@@ -21,7 +25,7 @@ function go(id) {
   $('.tabbar').style.display = id === 'login' ? 'none' : 'flex';
   // (v0.9.33) 피드의 게시물 단위 스크롤 맞춤(scroll-snap)은 휴대폰에서 스크롤이 튀어서 사용하지 않음
   window.scrollTo(0, 0);
-  if (location.hash.slice(1) !== id) history.replaceState(null, '', '#' + id);
+  if (location.hash.slice(1) !== id) history.replaceState(history.state, '', '#' + id); // v0.9.76: 기록 표시(state)는 그대로 두고 주소만 바꿈
   if (id === 'list') renderList(); // 레시피 화면은 열 때마다 검색어·조건·보유 재료 기준으로 다시 그림
   if (id === 'rank') renderRank();
   if (id === 'my') renderMy();
@@ -1108,9 +1112,9 @@ function renderFridge() {
   const it = f.find(x => x.name === frOpen);
   const edit = it ? `<div class="fr-row${isUrgent(it) ? ' urgent' : isExpired(it) ? ' over' : ''}" data-fr="${esc(it.name)}">
       <div class="ff-h"><span class="fr-ico" aria-hidden="true">${ingIcon(it.name)}</span><b>${esc(it.name)}</b>${dTag(it)}${it.demo ? ' <span class="flag flag-D">D</span>' : ''}<button class="ff-x" type="button" data-frt="${esc(it.name)}" aria-label="${esc(it.name)} 현황 닫기">${uiIcon('close')}</button></div>
-      <div class="ff-2"><div class="ff-f"><span>남은 양</span><input class="in fr-qty" value="${esc(it.qty || '')}" placeholder="예: 300g" aria-label="${esc(it.name)} 남은 양"></div>
+      <div class="ff-2"><div class="ff-f"><span>남은 양</span><input class="in fr-qty" value="${esc(it.qty || '')}" placeholder="남은 양 (예: 300g)" aria-label="${esc(it.name)} 남은 양"></div>
         <div class="ff-f"><span>보관 기한</span><input class="in fr-exp" type="date" value="${it.exp || ''}" aria-label="${esc(it.name)} 보관 기한"></div></div>
-      <div class="fr-act"><button class="btn sm fr-ok" type="button" data-fx="eaten">${uiIcon('check')}사용 완료</button><button class="btn sm fr-bin" type="button" data-fx="discard">${uiIcon('trash')}폐기</button></div></div>` : '';
+      <div class="fr-act fr-act2"><button class="fa-bin" type="button" data-fx="discard">${uiIcon('trash')}폐기</button><button class="fa-ok" type="button" data-fx="eaten">${uiIcon('check')}사용 완료</button></div></div>` : '';
   $('#fr-n').textContent = all.length;
   $('#fr-list').innerHTML = (frReturnCook ? `<button class="fr-back-cook" type="button" data-back-cook>${uiIcon('chevron-left')}요리하기로 돌아가기</button>` : '') + edit + (all.length ? `<div class="fr-grid">${tiles}</div>` : '<p class="mu my-none">아직 재료가 없어요. 이름을 적고 「넣기」를 눌러 보세요.</p>');
 }
@@ -1851,7 +1855,20 @@ document.addEventListener('click', e => {
   $$('#rank .rpane').forEach(p => p.classList.toggle('on', p.dataset.rpane === c.dataset.rtab));
 });
 const fromHash = () => { const h = location.hash.slice(1); return h in TAB_OF ? h : 'home'; };
-addEventListener('hashchange', () => go(fromHash())); // 주소 직접 입력 · 뒤로 가기 대응
+let popSkipHash = false; // v0.9.76: 휴대폰 뒤로 가기(popstate) 처리 중에는 hashchange를 한 번 무시
+addEventListener('hashchange', () => { if (popSkipHash) return; go(fromHash()); }); // 주소 직접 입력 대응
+// v0.9.76 휴대폰·브라우저 뒤로 가기 = 앱 왼쪽 위 뒤로(<)와 같게. 전에는 기록이 한 칸뿐이라 뒤로 가면 사이트를 나가 버렸음.
+// 방법: 기록에 '지킴이' 한 칸을 더 두고, 뒤로 가기가 오면 앱 안에서 한 화면 뒤로 간 다음 지킴이를 다시 넣음. 홈(첫 화면)에서는 그대로 나감.
+if (typeof history.pushState === 'function') { history.replaceState({ ftBase: true }, '', location.hash || '#home'); history.pushState({ ftGuard: true }, '', location.hash || '#home'); }
+addEventListener('popstate', e => {
+  if (!e.state || !(e.state.ftBase || e.state.ftGuard)) return; // 주소창에 #화면 을 직접 입력한 경우 → hashchange가 처리
+  popSkipHash = true; setTimeout(() => { popSkipHash = false; }, 80);
+  if (curScreen === 'home' && !navStack.length) { history.back(); return; }
+  const backBtn = [...document.querySelectorAll('.screen.on [data-back]')].find(b => b.offsetParent);
+  if (backBtn) backBtn.click();
+  else { let to = navStack.pop(); while (to && to === curScreen) to = navStack.pop(); navBack = true; go(to || 'home'); }
+  if (typeof history.pushState === 'function') history.pushState({ ftGuard: true }, '', '#' + curScreen);
+});
 renderMine();
 go(fromHash()); syncTopUrgent();
 syncFind();
