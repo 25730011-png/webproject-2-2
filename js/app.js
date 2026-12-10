@@ -1148,13 +1148,13 @@ $('#fr-list').addEventListener('click', e => {
 function renderReport() { // v0.9.59: 마이페이지 요약(탭 위) — 이번 달 비움률 한 줄 + 이번 주 내 순위·점수(누르면 계산식)
   const st = fridgeStats(), u = store.get('user', null);
   const cur = scorePosts(posts.filter(p => inWeek(p, weekRange(0)))), mine = u ? cur.chefs.findIndex(c => c.id === u.id) : -1, me = cur.chefs[mine];
-  // v0.9.63: 요약은 흰 카드 한 장에 두 칸 (작은 라벨 + 값). 막대·태그·설명 없이 숫자만
+  // v0.9.68: 아이콘 + 값(18) + 짧은 라벨(14). 아이콘만으로는 뜻이 안 보여서 라벨을 값 아래에 다시 둠
   const rankVal = u && me ? `${mine + 1}위 <small>${me.pts}점</small>` : '-';
   $('#report').innerHTML = `<div class="my-stats">
-    <div class="stat" title="(활용 + 그냥 먹음) ÷ (활용 + 그냥 먹음 + 버림 + 지금 남은 재료) · 이번 달 냉장고 기록으로 계산">
-      <span class="st-lb">${st.month}월 비움률</span><b class="st-val">${st.rate === null ? '-' : st.rate + '%'}</b><span class="st-bar" aria-hidden="true"><i style="width:${st.rate === null ? 0 : Math.min(100, st.rate)}%"></i></span></div>
-    <div class="stat" title="${u ? (me ? `자랑 ${PT_POST}×${me.posts} + 투표 ${PT_LIKE}×${me.likes} + 재료 ${PT_USED}×${me.used}` : '이번 주 자랑 없음') : '로그인하면 보여요'}">
-      <span class="st-lb">이번 주 순위</span><b class="st-val">${rankVal}</b></div>
+    <div class="stat st-fr" title="${st.month}월 비움률 = (활용 + 그냥 먹음) ÷ (활용 + 그냥 먹음 + 버림 + 지금 남은 재료) · 이번 달 냉장고 기록으로 계산">
+      <span class="st-ico" aria-hidden="true">${uiIcon('fridge')}</span><span class="st-tx"><b class="st-val">${st.rate === null ? '-' : st.rate + '%'}</b><span class="st-lb">${st.month}월 비움률</span></span></div>
+    <div class="stat st-rk" title="이번 주 순위${u ? (me ? ' · ' : ' · ') : ' · '}${u ? (me ? `자랑 ${PT_POST}×${me.posts} + 투표 ${PT_LIKE}×${me.likes} + 재료 ${PT_USED}×${me.used}` : '이번 주 자랑 없음') : '로그인하면 보여요'}">
+      <span class="st-ico" aria-hidden="true">${uiIcon('trophy')}</span><span class="st-tx"><b class="st-val">${rankVal}</b><span class="st-lb">이번 주 순위</span></span></div>
   </div>`;
 }
 document.addEventListener('click', e => { if (e.target.closest('#rep-go')) { $('#rec-q').value = ''; flt.mineOnly = true; flt.sort = 'made'; listShown = PAGE; go('list'); } });

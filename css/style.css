@@ -1678,3 +1678,23 @@ body::before{content:"";position:fixed;top:0;bottom:0;left:50%;width:min(100%,43
 #my .fr-input .in{height:48px;padding:0 72px 0 42px;border-radius:var(--r);background:#fff}
 #my .fr-input .fr-plus{right:6px;width:auto;height:36px;padding:0 14px;border-radius:10px;background:var(--ln2);color:var(--mu);font-size:14px;font-weight:700;transition:background .15s,color .15s}
 #my .fr-input.has .fr-plus{background:var(--dk);color:#fff}
+
+/* ===== v0.9.67 마이페이지 요약: 글 대신 아이콘 ===== */
+#my .my-stats .stat{flex-direction:row;align-items:center;gap:12px;padding:12px 14px}
+#my .my-stats .st-ico{flex:none;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#fff;color:var(--dk)}
+#my .my-stats .st-rk .st-ico{color:#C2551F}
+#my .my-stats .st-ico .ui-icon{width:20px;height:20px;margin:0}
+#my .my-stats .st-tx{flex:1;min-width:0;display:flex;flex-direction:column}
+#my .my-stats .st-bar{margin-top:4px}
+
+/* ===== v0.9.68 요약: 아이콘 + 값 18 + 라벨 14 (2단계 차이) ===== */
+#my .my-stats .st-tx{gap:0}
+#my .my-stats .st-val{font-size:18px;line-height:1.35}
+#my .my-stats .st-val small{font-size:12px}
+#my .my-stats .st-lb{font-size:14px;font-weight:500;color:var(--mu)}
+
+/* ===== v0.9.68 하이어라키 재점검: 제목 바로 아래 설명은 2단계(4px) 작게, 최소 12px ===== */
+.tabbar button{font-size:12px}                      /* 하단 탭 11 → 12 (최소 12px) */
+#home .hero-text p.mu{font-size:16px}               /* 히어로 24 → 설명 16 (화면 제목 20 아래 설명과 같은 단계) */
+#my #my-sub{font-size:16px}                         /* 닉네임 20 → @아이디 16 */
+#login h2+p,#login h2+.mu{font-size:16px}           /* 로그인 20 → 안내 16 */
