@@ -43,7 +43,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(**({'executable_path': CHROME} if CHROME else {}), args=['--no-sandbox'])
         ctx = await b.new_context(viewport={'width': 390, 'height': 844}, accept_downloads=True)
-        await ctx.route('**/js/firebase.js', lambda r: r.fulfill(status=200, content_type='application/javascript', body=MOCK))
+        await ctx.route('**/js/firebase.js*', lambda r: r.fulfill(status=200, content_type='application/javascript', body=MOCK))
         await ctx.route('https://**', lambda r: r.abort())   # 외부 연결 차단 (식약처 API·사진·글꼴)
         pg = await ctx.new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))

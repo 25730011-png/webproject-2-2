@@ -912,8 +912,9 @@ function renderHomeReco() {
   const showReco = loggedIn() && fridge().length > 0;
   $('#home-reco-sec').hidden = !showReco; $('#home-fridge-cta').hidden = showReco;
   $('#home-plan').hidden = !loggedIn() || !myIngredients().length; // v0.9.71: 식사 계획은 로그인 + 냉장고 재료가 있을 때만 (재료가 없으면 「냉장고 재료 등록」 카드만)
-  $('#home-fridge-cta-sub').textContent = loggedIn() ? '재료를 넣으면 만들 수 있는 레시피를 골라 드려요' : '로그인하고 재료를 넣으면 레시피를 골라 드려요';
-  $('#home-fridge-go').textContent = loggedIn() ? '등록하기' : '로그인하고 등록';
+  // v0.9.73: 글 줄이기 — 제목 + 짧은 한 줄 + 「등록」 하나 (로그인 전에는 누르면 로그인 화면)
+  $('#home-fridge-cta-sub').textContent = loggedIn() ? '넣은 재료로 레시피를 골라 드려요' : fridge().length ? `로그인하면 재료 ${fridge().length}개로 찾아 드려요` : '로그인 후 이용할 수 있어요';
+  $('#home-fridge-go').textContent = '등록';
   if (!showReco) { box.innerHTML = ''; return; }
   const mine = myIngredients();
   // 없는 재료가 적은 순 → 임박 재료 활용 → 겹치는 재료 많은 순 (v0.9.42: 통합 테스트 T19에서 '만들 수 있는' 첫 카드가 7개 부족한 문제 수정)
@@ -1564,7 +1565,7 @@ function postCard(p, { mine = false } = {}) {
         <p class="fcard-text">${p.text ? esc(p.text) : '<span class="na">후기 없음</span>'}</p>
         ${usedOf(p).length ? `<span class="bg">재료 ${usedOf(p).length}종 활용</span>` : ''}
         <div class="fcard-act">
-          <button class="vote${voted ? ' on' : ''}" type="button" data-pvote="${p.id}" aria-label="랭킹 투표" aria-pressed="${voted}">${uiIcon('trophy', voted)}<span>${postVotes(p.id)}</span></button>
+          <button class="vote${voted ? ' on' : ''}${isMyPost(p) ? ' mine' : ''}" type="button" data-pvote="${p.id}" aria-label="${isMyPost(p) ? '내 자랑 (투표 불가)' : '랭킹 투표'}" aria-pressed="${voted}"${isMyPost(p) ? ' aria-disabled="true" title="내 자랑에는 투표할 수 없어요"' : ''}>${uiIcon('trophy', voted)}<span>${postVotes(p.id)}</span></button>
           ${scoreTip(pts.total, pts.v, pts.u, 'fcard-pts')}
           ${recipes.some(r => r.id === p.recipeId) ? `<button class="more" type="button" data-go="detail" data-id="${p.recipeId}" aria-label="레시피 보기" title="레시피 보기">${uiIcon('book')}</button>` : ''}
           ${canDelPost(p) ? `<button class="more" type="button" data-pdel="${p.id}" aria-label="삭제">${uiIcon('trash')}</button>` : ''}
@@ -1593,7 +1594,11 @@ document.addEventListener('click', e => {
   if (e.target.closest('#post-q-clear')) { $('#post-q').value = ''; renderFeed(); }
   if (e.target.closest('#feed-off')) { feedMineOnly = false; renderFeed(); }
   const vb = e.target.closest('[data-pvote]');
-  if (vb) { togglePostVote(Number(vb.dataset.pvote)); renderFeed(); if ($('#my').classList.contains('on')) renderMy(); const nb = $(`[data-pvote="${vb.dataset.pvote}"]`); if (nb) nb.classList.add('heart-pop'); if ($('#post').classList.contains('on')) openPost(postId); }
+  if (vb) { // v0.9.72: 투표는 로그인 후에만, 내 자랑에는 투표 불가 (랭킹 점수에 들어가므로)
+    const vp = posts.find(x => x.id === Number(vb.dataset.pvote));
+    if (!loggedIn()) { afterLogin = { to: curScreen }; go('login'); authMsg('랭킹 투표를 하려면 로그인해 주세요', false); return; }
+    if (vp && isMyPost(vp)) { vb.classList.add('shake'); vb.title = '내 자랑에는 투표할 수 없어요'; setTimeout(() => vb.classList.remove('shake'), 400); return; }
+    togglePostVote(Number(vb.dataset.pvote)); renderFeed(); if ($('#my').classList.contains('on')) renderMy(); const nb = $(`[data-pvote="${vb.dataset.pvote}"]`); if (nb) nb.classList.add('heart-pop'); if ($('#post').classList.contains('on')) openPost(postId); }
   const d = e.target.closest('[data-pdel]');
   if (d) { deletePost(Number(d.dataset.pdel)); renderFeed(); renderHome(); }
 });

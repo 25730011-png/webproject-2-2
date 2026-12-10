@@ -5,8 +5,9 @@ import os, re
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..')
 src = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
 out = re.sub(r'(href|src)="(css|js|asset|data)/', r'\1="../\2/', src)
-marker = '<script src="../js/config.js"></script>'
-assert marker in out, 'config.js 스크립트 태그를 찾지 못했어요'
+m = re.search(r'<script src="\.\./js/config\.js(\?v=[^"]*)?"></script>', out)  # v0.9.73: 주소 뒤 ?v=버전(캐시 방지) 허용
+assert m, 'config.js 스크립트 태그를 찾지 못했어요'
+marker = m.group(0)
 out = out.replace(marker, "<script>var APP_ROOT = '../'; // pages/ 에서 열 때 데이터 경로</script>\n" + marker, 1)
 out = out.replace('<!DOCTYPE html>', '<!DOCTYPE html>\n<!-- 자동 생성: tools/sync_pages.py 가 루트 index.html 을 복사한 것. 직접 고치지 말고 루트 index.html 을 고친 뒤 스크립트 실행 -->', 1)
 os.makedirs(os.path.join(ROOT, 'pages'), exist_ok=True)

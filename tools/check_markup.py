@@ -32,7 +32,7 @@ if __name__=='__main__':
     assert not [name for name,count in Counter(c.ids).items() if count>1],'Duplicate ID'
     for ref in c.refs:
         if ref.startswith('#'):assert ref[1:] in c.ids,ref
-        elif not ref.startswith(('http:','https:','//')):assert (ROOT/ref).is_file(),ref
+        elif not ref.startswith(('http:','https:','//')):assert (ROOT/ref.split('?')[0]).is_file(),ref  # v0.9.73: ?v=버전 무시
     unlabelled=[a.get('id') for a,wrapped in c.inputs if a.get('type') not in {'hidden','button','submit'} and not wrapped and not a.get('aria-label') and a.get('id') not in c.labels]
     assert not unlabelled,unlabelled
     print(f'PASS: markup nesting, {len(c.ids)} unique IDs, asset references and input labels.')

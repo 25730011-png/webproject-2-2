@@ -1711,3 +1711,10 @@ body::before{content:"";position:fixed;top:0;bottom:0;left:50%;width:min(100%,43
 #my .my-guest{margin:14px 0 0;padding:12px 14px;border-radius:var(--r);background:rgba(31,107,74,.07);font-size:14px;color:var(--mu)}
 #my .my-stats .st-none{font-size:14px;font-weight:600;color:var(--mu)}
 #plan-status.err:not(:empty){margin:12px 0;padding:12px 14px;border-radius:var(--r-s);background:#FDF1EA;color:#9A3D17;font-size:14px;font-weight:600;line-height:1.5}
+
+/* v0.9.72 내 자랑 투표 버튼은 흐리게 */
+.fcard-act .vote.mine{opacity:.45;cursor:default}
+.vote.shake{animation:vshake .35s}
+@keyframes vshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+#spec pre.data-json,#spec .api-code{font-size:12px} /* v0.9.72 최소 12px */
+#detail #d-sub .na:first-child::before{content:none} /* v0.9.72 줄 맨 앞 「— 」 겹침 제거 */

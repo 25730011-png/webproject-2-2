@@ -25,7 +25,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(args=['--no-sandbox'])
         ctx = await b.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True)
-        await ctx.route('**/js/firebase.js', lambda r: r.fulfill(status=200, content_type='application/javascript', body=MOCK))
+        await ctx.route('**/js/firebase.js*', lambda r: r.fulfill(status=200, content_type='application/javascript', body=MOCK))
         await ctx.route('https://**', lambda r: r.abort())
         pg = await ctx.new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
